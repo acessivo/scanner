@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Links and buttons: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>Links and buttons</h1>
+      <!-- Known issue: link-name (2.4.4, 4.1.2), link without an accessible name. -->
+      <p><a id="empty-link" href="/"></a></p>
+      <!-- Known issue: button-name (4.1.2), button without an accessible name. -->
+      <p><button id="empty-button" type="button"></button></p>
+      <!-- Correct: icon button with an accessible name. -->
+      <p>
+        <button type="button" aria-label="Close">
+          <img src="/pixel.svg" alt="" width="16" height="16" />
+        </button>
+      </p>
+    </main>
+  </body>
+</html>

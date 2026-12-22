@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fixture site: home</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header>
+      <p class="site-name">Fixture site</p>
+      <nav aria-label="Main">
+        <ul>
+          <li><a href="/" aria-current="page">Home</a></li>
+          <li><a href="/images.html">Images</a></li>
+          <li><a href="/contrast.html">Contrast</a></li>
+          <li><a href="/forms.html">Forms</a></li>
+          <li><a href="/links.html">Links and buttons</a></li>
+          <li><a href="/no-title-no-lang.html">Page without title or language</a></li>
+        </ul>
+      </nav>
+    </header>
+    <main id="main">
+      <h1>Accessible home page</h1>
+      <p>
+        This page has no known accessibility issues. Automated rule engines should report no
+        violations on it.
+      </p>
+      <h2>A labelled form</h2>
+      <form action="/" method="get">
+        <label for="search">Search the site</label>
+        <input id="search" name="q" type="search" />
+        <button type="submit">Search</button>
+      </form>
+      <h2>An image with a text alternative</h2>
+      <img src="/pixel.svg" alt="A grey square" width="40" height="40" />
+    </main>
+    <footer>
+      <p><a href="/accessibility.html">Accessibility statement</a></p>
+    </footer>
+  </body>
+</html>

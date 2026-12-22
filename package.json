@@ -44,7 +44,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "commit-msg:check": "node scripts/check-commit-msg.mjs"
+    "commit-msg:check": "node scripts/check-commit-msg.mjs",
+    "fixtures": "node test/fixture-server.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

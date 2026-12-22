@@ -25,6 +25,7 @@ Commands:
 - `npm run lint`: ESLint, with no warnings allowed.
 - `npm run format`: format with Prettier; `npm run format:check` only checks.
 - `npm test`: run the tests once; `npm run test:watch` reruns them on changes.
+- `npm run fixtures`: serve the fixture site (`fixtures/site/`) on http://127.0.0.1:4173/ to look at it in a browser.
 
 Continuous integration runs the type check, lint, format check and an audit of the runtime dependencies once, then builds and tests on Linux and Windows with every supported Node.js release (24 and 26). It also checks commit messages and the pull request title and description, and runs CodeQL.
 

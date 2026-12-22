@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Images: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>Images</h1>
+      <!-- Known issue: image-alt (1.1.1), image without a text alternative. -->
+      <img id="no-alt" src="/pixel.svg" width="40" height="40" />
+      <!-- Known issue: input-image-alt (1.1.1), image button without a text alternative. -->
+      <form action="/" method="get">
+        <input id="image-button" type="image" src="/pixel.svg" width="40" height="40" />
+      </form>
+      <!-- Correct: decorative image with empty alt. -->
+      <img src="/pixel.svg" alt="" width="40" height="40" />
+    </main>
+  </body>
+</html>
