@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+acessivo-report/
+package-lock.json
+# Prose, kept as written.
+CHANGELOG.md

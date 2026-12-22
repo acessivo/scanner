@@ -10,7 +10,23 @@ Thank you for helping. Headings are nested strictly so this file can be read by 
 
 ## Setting up
 
-The project is being set up. Build, lint and test commands will be listed here when the code is added.
+You need Node.js 24 or later (the version in `.nvmrc` is the one used for development) and npm.
+
+```sh
+npm install
+```
+
+`npm install` also sets up a Git hook that checks each commit message (see "Commit messages").
+
+Commands:
+
+- `npm run build`: compile `src/` to `dist/`.
+- `npm run typecheck`: type check everything, tests included.
+- `npm run lint`: ESLint, with no warnings allowed.
+- `npm run format`: format with Prettier; `npm run format:check` only checks.
+- `npm test`: run the tests once; `npm run test:watch` reruns them on changes.
+
+Continuous integration runs the type check, lint, format check and an audit of the runtime dependencies once, then builds and tests on Linux, macOS and Windows with every supported Node.js release (24 and 26). It also checks commit messages and the pull request title and description, and runs CodeQL.
 
 ## Accessibility
 
