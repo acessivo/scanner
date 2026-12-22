@@ -15,6 +15,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Results model with a JSON Schema (`schema/results.v1.json`, a draft until 1.0.0). Success criteria are reported as failures found, needs review, no failures found by automation, or not tested by automation; never as passed.
 - Every report starts with the scope disclaimer.
 - `acessivo-scanner scan <url...>` command: scans a list of URLs (also from `--urls-file`), writes the reports, screenshots and `scan.log` to a new folder, prints one plain line per page and a summary, and exits with 0, 1 (failures at or above `--fail-on`), 2 (invalid usage) or 3 (scan could not complete). `--json` prints a machine readable summary.
+- `report.html`: a self-contained HTML report with the summary, every success criterion in scope and its result, each issue with its evidence, the pages and the environment. It is tested with axe-core in light and dark colour schemes and for reflow at 320 CSS pixels.
 
 ### Fixed
 

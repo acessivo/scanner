@@ -22,7 +22,7 @@ describe('parseCommand', () => {
       urls: ['https://example.com/'],
       wcagVersion: '2.2',
       level: 'AA',
-      formats: ['json', 'csv', 'md'],
+      formats: ['html', 'md', 'json', 'csv'],
       screenshots: true,
     });
   });
@@ -52,7 +52,7 @@ describe('parseCommand', () => {
     expect(cmd).toMatchObject({
       wcagVersion: '2.1',
       level: 'AAA',
-      formats: ['json', 'md'],
+      formats: ['md', 'json'],
       failOn: 'serious',
       delayMs: 250,
       timeoutMs: 10_000,

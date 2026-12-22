@@ -56,7 +56,9 @@ export function summaryLines(results: ScanResults, outDir: string, files: string
     lines.push(`Best practices: ${plural(s.bestPractices.total, 'issue')}`);
   }
   lines.push(`Output folder: ${shown(outDir)}`);
-  const report = files.find((f) => f.endsWith(REPORT_FILES.md));
+  const report =
+    files.find((f) => f.endsWith(REPORT_FILES.html)) ??
+    files.find((f) => f.endsWith(REPORT_FILES.md));
   if (report) lines.push(`Report: ${shown(report)}`);
   lines.push(
     'This is an automated scan, not an audit: it does not show conformance with WCAG or any law.',

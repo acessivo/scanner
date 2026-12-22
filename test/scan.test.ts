@@ -104,6 +104,7 @@ describe('scanning the fixture site', () => {
     const written = await writeReports(results, outDir);
     expect(written.map((p) => p.slice(outDir.length + 1)).sort()).toEqual([
       'issues.csv',
+      'report.html',
       'report.md',
       'results.json',
     ]);
