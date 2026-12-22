@@ -3,12 +3,14 @@ import { join } from 'node:path';
 
 import type { ScanResults } from '../model/types.js';
 import { renderCsv } from './csv.js';
+import { renderHtml } from './html.js';
 import { renderMarkdown } from './markdown.js';
 
-export const REPORT_FORMATS = ['json', 'csv', 'md'] as const;
+export const REPORT_FORMATS = ['html', 'md', 'json', 'csv'] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];
 
 export const REPORT_FILES: Record<ReportFormat, string> = {
+  html: 'report.html',
   json: 'results.json',
   csv: 'issues.csv',
   md: 'report.md',
@@ -19,6 +21,7 @@ export function renderJson(results: ScanResults): string {
 }
 
 const RENDERERS: Record<ReportFormat, (r: ScanResults) => string> = {
+  html: renderHtml,
   json: renderJson,
   csv: renderCsv,
   md: renderMarkdown,

@@ -58,7 +58,14 @@ describe('acessivo-scanner scan', () => {
     const folders = readdirSync(base);
     expect(folders).toEqual([`127.0.0.1-${server.origin.split(':')[2] ?? ''}-20261222T120000Z`]);
     const dir = join(base, folders[0] ?? '');
-    for (const file of ['results.json', 'issues.csv', 'report.md', 'scan.log', 'evidence']) {
+    for (const file of [
+      'report.html',
+      'results.json',
+      'issues.csv',
+      'report.md',
+      'scan.log',
+      'evidence',
+    ]) {
       expect(existsSync(join(dir, file)), file).toBe(true);
     }
     expect(readFileSync(join(dir, 'scan.log'), 'utf8')).toContain('Requested: ');

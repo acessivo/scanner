@@ -2,7 +2,44 @@
 
 A command line tool and Node.js library that scans websites for accessibility issues against WCAG 2.2, 2.1 and 2.0, and maps the results to EN 301 549, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations, the Equality Act 2010, Section 508 and the ADA. Each scan writes an automated audit report (HTML, Markdown, JSON, CSV and SARIF) and manual audit guidelines to a folder.
 
-Status: in development. There is no release yet, and nothing here is ready to use.
+Status: early development. Version 0.x scans a list of pages with axe-core; crawling, more checks and the standards and laws mappings follow (see the [changelog](CHANGELOG.md)).
+
+## Quick start
+
+You need Node.js 24 or later.
+
+```sh
+npx playwright install chromium
+npx acessivo-scanner scan https://example.com/ https://example.com/contact
+```
+
+The first command downloads the Chromium build the scanner uses; you need it once. The scan writes a new folder in `accessibility-reports/` with:
+
+- `report.html`: the report, to read in a browser.
+- `report.md`: the same report in Markdown, for issue trackers and pull requests.
+- `results.json`: every result, following [the results JSON Schema](schema/results.v1.json).
+- `issues.csv`: one row per issue and element, for spreadsheets.
+- `evidence/`: screenshots of each page and of each element with an issue.
+- `scan.log`: what was requested and what happened to each page.
+
+Useful options:
+
+- `--wcag 2.1 --level AA`: the WCAG version (2.0, 2.1 or 2.2, default 2.2) and level (A, AA or AAA, default AA).
+- `--urls-file pages.txt`: scan the URLs in a file, one per line.
+- `--fail-on serious`: exit with code 1 when a failure is serious or critical, to fail a build.
+- `--json`: print a summary as JSON.
+
+Run `npx acessivo-scanner scan --help` for every option and the exit codes.
+
+## Use as a library
+
+```js
+import { createOutputDir, scan, writeReports } from 'acessivo-scanner';
+
+const outDir = await createOutputDir('accessibility-reports', 'https://example.com/', new Date());
+const results = await scan({ urls: ['https://example.com/'], outDir });
+await writeReports(results, outDir);
+```
 
 ## What automated testing can and cannot find
 
