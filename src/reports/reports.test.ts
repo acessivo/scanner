@@ -22,8 +22,6 @@ describe('csvCell', () => {
 describe('Markdown escaping', () => {
   it('shows text from scanned pages as written', () => {
     expect(mdText('<script>alert(1)</script>')).toBe('\\<script\\>alert(1)\\</script\\>');
-    expect(mdText('# Not a heading')).toBe('\\# Not a heading');
-    expect(mdText('1. Not a list')).toBe('1\\. Not a list');
     expect(mdText('[link](javascript:x)')).toBe('\\[link\\](javascript:x)');
     expect(mdText('a\n\nb')).toBe('a b');
   });

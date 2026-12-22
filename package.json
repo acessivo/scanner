@@ -68,5 +68,8 @@
     "@axe-core/playwright": "4.14.1",
     "axe-core": "4.14.1",
     "playwright": "1.66.1"
+  },
+  "bin": {
+    "acessivo-scanner": "dist/cli/main.js"
   }
 }
