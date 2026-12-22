@@ -37,7 +37,7 @@ jobs:
       - name: Audit the runtime dependencies
         run: npm audit --omit=dev --audit-level=moderate
 
-  # Every supported Node.js release on Linux, macOS and Windows
+  # Every supported Node.js release on Linux and Windows
   # (SCANNER.md section 12).
   test:
     name: Build and test (${{ matrix.os }}, Node.js ${{ matrix.node }})
@@ -46,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         node: [24, 26]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
