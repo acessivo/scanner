@@ -16,6 +16,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Every report starts with the scope disclaimer.
 - `acessivo-scanner scan <url...>` command: scans a list of URLs (also from `--urls-file`), writes the reports, screenshots and `scan.log` to a new folder, prints one plain line per page and a summary, and exits with 0, 1 (failures at or above `--fail-on`), 2 (invalid usage) or 3 (scan could not complete). `--json` prints a machine readable summary.
 - `report.html`: a self-contained HTML report with the summary, every success criterion in scope and its result, each issue with its evidence, the pages and the environment. It is tested with axe-core in light and dark colour schemes and for reflow at 320 CSS pixels.
+- Release workflow: version tags publish to npm with provenance through trusted publishing, and create the GitHub release.
 
 ### Fixed
 

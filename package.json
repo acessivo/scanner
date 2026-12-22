@@ -49,7 +49,8 @@
     "commit-msg:check": "node scripts/check-commit-msg.mjs",
     "fixtures": "node test/fixture-server.ts",
     "data:axe": "node scripts/generate-axe-rules.mjs",
-    "data:check": "node scripts/generate-axe-rules.mjs --check"
+    "data:check": "node scripts/generate-axe-rules.mjs --check",
+    "prepack": "npm run build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
