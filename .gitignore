@@ -10,7 +10,7 @@ dist/
 *.tsbuildinfo
 
 # Scan output and browser state
-acessivo-report/
+accessibility-reports/
 storage-state*.json
 
 # Tests

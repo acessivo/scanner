@@ -1,0 +1,186 @@
+import { criterion } from '../data/wcag.js';
+import type { Issue, ScanResults } from '../model/types.js';
+import {
+  criterionLabel,
+  footerText,
+  impactLabel,
+  outcomeLabel,
+  plural,
+  scopeLabel,
+  siteLabel,
+  STATUS_LABELS,
+  utc,
+} from './text.js';
+
+/** Escapes text so Markdown shows it as written, on one line. */
+export function mdText(text: string): string {
+  return text
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/([\\`*_[\]<>|~&])/g, '\\$1')
+    .replace(/^([#+-])/, '\\$1')
+    .replace(/^(\d+)([.)])/, '$1\\$2');
+}
+
+function longestRun(text: string, char: string): number {
+  let longest = 0;
+  let run = 0;
+  for (const c of text) {
+    run = c === char ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  return longest;
+}
+
+/** Inline code that cannot be closed early by backticks in the text. */
+export function mdCode(text: string): string {
+  const oneLine = text.replace(/\s+/g, ' ').trim();
+  const fence = '`'.repeat(longestRun(oneLine, '`') + 1);
+  return `${fence} ${oneLine} ${fence}`;
+}
+
+/** A fenced code block that cannot be closed early by the text. */
+export function mdCodeBlock(text: string, lang = ''): string {
+  const fence = '`'.repeat(Math.max(3, longestRun(text, '`') + 1));
+  return `${fence}${lang}\n${text.replace(/\r\n?/g, '\n')}\n${fence}`;
+}
+
+/** A link, only for http and https URLs; anything else is shown as text. */
+export function mdLink(text: string, url: string): string {
+  if (!/^https?:\/\//i.test(url)) return mdText(text);
+  const safe = url.replace(/[<>\s]/g, (c) => encodeURIComponent(c));
+  return `[${mdText(text)}](<${safe}>)`;
+}
+
+/** A link to a file in the output folder. */
+function mdFile(text: string, path: string): string {
+  return `[${mdText(text)}](<${path.replace(/[<>\s]/g, (c) => encodeURIComponent(c))}>)`;
+}
+
+function issueTitle(issue: Issue): string {
+  return `Issue ${String(issue.id)}: ${mdText(issue.help)}`;
+}
+
+function issueDetails(issue: Issue, results: ScanResults): string[] {
+  const lines: string[] = [];
+  lines.push(`#### ${issueTitle(issue)}`, '');
+  lines.push(`- Outcome: ${outcomeLabel(issue.outcome)}`);
+  lines.push(`- Impact: ${impactLabel(issue.impact)}`);
+  if (issue.criteria.length > 0) {
+    lines.push(
+      `- Success criteria: ${issue.criteria
+        .map((id) => {
+          const c = criterion(id);
+          return c ? mdLink(criterionLabel(id, results), c.understanding) : mdText(id);
+        })
+        .join('; ')}`,
+    );
+  } else {
+    lines.push('- Success criteria: none (best practice)');
+  }
+  lines.push(`- Rule: ${mdLink(`${issue.engine} ${issue.ruleId}`, issue.helpUrl)}`);
+  lines.push(`- What it checks: ${mdText(issue.description)}`);
+  lines.push(`- Elements: ${String(issue.nodes.length)}`, '');
+  issue.nodes.forEach((node, index) => {
+    lines.push(`Element ${String(index + 1)} of ${String(issue.nodes.length)}:`, '');
+    lines.push(`- Selector: ${mdCode(node.selector)}`);
+    if (node.xpath) lines.push(`- XPath: ${mdCode(node.xpath)}`);
+    if (node.screenshot) lines.push(`- Screenshot: ${mdFile(node.screenshot, node.screenshot)}`);
+    lines.push('', 'HTML:', '', mdCodeBlock(node.html, 'html'), '');
+    if (node.summary)
+      lines.push('What to fix or check:', '', mdCodeBlock(node.summary, 'text'), '');
+  });
+  return lines;
+}
+
+export function renderMarkdown(results: ScanResults): string {
+  const { summary } = results;
+  const out: string[] = [];
+  out.push(`# Accessibility scan report: ${mdText(siteLabel(results))}`, '');
+  out.push(`Important: ${results.disclaimer}`, '');
+  out.push(`Scanned against ${scopeLabel(results)} on ${utc(results.startedAt)}.`, '');
+
+  out.push('## Summary', '');
+  out.push(`- Pages scanned: ${String(summary.pagesScanned)} of ${String(summary.pagesRequested)}`);
+  if (summary.pagesFailed > 0) {
+    out.push(`- Pages that could not be scanned: ${String(summary.pagesFailed)}`);
+  }
+  out.push(
+    `- Failures: ${plural(summary.failures.total, 'issue')} on ${plural(summary.failures.elements, 'element')} (critical ${String(summary.failures.critical)}, serious ${String(summary.failures.serious)}, moderate ${String(summary.failures.moderate)}, minor ${String(summary.failures.minor)})`,
+  );
+  out.push(
+    `- Needing review: ${plural(summary.needsReview.total, 'issue')} on ${plural(summary.needsReview.elements, 'element')}`,
+  );
+  if (results.settings.bestPractices) {
+    out.push(
+      `- Best practices (not WCAG requirements): ${plural(summary.bestPractices.total, 'issue')}`,
+    );
+  }
+  out.push(
+    `- Success criteria in scope: ${String(results.criteria.length)}. With failures: ${String(summary.criteria.fail)}. Needing review: ${String(summary.criteria['needs-review'])}. No failures found by automation: ${String(summary.criteria['no-failures-found'])}. Not tested by automation: ${String(summary.criteria['not-tested'] + summary.criteria['satisfied-by-errata'])}.`,
+  );
+  out.push('');
+
+  out.push('## Success criteria', '');
+  out.push(
+    'Every success criterion in scope, with what automation found. "No failures found by automation" is not a pass: the rules cover only part of each criterion.',
+    '',
+  );
+  for (const c of results.criteria) {
+    const issues = results.issues.filter((i) => !i.bestPractice && i.criteria.includes(c.id));
+    const refs =
+      issues.length > 0 ? ` See ${issues.map((i) => `issue ${String(i.id)}`).join(', ')}.` : '';
+    out.push(
+      `- ${mdLink(criterionLabel(c.id, results), c.understanding)}: ${STATUS_LABELS[c.status]}.${refs}`,
+    );
+  }
+  out.push('');
+
+  out.push('## Issues by page', '');
+  if (results.issues.length === 0) out.push('No issues found by automation.', '');
+  for (const page of results.pages) {
+    const issues = results.issues.filter((i) => i.page === page.number);
+    if (issues.length === 0) continue;
+    out.push(
+      `### Page ${String(page.number)}: ${mdText(page.title === undefined || page.title === '' ? page.url : page.title)}`,
+      '',
+    );
+    out.push(`Address: ${mdLink(page.url, page.url)}`, '');
+    for (const issue of issues) out.push(...issueDetails(issue, results));
+  }
+
+  out.push('## Pages', '');
+  for (const page of results.pages) {
+    const parts = [`${String(page.number)}. ${mdLink(page.url, page.url)}`];
+    if (page.status === 'failed') {
+      parts.push(`: could not be scanned: ${mdText(page.error ?? 'unknown error')}`);
+    } else {
+      parts.push(
+        `: ${mdText(page.title ?? '')}${page.title ? '. ' : ''}${plural(page.failures, 'failure')}, ${String(page.needsReview)} needing review`,
+      );
+      if (page.screenshot) parts.push(`. ${mdFile('Screenshot', page.screenshot)}`);
+    }
+    out.push(parts.join(''));
+  }
+  out.push('');
+
+  out.push('## Method and environment', '');
+  out.push(`- Tool: Acessivo Scanner ${results.tool.version}`);
+  for (const e of results.engines) {
+    out.push(`- Engine: ${e.name} ${e.version}, ${plural(e.rulesRun, 'rule')} run`);
+  }
+  out.push(`- Browser: ${results.browser.name} ${results.browser.version}`);
+  out.push(`- User agent: ${mdCode(results.browser.userAgent)}`);
+  out.push(
+    `- Viewport: ${String(results.settings.viewport.width)} by ${String(results.settings.viewport.height)} CSS pixels`,
+  );
+  out.push(`- Scope: ${scopeLabel(results)}`);
+  out.push(`- Started: ${utc(results.startedAt)}`);
+  out.push(`- Finished: ${utc(results.finishedAt)}`);
+  out.push('');
+  out.push('---', '');
+  out.push(
+    `${footerText(results)}. ${mdLink('Source code', results.tool.repository)}. ${mdLink('Acessivo', results.tool.homepage)}.`,
+  );
+  return `${out.join('\n')}\n`;
+}

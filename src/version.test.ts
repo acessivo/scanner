@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { version } from './index.js';
+import { version } from './version.js';
 
 describe('version', () => {
   it('is the version in package.json', () => {

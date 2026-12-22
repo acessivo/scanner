@@ -1,13 +1,12 @@
-import { readFileSync } from 'node:fs';
-
-interface PackageJson {
-  version: string;
-}
-
-/**
- * The version of this package, read from package.json so it is never out
- * of step with the release. The path is the same from src/ and dist/.
- */
-export const version: string = (
-  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as PackageJson
-).version;
+export { version } from './version.js';
+export { scan, DEFAULTS, userAgentSuffix } from './scan.js';
+export type { ScanOptions } from './scan.js';
+export { writeReports, REPORT_FORMATS, REPORT_FILES } from './reports/index.js';
+export type { ReportFormat } from './reports/index.js';
+export { createOutputDir, useOutputDir, DEFAULT_OUTPUT_BASE } from './output.js';
+export { exitCodeFor, EXIT_CODES } from './exit-codes.js';
+export { UsageError, ScanError } from './errors.js';
+export { DISCLAIMER } from './model/disclaimer.js';
+export { RESULTS_SCHEMA_VERSION, IMPACTS } from './model/types.js';
+export type * from './model/types.js';
+export type { WcagLevel, WcagVersion } from './data/wcag.js';
