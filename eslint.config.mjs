@@ -10,7 +10,7 @@ export default defineConfig(
     'node_modules/',
     'dist/',
     'coverage/',
-    'acessivo-report/',
+    'accessibility-reports/',
     'playwright-report/',
     'test-results/',
   ]),

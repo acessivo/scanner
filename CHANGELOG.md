@@ -11,6 +11,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - Continuous integration on Linux and Windows with Node.js 24 and 26, CodeQL and Dependabot.
 - Fixture site with known accessibility issues, served locally for the tests (`npm run fixtures` to browse it).
 - WCAG 2.0, 2.1 and 2.2 success criteria data (`data/wcag.json`), and the mapping of axe-core rules to success criteria (`data/axe-rules.json`), generated from axe-core with reviewed corrections.
+- Library API: `scan()` loads each page in headless Chromium, runs the axe-core rules for the chosen WCAG version and level, and records every issue with its success criteria, selector, XPath, HTML snippet (with secrets redacted) and screenshots; `writeReports()` writes `results.json`, `issues.csv` and `report.md`.
+- Results model with a JSON Schema (`schema/results.v1.json`, a draft until 1.0.0). Success criteria are reported as failures found, needs review, no failures found by automation, or not tested by automation; never as passed.
+- Every report starts with the scope disclaimer.
 
 ### Fixed
 
