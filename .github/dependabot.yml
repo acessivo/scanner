@@ -1,0 +1,46 @@
+# Weekly, grouped updates.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories:
+      - /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/London
+    open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint 8 supports TypeScript below 6.1. Lift this when it
+      # supports TypeScript 7 (the native compiler).
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+      # Type definitions for the oldest supported Node.js release, so code
+      # cannot use an API it lacks. Raise with the minimum in "engines".
+      - dependency-name: '@types/node'
+        versions: ['>=25']
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      npm-development:
+        dependency-type: development
+        update-types: [minor, patch]
+      npm-production:
+        dependency-type: production
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directories:
+      - /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/London
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      github-actions:
+        patterns: ['*']

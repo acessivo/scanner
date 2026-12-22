@@ -7,3 +7,5 @@ All notable changes to this project are listed here. The format follows [Keep a 
 ### Added
 
 - Repository setup: license, read me and community files.
+- Tooling: TypeScript, ESLint, Prettier and Vitest, with a commit message check.
+- Continuous integration on Linux and Windows with Node.js 24 and 26, CodeQL and Dependabot.

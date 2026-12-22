@@ -1,0 +1,60 @@
+{
+  "name": "acessivo-scanner",
+  "version": "0.0.0",
+  "description": "Scan websites for accessibility issues against WCAG and related standards and laws, and write audit reports and manual audit guidelines.",
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "wcag",
+    "en-301-549",
+    "section-508",
+    "audit",
+    "axe-core",
+    "cli"
+  ],
+  "homepage": "https://acessivo.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/acessivo/scanner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/acessivo/scanner/issues"
+  },
+  "license": "MIT",
+  "author": "Pedro Ferreira <pedro@acessivo.com>",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint --max-warnings 0 .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "commit-msg:check": "node scripts/check-commit-msg.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
