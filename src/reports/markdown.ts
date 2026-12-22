@@ -12,14 +12,16 @@ import {
   utc,
 } from './text.js';
 
-/** Escapes text so Markdown shows it as written, on one line. */
+/**
+ * Escapes text so Markdown shows it as written, on one line. The text is
+ * always placed after other text on its line, so characters that only
+ * matter at the start of a line (#, -, 1.) need no escaping.
+ */
 export function mdText(text: string): string {
   return text
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/([\\`*_[\]<>|~&])/g, '\\$1')
-    .replace(/^([#+-])/, '\\$1')
-    .replace(/^(\d+)([.)])/, '$1\\$2');
+    .replace(/([\\`*_[\]<>|~&])/g, '\\$1');
 }
 
 function longestRun(text: string, char: string): number {

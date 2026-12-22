@@ -1,0 +1,197 @@
+import { readFile } from 'node:fs/promises';
+import { parseArgs } from 'node:util';
+
+import { isWcagLevel, isWcagVersion } from '../data/wcag.js';
+import type { WcagLevel, WcagVersion } from '../data/wcag.js';
+import { UsageError } from '../errors.js';
+import { IMPACTS } from '../model/types.js';
+import type { Impact, Viewport } from '../model/types.js';
+import { REPORT_FORMATS } from '../reports/index.js';
+import type { ReportFormat } from '../reports/index.js';
+
+export interface ScanCommand {
+  command: 'scan';
+  urls: string[];
+  wcagVersion: WcagVersion;
+  level: WcagLevel;
+  bestPractices: boolean;
+  out?: string;
+  outBase?: string;
+  formats: ReportFormat[];
+  failOn?: Impact;
+  concurrency?: number;
+  delayMs?: number;
+  timeoutMs?: number;
+  waitMs?: number;
+  viewport?: Viewport;
+  userAgent?: string;
+  screenshots: boolean;
+  json: boolean;
+  quiet: boolean;
+}
+
+export type Command =
+  ScanCommand | { command: 'help'; topic?: string } | { command: 'version'; json: boolean };
+
+const SCAN_OPTIONS = {
+  wcag: { type: 'string', default: '2.2' },
+  level: { type: 'string', default: 'AA' },
+  'best-practices': { type: 'boolean', default: false },
+  'urls-file': { type: 'string' },
+  out: { type: 'string' },
+  'out-base': { type: 'string' },
+  formats: { type: 'string' },
+  'fail-on': { type: 'string' },
+  concurrency: { type: 'string' },
+  delay: { type: 'string' },
+  timeout: { type: 'string' },
+  wait: { type: 'string' },
+  viewport: { type: 'string' },
+  'user-agent': { type: 'string' },
+  'no-screenshots': { type: 'boolean', default: false },
+  json: { type: 'boolean', default: false },
+  quiet: { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+} as const;
+
+function wholeNumber(name: string, value: string | undefined, min: number): number | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d+$/.test(value) || Number(value) < min) {
+    throw new UsageError(
+      `--${name} must be a whole number of at least ${String(min)}, not "${value}".`,
+    );
+  }
+  return Number(value);
+}
+
+/** Seconds, with decimals allowed, to milliseconds. */
+function seconds(name: string, value: string | undefined, min: number): number | undefined {
+  if (value === undefined) return undefined;
+  if (!/^\d+(\.\d+)?$/.test(value) || Number(value) < min) {
+    throw new UsageError(
+      `--${name} must be a number of seconds of at least ${String(min)}, not "${value}".`,
+    );
+  }
+  return Math.round(Number(value) * 1000);
+}
+
+/** Reads a file of URLs: one per line; blank lines and lines starting with # are skipped. */
+export async function readUrlsFile(path: string): Promise<string[]> {
+  let text: string;
+  try {
+    text = await readFile(path, 'utf8');
+  } catch {
+    throw new UsageError(`Could not read the URLs file: ${path}`);
+  }
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !line.startsWith('#'));
+}
+
+function parseError(err: unknown): never {
+  const message = err instanceof Error ? err.message : String(err);
+  throw new UsageError(message.replace(/\. To specify a positional argument.*$/s, '.'));
+}
+
+export async function parseCommand(argv: string[]): Promise<Command> {
+  const [first, ...rest] = argv;
+  if (first === undefined || first === '--help' || first === '-h' || first === 'help') {
+    return { command: 'help', ...(rest[0] ? { topic: rest[0] } : {}) };
+  }
+  if (first === '--version' || first === '-v' || first === 'version') {
+    return { command: 'version', json: rest.includes('--json') };
+  }
+  if (first !== 'scan') {
+    throw new UsageError(
+      `Unknown command: ${first}. Run acessivo-scanner --help for the list of commands.`,
+    );
+  }
+
+  let parsed;
+  try {
+    parsed = parseArgs({ args: rest, options: SCAN_OPTIONS, allowPositionals: true, strict: true });
+  } catch (err) {
+    parseError(err);
+  }
+  const v = parsed.values;
+  if (v.help) return { command: 'help', topic: 'scan' };
+
+  const urls = [...parsed.positionals];
+  if (v['urls-file'] !== undefined) urls.push(...(await readUrlsFile(v['urls-file'])));
+  if (urls.length === 0) {
+    throw new UsageError('Give at least one URL to scan, or a file of URLs with --urls-file.');
+  }
+
+  if (!isWcagVersion(v.wcag)) {
+    throw new UsageError(`--wcag must be 2.0, 2.1 or 2.2, not "${v.wcag}".`);
+  }
+  const level = v.level.toUpperCase();
+  if (!isWcagLevel(level)) throw new UsageError(`--level must be A, AA or AAA, not "${v.level}".`);
+
+  let formats: ReportFormat[] = [...REPORT_FORMATS];
+  if (v.formats !== undefined) {
+    const asked = v.formats
+      .split(',')
+      .map((f) => f.trim().toLowerCase())
+      .filter(Boolean);
+    const unknown = asked.filter((f) => !(REPORT_FORMATS as readonly string[]).includes(f));
+    if (unknown.length > 0 || asked.length === 0) {
+      throw new UsageError(
+        `--formats takes a comma separated list of ${REPORT_FORMATS.join(', ')}; unknown: ${unknown.join(', ') || 'none given'}.`,
+      );
+    }
+    formats = REPORT_FORMATS.filter((f) => asked.includes(f));
+  }
+
+  let failOn: Impact | undefined;
+  if (v['fail-on'] !== undefined) {
+    const value = v['fail-on'].toLowerCase();
+    failOn = IMPACTS.find((i) => i === value);
+    if (!failOn)
+      throw new UsageError(
+        `--fail-on must be one of ${IMPACTS.join(', ')}, not "${v['fail-on']}".`,
+      );
+  }
+
+  let viewport: Viewport | undefined;
+  if (v.viewport !== undefined) {
+    const m = /^(\d+)x(\d+)$/i.exec(v.viewport);
+    if (!m || Number(m[1]) < 1 || Number(m[2]) < 1) {
+      throw new UsageError(
+        `--viewport must be width x height in CSS pixels, such as 1280x800, not "${v.viewport}".`,
+      );
+    }
+    viewport = { width: Number(m[1]), height: Number(m[2]) };
+  }
+
+  if (v.out !== undefined && v['out-base'] !== undefined) {
+    throw new UsageError('Use either --out or --out-base, not both.');
+  }
+
+  const optional = {
+    out: v.out,
+    outBase: v['out-base'],
+    failOn,
+    concurrency: wholeNumber('concurrency', v.concurrency, 1),
+    delayMs: seconds('delay', v.delay, 0),
+    timeoutMs: seconds('timeout', v.timeout, 1),
+    waitMs: seconds('wait', v.wait, 0),
+    viewport,
+    userAgent: v['user-agent'],
+  };
+  return {
+    command: 'scan',
+    urls,
+    wcagVersion: v.wcag,
+    level,
+    bestPractices: v['best-practices'],
+    formats,
+    screenshots: !v['no-screenshots'],
+    json: v.json,
+    quiet: v.quiet,
+    ...(Object.fromEntries(
+      Object.entries(optional).filter(([, value]) => value !== undefined),
+    ) as Partial<ScanCommand>),
+  };
+}

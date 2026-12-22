@@ -1,0 +1,92 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { describe, expect, it } from 'vitest';
+
+import { UsageError } from '../errors.js';
+import { parseCommand } from './args.js';
+
+describe('parseCommand', () => {
+  it('shows help with no arguments and for --help', async () => {
+    expect(await parseCommand([])).toEqual({ command: 'help' });
+    expect(await parseCommand(['--help'])).toEqual({ command: 'help' });
+    expect(await parseCommand(['scan', '--help'])).toEqual({ command: 'help', topic: 'scan' });
+    expect(await parseCommand(['help', 'scan'])).toEqual({ command: 'help', topic: 'scan' });
+  });
+
+  it('uses WCAG 2.2 AA and every format by default', async () => {
+    const cmd = await parseCommand(['scan', 'https://example.com/']);
+    expect(cmd).toMatchObject({
+      command: 'scan',
+      urls: ['https://example.com/'],
+      wcagVersion: '2.2',
+      level: 'AA',
+      formats: ['json', 'csv', 'md'],
+      screenshots: true,
+    });
+  });
+
+  it('reads options', async () => {
+    const cmd = await parseCommand([
+      'scan',
+      'https://example.com/',
+      '--wcag',
+      '2.1',
+      '--level',
+      'aaa',
+      '--formats',
+      'md,json',
+      '--fail-on',
+      'Serious',
+      '--delay',
+      '0.25',
+      '--timeout',
+      '10',
+      '--concurrency',
+      '4',
+      '--viewport',
+      '375x667',
+      '--no-screenshots',
+    ]);
+    expect(cmd).toMatchObject({
+      wcagVersion: '2.1',
+      level: 'AAA',
+      formats: ['json', 'md'],
+      failOn: 'serious',
+      delayMs: 250,
+      timeoutMs: 10_000,
+      concurrency: 4,
+      viewport: { width: 375, height: 667 },
+      screenshots: false,
+    });
+  });
+
+  it('reads a file of URLs', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'acessivo-args-'));
+    try {
+      const file = join(dir, 'urls.txt');
+      writeFileSync(file, '# pages\nhttps://a.example/\r\n\n  https://a.example/b  \n');
+      const cmd = await parseCommand(['scan', '--urls-file', file]);
+      expect(cmd).toMatchObject({ urls: ['https://a.example/', 'https://a.example/b'] });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it.each([
+    [['scan']],
+    [['scan', 'https://a.example/', '--wcag', '3.0']],
+    [['scan', 'https://a.example/', '--level', 'B']],
+    [['scan', 'https://a.example/', '--formats', 'pdf']],
+    [['scan', 'https://a.example/', '--fail-on', 'high']],
+    [['scan', 'https://a.example/', '--concurrency', '0']],
+    [['scan', 'https://a.example/', '--delay', '-1']],
+    [['scan', 'https://a.example/', '--viewport', 'wide']],
+    [['scan', 'https://a.example/', '--unknown']],
+    [['scan', 'https://a.example/', '--out', 'a', '--out-base', 'b']],
+    [['crawl', 'https://a.example/']],
+  ])('rejects invalid usage: %j', async (argv) => {
+    await expect(parseCommand(argv)).rejects.toBeInstanceOf(UsageError);
+  });
+});
