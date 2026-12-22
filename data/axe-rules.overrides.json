@@ -1,0 +1,4 @@
+{
+  "description": "Corrections to the success criteria axe-core tags its rules with. Each entry replaces the criteria of one rule and must give a reason and a source. scripts/generate-axe-rules.mjs applies them when it writes axe-rules.json.",
+  "overrides": {}
+}

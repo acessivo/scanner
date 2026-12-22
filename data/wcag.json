@@ -1,0 +1,974 @@
+{
+  "title": "WCAG 2.0, 2.1 and 2.2 success criteria",
+  "sources": [
+    "https://www.w3.org/TR/WCAG20/",
+    "https://www.w3.org/TR/WCAG21/",
+    "https://www.w3.org/TR/WCAG22/",
+    "https://www.w3.org/WAI/WCAG20/errata/",
+    "https://www.w3.org/WAI/WCAG21/errata/"
+  ],
+  "license": "Success criterion numbers and names are quoted from the W3C Recommendations, Copyright World Wide Web Consortium, under the W3C Document License: https://www.w3.org/copyright/document-license/",
+  "lastReviewed": "2026-12-22",
+  "principles": [
+    {
+      "id": "1",
+      "name": "Perceivable"
+    },
+    {
+      "id": "2",
+      "name": "Operable"
+    },
+    {
+      "id": "3",
+      "name": "Understandable"
+    },
+    {
+      "id": "4",
+      "name": "Robust"
+    }
+  ],
+  "guidelines": [
+    {
+      "id": "1.1",
+      "name": "Text Alternatives",
+      "principle": "1"
+    },
+    {
+      "id": "1.2",
+      "name": "Time-based Media",
+      "principle": "1"
+    },
+    {
+      "id": "1.3",
+      "name": "Adaptable",
+      "principle": "1"
+    },
+    {
+      "id": "1.4",
+      "name": "Distinguishable",
+      "principle": "1"
+    },
+    {
+      "id": "2.1",
+      "name": "Keyboard Accessible",
+      "principle": "2"
+    },
+    {
+      "id": "2.2",
+      "name": "Enough Time",
+      "principle": "2"
+    },
+    {
+      "id": "2.3",
+      "name": "Seizures and Physical Reactions",
+      "principle": "2"
+    },
+    {
+      "id": "2.4",
+      "name": "Navigable",
+      "principle": "2"
+    },
+    {
+      "id": "2.5",
+      "name": "Input Modalities",
+      "principle": "2"
+    },
+    {
+      "id": "3.1",
+      "name": "Readable",
+      "principle": "3"
+    },
+    {
+      "id": "3.2",
+      "name": "Predictable",
+      "principle": "3"
+    },
+    {
+      "id": "3.3",
+      "name": "Input Assistance",
+      "principle": "3"
+    },
+    {
+      "id": "4.1",
+      "name": "Compatible",
+      "principle": "4"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "1.1.1",
+      "name": "Non-text Content",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#non-text-content"
+    },
+    {
+      "id": "1.2.1",
+      "name": "Audio-only and Video-only (Prerecorded)",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#audio-only-and-video-only-prerecorded"
+    },
+    {
+      "id": "1.2.2",
+      "name": "Captions (Prerecorded)",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#captions-prerecorded"
+    },
+    {
+      "id": "1.2.3",
+      "name": "Audio Description or Media Alternative (Prerecorded)",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-or-media-alternative-prerecorded.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#audio-description-or-media-alternative-prerecorded"
+    },
+    {
+      "id": "1.2.4",
+      "name": "Captions (Live)",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/captions-live.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#captions-live"
+    },
+    {
+      "id": "1.2.5",
+      "name": "Audio Description (Prerecorded)",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#audio-description-prerecorded"
+    },
+    {
+      "id": "1.2.6",
+      "name": "Sign Language (Prerecorded)",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/sign-language-prerecorded.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#sign-language-prerecorded"
+    },
+    {
+      "id": "1.2.7",
+      "name": "Extended Audio Description (Prerecorded)",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/extended-audio-description-prerecorded.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#extended-audio-description-prerecorded"
+    },
+    {
+      "id": "1.2.8",
+      "name": "Media Alternative (Prerecorded)",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/media-alternative-prerecorded.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#media-alternative-prerecorded"
+    },
+    {
+      "id": "1.2.9",
+      "name": "Audio-only (Live)",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-live.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#audio-only-live"
+    },
+    {
+      "id": "1.3.1",
+      "name": "Info and Relationships",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#info-and-relationships"
+    },
+    {
+      "id": "1.3.2",
+      "name": "Meaningful Sequence",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#meaningful-sequence"
+    },
+    {
+      "id": "1.3.3",
+      "name": "Sensory Characteristics",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#sensory-characteristics"
+    },
+    {
+      "id": "1.3.4",
+      "name": "Orientation",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.3",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/orientation.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#orientation"
+    },
+    {
+      "id": "1.3.5",
+      "name": "Identify Input Purpose",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.3",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#identify-input-purpose"
+    },
+    {
+      "id": "1.3.6",
+      "name": "Identify Purpose",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.3",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/identify-purpose.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#identify-purpose"
+    },
+    {
+      "id": "1.4.1",
+      "name": "Use of Color",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#use-of-color"
+    },
+    {
+      "id": "1.4.2",
+      "name": "Audio Control",
+      "level": "A",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#audio-control"
+    },
+    {
+      "id": "1.4.3",
+      "name": "Contrast (Minimum)",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#contrast-minimum"
+    },
+    {
+      "id": "1.4.4",
+      "name": "Resize Text",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#resize-text"
+    },
+    {
+      "id": "1.4.5",
+      "name": "Images of Text",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/images-of-text.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#images-of-text"
+    },
+    {
+      "id": "1.4.6",
+      "name": "Contrast (Enhanced)",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#contrast-enhanced"
+    },
+    {
+      "id": "1.4.7",
+      "name": "Low or No Background Audio",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/low-or-no-background-audio.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#low-or-no-background-audio"
+    },
+    {
+      "id": "1.4.8",
+      "name": "Visual Presentation",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#visual-presentation"
+    },
+    {
+      "id": "1.4.9",
+      "name": "Images of Text (No Exception)",
+      "level": "AAA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/images-of-text-no-exception.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#images-of-text-no-exception"
+    },
+    {
+      "id": "1.4.10",
+      "name": "Reflow",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#reflow"
+    },
+    {
+      "id": "1.4.11",
+      "name": "Non-text Contrast",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#non-text-contrast"
+    },
+    {
+      "id": "1.4.12",
+      "name": "Text Spacing",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#text-spacing"
+    },
+    {
+      "id": "1.4.13",
+      "name": "Content on Hover or Focus",
+      "level": "AA",
+      "principle": "Perceivable",
+      "guideline": "1.4",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#content-on-hover-or-focus"
+    },
+    {
+      "id": "2.1.1",
+      "name": "Keyboard",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#keyboard"
+    },
+    {
+      "id": "2.1.2",
+      "name": "No Keyboard Trap",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#no-keyboard-trap"
+    },
+    {
+      "id": "2.1.3",
+      "name": "Keyboard (No Exception)",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#keyboard-no-exception"
+    },
+    {
+      "id": "2.1.4",
+      "name": "Character Key Shortcuts",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.1",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#character-key-shortcuts"
+    },
+    {
+      "id": "2.2.1",
+      "name": "Timing Adjustable",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#timing-adjustable"
+    },
+    {
+      "id": "2.2.2",
+      "name": "Pause, Stop, Hide",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#pause-stop-hide"
+    },
+    {
+      "id": "2.2.3",
+      "name": "No Timing",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/no-timing.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#no-timing"
+    },
+    {
+      "id": "2.2.4",
+      "name": "Interruptions",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/interruptions.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#interruptions"
+    },
+    {
+      "id": "2.2.5",
+      "name": "Re-authenticating",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/re-authenticating.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#re-authenticating"
+    },
+    {
+      "id": "2.2.6",
+      "name": "Timeouts",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.2",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/timeouts.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#timeouts"
+    },
+    {
+      "id": "2.3.1",
+      "name": "Three Flashes or Below Threshold",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#three-flashes-or-below-threshold"
+    },
+    {
+      "id": "2.3.2",
+      "name": "Three Flashes",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#three-flashes"
+    },
+    {
+      "id": "2.3.3",
+      "name": "Animation from Interactions",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.3",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#animation-from-interactions"
+    },
+    {
+      "id": "2.4.1",
+      "name": "Bypass Blocks",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#bypass-blocks"
+    },
+    {
+      "id": "2.4.2",
+      "name": "Page Titled",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#page-titled"
+    },
+    {
+      "id": "2.4.3",
+      "name": "Focus Order",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#focus-order"
+    },
+    {
+      "id": "2.4.4",
+      "name": "Link Purpose (In Context)",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#link-purpose-in-context"
+    },
+    {
+      "id": "2.4.5",
+      "name": "Multiple Ways",
+      "level": "AA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#multiple-ways"
+    },
+    {
+      "id": "2.4.6",
+      "name": "Headings and Labels",
+      "level": "AA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#headings-and-labels"
+    },
+    {
+      "id": "2.4.7",
+      "name": "Focus Visible",
+      "level": "AA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#focus-visible"
+    },
+    {
+      "id": "2.4.8",
+      "name": "Location",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/location.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#location"
+    },
+    {
+      "id": "2.4.9",
+      "name": "Link Purpose (Link Only)",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-link-only.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#link-purpose-link-only"
+    },
+    {
+      "id": "2.4.10",
+      "name": "Section Headings",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/section-headings.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#section-headings"
+    },
+    {
+      "id": "2.4.11",
+      "name": "Focus Not Obscured (Minimum)",
+      "level": "AA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#focus-not-obscured-minimum"
+    },
+    {
+      "id": "2.4.12",
+      "name": "Focus Not Obscured (Enhanced)",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#focus-not-obscured-enhanced"
+    },
+    {
+      "id": "2.4.13",
+      "name": "Focus Appearance",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.4",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#focus-appearance"
+    },
+    {
+      "id": "2.5.1",
+      "name": "Pointer Gestures",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.5",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#pointer-gestures"
+    },
+    {
+      "id": "2.5.2",
+      "name": "Pointer Cancellation",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.5",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#pointer-cancellation"
+    },
+    {
+      "id": "2.5.3",
+      "name": "Label in Name",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.5",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#label-in-name"
+    },
+    {
+      "id": "2.5.4",
+      "name": "Motion Actuation",
+      "level": "A",
+      "principle": "Operable",
+      "guideline": "2.5",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#motion-actuation"
+    },
+    {
+      "id": "2.5.5",
+      "name": "Target Size (Enhanced)",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.5",
+      "introducedIn": "2.1",
+      "formerNames": {
+        "2.1": "Target Size"
+      },
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#target-size-enhanced"
+    },
+    {
+      "id": "2.5.6",
+      "name": "Concurrent Input Mechanisms",
+      "level": "AAA",
+      "principle": "Operable",
+      "guideline": "2.5",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/concurrent-input-mechanisms.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#concurrent-input-mechanisms"
+    },
+    {
+      "id": "2.5.7",
+      "name": "Dragging Movements",
+      "level": "AA",
+      "principle": "Operable",
+      "guideline": "2.5",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#dragging-movements"
+    },
+    {
+      "id": "2.5.8",
+      "name": "Target Size (Minimum)",
+      "level": "AA",
+      "principle": "Operable",
+      "guideline": "2.5",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#target-size-minimum"
+    },
+    {
+      "id": "3.1.1",
+      "name": "Language of Page",
+      "level": "A",
+      "principle": "Understandable",
+      "guideline": "3.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#language-of-page"
+    },
+    {
+      "id": "3.1.2",
+      "name": "Language of Parts",
+      "level": "AA",
+      "principle": "Understandable",
+      "guideline": "3.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#language-of-parts"
+    },
+    {
+      "id": "3.1.3",
+      "name": "Unusual Words",
+      "level": "AAA",
+      "principle": "Understandable",
+      "guideline": "3.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/unusual-words.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#unusual-words"
+    },
+    {
+      "id": "3.1.4",
+      "name": "Abbreviations",
+      "level": "AAA",
+      "principle": "Understandable",
+      "guideline": "3.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/abbreviations.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#abbreviations"
+    },
+    {
+      "id": "3.1.5",
+      "name": "Reading Level",
+      "level": "AAA",
+      "principle": "Understandable",
+      "guideline": "3.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/reading-level.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#reading-level"
+    },
+    {
+      "id": "3.1.6",
+      "name": "Pronunciation",
+      "level": "AAA",
+      "principle": "Understandable",
+      "guideline": "3.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/pronunciation.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#pronunciation"
+    },
+    {
+      "id": "3.2.1",
+      "name": "On Focus",
+      "level": "A",
+      "principle": "Understandable",
+      "guideline": "3.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#on-focus"
+    },
+    {
+      "id": "3.2.2",
+      "name": "On Input",
+      "level": "A",
+      "principle": "Understandable",
+      "guideline": "3.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/on-input.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#on-input"
+    },
+    {
+      "id": "3.2.3",
+      "name": "Consistent Navigation",
+      "level": "AA",
+      "principle": "Understandable",
+      "guideline": "3.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-navigation.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#consistent-navigation"
+    },
+    {
+      "id": "3.2.4",
+      "name": "Consistent Identification",
+      "level": "AA",
+      "principle": "Understandable",
+      "guideline": "3.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#consistent-identification"
+    },
+    {
+      "id": "3.2.5",
+      "name": "Change on Request",
+      "level": "AAA",
+      "principle": "Understandable",
+      "guideline": "3.2",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/change-on-request.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#change-on-request"
+    },
+    {
+      "id": "3.2.6",
+      "name": "Consistent Help",
+      "level": "A",
+      "principle": "Understandable",
+      "guideline": "3.2",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#consistent-help"
+    },
+    {
+      "id": "3.3.1",
+      "name": "Error Identification",
+      "level": "A",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#error-identification"
+    },
+    {
+      "id": "3.3.2",
+      "name": "Labels or Instructions",
+      "level": "A",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#labels-or-instructions"
+    },
+    {
+      "id": "3.3.3",
+      "name": "Error Suggestion",
+      "level": "AA",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#error-suggestion"
+    },
+    {
+      "id": "3.3.4",
+      "name": "Error Prevention (Legal, Financial, Data)",
+      "level": "AA",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#error-prevention-legal-financial-data"
+    },
+    {
+      "id": "3.3.5",
+      "name": "Help",
+      "level": "AAA",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/help.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#help"
+    },
+    {
+      "id": "3.3.6",
+      "name": "Error Prevention (All)",
+      "level": "AAA",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-all.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#error-prevention-all"
+    },
+    {
+      "id": "3.3.7",
+      "name": "Redundant Entry",
+      "level": "A",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#redundant-entry"
+    },
+    {
+      "id": "3.3.8",
+      "name": "Accessible Authentication (Minimum)",
+      "level": "AA",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#accessible-authentication-minimum"
+    },
+    {
+      "id": "3.3.9",
+      "name": "Accessible Authentication (Enhanced)",
+      "level": "AAA",
+      "principle": "Understandable",
+      "guideline": "3.3",
+      "introducedIn": "2.2",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-enhanced.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#accessible-authentication-enhanced"
+    },
+    {
+      "id": "4.1.1",
+      "name": "Parsing",
+      "level": "A",
+      "principle": "Robust",
+      "guideline": "4.1",
+      "introducedIn": "2.0",
+      "removedIn": "2.2",
+      "note": "Removed in WCAG 2.2. For WCAG 2.0 and 2.1, the W3C errata say it is always satisfied for content in HTML or XML, so the scanner never reports it as failed.",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/parsing.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#parsing"
+    },
+    {
+      "id": "4.1.2",
+      "name": "Name, Role, Value",
+      "level": "A",
+      "principle": "Robust",
+      "guideline": "4.1",
+      "introducedIn": "2.0",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#name-role-value"
+    },
+    {
+      "id": "4.1.3",
+      "name": "Status Messages",
+      "level": "AA",
+      "principle": "Robust",
+      "guideline": "4.1",
+      "introducedIn": "2.1",
+      "understanding": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html",
+      "howToMeet": "https://www.w3.org/WAI/WCAG22/quickref/#status-messages"
+    }
+  ]
+}
