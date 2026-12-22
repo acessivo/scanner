@@ -58,6 +58,10 @@ Commits, pull requests, changelog entries and other messages or assets must not 
 - Add an entry to `CHANGELOG.md` under "Unreleased".
 - Fill in the pull request template.
 
+## Releases
+
+Maintainers release by updating `version` in `package.json` and moving the "Unreleased" changelog entries under a new version heading (`## [0.1.0] - 2026-12-22`) in a pull request, then tagging the merge commit (`git tag v0.1.0`) and pushing the tag. The release workflow checks the tag, runs the tests, publishes to npm with provenance through trusted publishing, and creates the GitHub release from the changelog.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
