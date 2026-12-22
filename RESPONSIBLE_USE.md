@@ -1,0 +1,26 @@
+# Responsible use
+
+Acessivo Scanner does not ask you to prove that you own or manage the sites you scan. That makes you responsible for what you scan and how.
+
+## Before you scan
+
+- Scan sites you own or manage, sites you have permission to test, or public pages in a way their owners would reasonably accept.
+- Check the site's terms of use. Some sites do not allow automated access.
+- Prefer a staging or local copy of the site when you have one.
+
+## What the tool does to keep scans polite
+
+- It respects `robots.txt` by default.
+- It uses low concurrency and a page limit by default.
+- It sends a clear user agent that names the tool and links to this repository, so site owners can see what is visiting them.
+- It does not submit forms, sign in, or follow links that change data.
+
+Do not change these defaults to scan a site you do not manage in a way that could slow it down or affect its users.
+
+## Pages behind sign-in
+
+Scan pages behind sign-in only with an account you are entitled to use. The tool never fills in sign-in forms itself. Storage state files contain session cookies: keep them out of version control and delete them when you are done.
+
+## Results
+
+Reports describe issues found by automation, not a legal finding. Do not present them as proof that a site breaks the law or does not conform to a standard.

@@ -1,0 +1,28 @@
+name: Bug report
+description: Something in the tool or its reports does not work as described.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The command or code you ran, and a public URL or minimal HTML that shows the problem.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `acessivo-scanner --version`.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and Node.js version, or Docker image tag.

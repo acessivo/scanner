@@ -1,0 +1,25 @@
+name: Wrong mapping or outdated legal data
+description: A rule, success criterion, standard clause or law is mapped wrongly or is out of date.
+labels: [data]
+body:
+  - type: input
+    id: item
+    attributes:
+      label: Item
+      description: The rule, success criterion, clause or law, and the data file if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong
+      description: What the tool says now, and what it should say.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Primary source
+      description: A link to the official text that supports the correction.
+    validations:
+      required: true

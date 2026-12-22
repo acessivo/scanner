@@ -1,0 +1,46 @@
+# Contributing to Acessivo Scanner
+
+Thank you for helping. Headings are nested strictly so this file can be read by heading with a screen reader.
+
+## Before you start
+
+- For a bug, a wrong mapping or outdated legal data, open an issue with the matching template.
+- For a larger change, open an issue first so we can agree on the approach.
+- Read [RESPONSIBLE_USE.md](RESPONSIBLE_USE.md) and the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Setting up
+
+The project is being set up. Build, lint and test commands will be listed here when the code is added.
+
+## Accessibility
+
+The tool must be accessible itself:
+
+- Terminal output: plain lines, no spinners or box drawing, colour only as an extra, `label: value` records, and `--json` for machines.
+- HTML reports conform to WCAG 2.2 AA and are checked with axe-core and by hand with a screen reader.
+- Documentation: headings nested strictly, no tables or diagrams where a list will do.
+
+## Standards and legal data
+
+Success criteria, standard clauses, laws and mappings live in data files under `data/`. Every change to them cites the primary source and updates the "last reviewed" date.
+
+## Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+
+- The first line is `type(scope): summary`, at most 100 characters, in the imperative mood and lower case, with no full stop. The scope is optional.
+- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`, plus `a11y` for accessibility fixes.
+- A breaking change adds `!` after the type or scope, and a `BREAKING CHANGE:` paragraph in the body.
+- Pull request titles follow the same format, because pull requests are squash merged and the title becomes the commit message.
+
+Commits, pull requests, changelog entries and other messages or assets must not mention AI tools, including `Co-Authored-By` trailers or "generated with" footers.
+
+## Pull requests
+
+- Branch from `main`; `main` accepts changes only through pull requests with passing checks.
+- Add an entry to `CHANGELOG.md` under "Unreleased".
+- Fill in the pull request template.
+
+## License
+
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

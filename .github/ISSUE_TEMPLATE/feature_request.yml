@@ -1,0 +1,15 @@
+name: Feature request
+description: Suggest a new check, output, option or standard.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: The problem you want to solve, and who it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Suggested approach
