@@ -34,7 +34,10 @@ const FORBIDDEN = [
     test: (line) => /^co-authored-by:/i.test(line) && AI_NAMES.test(line),
     why: 'Co-Authored-By trailer naming an AI tool',
   },
-  { test: (line) => /generated (with|by)/i.test(line), why: '"Generated with/by" line' },
+  {
+    test: (line) => /generated (with|by)\b/i.test(line) && AI_NAMES.test(line),
+    why: '"Generated with/by" line naming an AI tool',
+  },
   { test: (line) => /\u{1F916}/u.test(line), why: 'robot emoji attribution' },
   { test: (line) => /\bnoreply@anthropic\.com\b/i.test(line), why: 'AI tool email address' },
 ];
