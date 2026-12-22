@@ -1,0 +1,86 @@
+// Serves fixtures/site on a local port, for the tests and for looking at the
+// fixture pages in a browser (npm run fixtures).
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const fixtureRoot = fileURLToPath(new URL('../fixtures/site/', import.meta.url));
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.json': 'application/json',
+  '.xml': 'application/xml',
+  '.txt': 'text/plain; charset=utf-8',
+};
+
+export interface FixtureServer {
+  /** Origin with no trailing slash, for example http://127.0.0.1:53211 */
+  origin: string;
+  close: () => Promise<void>;
+}
+
+/** Resolves a request path to a file inside the fixture root, or undefined. */
+export function resolveFixturePath(urlPath: string): string | undefined {
+  let path: string;
+  try {
+    path = decodeURIComponent(urlPath.split('?')[0] ?? '/');
+  } catch {
+    return undefined;
+  }
+  if (path.endsWith('/')) path += 'index.html';
+  const file = normalize(join(fixtureRoot, path));
+  return file.startsWith(fixtureRoot.endsWith(sep) ? fixtureRoot : fixtureRoot + sep)
+    ? file
+    : undefined;
+}
+
+/** Starts the server on 127.0.0.1. Port 0 picks a free port. */
+export async function startFixtureServer(port = 0): Promise<FixtureServer> {
+  const server = createServer((req, res) => {
+    const file = resolveFixturePath(req.url ?? '/');
+    if (file === undefined || (req.method !== 'GET' && req.method !== 'HEAD')) {
+      res.writeHead(file === undefined ? 400 : 405).end();
+      return;
+    }
+    readFile(file).then(
+      (body) => {
+        res.writeHead(200, {
+          'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+          'content-length': body.length,
+        });
+        res.end(req.method === 'HEAD' ? undefined : body);
+      },
+      () => {
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Not found');
+      },
+    );
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, '127.0.0.1', resolve);
+  });
+  const { port: actual } = server.address() as AddressInfo;
+  return {
+    origin: `http://127.0.0.1:${String(actual)}`,
+    close: () =>
+      new Promise<void>((resolve, reject) => {
+        server.closeAllConnections();
+        server.close((err) => {
+          if (err) reject(err);
+          else resolve();
+        });
+      }),
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const server = await startFixtureServer(Number(process.env.PORT ?? 4173));
+  console.log(`Fixture site: ${server.origin}/`);
+  console.log('Press Control+C to stop.');
+}

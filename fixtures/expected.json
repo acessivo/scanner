@@ -1,0 +1,9 @@
+{
+  "/": [],
+  "/accessibility.html": [],
+  "/images.html": ["image-alt", "input-image-alt"],
+  "/contrast.html": ["color-contrast"],
+  "/forms.html": ["autocomplete-valid", "label", "select-name"],
+  "/links.html": ["button-name", "link-name"],
+  "/no-title-no-lang.html": ["document-title", "html-has-lang"]
+}

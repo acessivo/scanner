@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Contrast: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>Contrast</h1>
+      <!-- Known issue: color-contrast (1.4.3), #999 on #fff is about 2.8 to 1. -->
+      <p id="low-contrast" style="color: #999999; background: #ffffff">
+        This paragraph has text that does not contrast enough with its background.
+      </p>
+      <!-- Correct: #595959 on #fff is about 7 to 1. -->
+      <p style="color: #595959; background: #ffffff">This paragraph has enough contrast.</p>
+    </main>
+  </body>
+</html>
