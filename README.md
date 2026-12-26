@@ -10,7 +10,7 @@ You need Node.js 24 or later.
 
 ```sh
 npx playwright install chromium
-npx acessivo-scanner scan https://example.com/ https://example.com/contact
+npx @acessivo/scanner scan https://example.com/ https://example.com/contact
 ```
 
 The first command downloads the Chromium build the scanner uses; you need it once. The scan writes a new folder in `accessibility-reports/` with:
@@ -29,12 +29,12 @@ Useful options:
 - `--fail-on serious`: exit with code 1 when a failure is serious or critical, to fail a build.
 - `--json`: print a summary as JSON.
 
-Run `npx acessivo-scanner scan --help` for every option and the exit codes.
+Run `npx @acessivo/scanner scan --help` for every option and the exit codes.
 
 ## Use as a library
 
 ```js
-import { createOutputDir, scan, writeReports } from 'acessivo-scanner';
+import { createOutputDir, scan, writeReports } from '@acessivo/scanner';
 
 const outDir = await createOutputDir('accessibility-reports', 'https://example.com/', new Date());
 const results = await scan({ urls: ['https://example.com/'], outDir });

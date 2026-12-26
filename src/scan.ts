@@ -339,7 +339,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
     );
     return {
       schemaVersion: RESULTS_SCHEMA_VERSION,
-      tool: { name: 'acessivo-scanner', version, homepage: HOMEPAGE, repository: REPOSITORY },
+      tool: { name: '@acessivo/scanner', version, homepage: HOMEPAGE, repository: REPOSITORY },
       engines: [{ name: AXE_ENGINE, version: axeVersion(), rulesRun: rules.length }],
       browser: { name: 'chromium', version: browser.version(), userAgent: settings.userAgent },
       settings,

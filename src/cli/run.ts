@@ -152,7 +152,7 @@ export async function run(argv: string[], io: Io): Promise<number> {
         return EXIT_CODES.ok;
       case 'version': {
         const versions = {
-          'acessivo-scanner': version,
+          '@acessivo/scanner': version,
           'axe-core': axeVersion(),
           playwright: playwrightVersion(),
         };

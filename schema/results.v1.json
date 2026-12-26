@@ -26,7 +26,7 @@
       "additionalProperties": false,
       "required": ["name", "version", "homepage", "repository"],
       "properties": {
-        "name": { "const": "acessivo-scanner" },
+        "name": { "const": "@acessivo/scanner" },
         "version": { "type": "string" },
         "homepage": { "type": "string", "format": "uri" },
         "repository": { "type": "string", "format": "uri" }

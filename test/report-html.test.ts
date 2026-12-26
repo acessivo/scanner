@@ -92,7 +92,7 @@ describe('renderHtml', () => {
     const results: ScanResults = {
       schemaVersion: '1.0.0-draft.1',
       tool: {
-        name: 'acessivo-scanner',
+        name: '@acessivo/scanner',
         version: '0.0.0',
         homepage: 'https://acessivo.com',
         repository: 'https://github.com/acessivo/scanner',
