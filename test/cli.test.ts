@@ -116,7 +116,7 @@ describe('acessivo-scanner scan', () => {
   it('prints versions', async () => {
     const { code, out } = await cli(['--version']);
     expect(code).toBe(0);
-    expect(out[0]).toMatch(/^acessivo-scanner: \d+\.\d+\.\d+/);
+    expect(out[0]).toMatch(/^@acessivo\/scanner: \d+\.\d+\.\d+/);
     expect(out.some((l) => l.startsWith('axe-core: '))).toBe(true);
   });
 });
