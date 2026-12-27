@@ -43,6 +43,8 @@ export interface ScanCommand {
   timezone?: string;
   browserChannel?: string;
   headed: boolean;
+  /** Rule engines; absent for the default. */
+  engines?: string[];
   stealth: boolean;
   browserPlugins: string[];
   scroll: boolean;
@@ -86,6 +88,7 @@ const SCAN_OPTIONS = {
   timezone: { type: 'string' },
   'browser-channel': { type: 'string' },
   headed: { type: 'boolean', default: false },
+  engines: { type: 'string' },
   stealth: { type: 'boolean', default: false },
   'browser-plugin': { type: 'string', multiple: true },
   'no-scroll': { type: 'boolean', default: false },
@@ -265,6 +268,10 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     locale: v.locale,
     timezone: v.timezone,
     browserChannel: v['browser-channel'],
+    engines: v.engines
+      ?.split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean),
     consentSelector: v['consent-selector'],
   };
   return {

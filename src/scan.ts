@@ -6,6 +6,7 @@ import { axeRule, selectAxeRules } from './data/axe-rules.js';
 import { isWcagLevel, isWcagVersion } from './data/wcag.js';
 import type { WcagLevel, WcagVersion } from './data/wcag.js';
 import { AXE_ENGINE, axeVersion, placeIssues } from './engines/axe.js';
+import { IBM_ENGINE, ibmVersion } from './engines/ibm.js';
 import type { PageIssue } from './engines/axe.js';
 import { CONSENT_MODES, consentData } from './browser/consent.js';
 import { OWN_ENGINE, OWN_RULES, ownRule } from './checks/rules.js';
@@ -29,8 +30,9 @@ import { ScanError, UsageError } from './errors.js';
 import { DISCLAIMER } from './model/disclaimer.js';
 import { mergeStates } from './model/merge.js';
 import { criteriaResults, orderIssues, summarize } from './model/summary.js';
-import { RESULTS_SCHEMA_VERSION } from './model/types.js';
+import { ENGINE_NAMES, RESULTS_SCHEMA_VERSION } from './model/types.js';
 import type {
+  EngineName,
   ConsentMode,
   ConsentRecord,
   Issue,
@@ -96,6 +98,11 @@ export interface ScanOptions {
    * or an installed "chrome" or "msedge".
    */
   browserChannel?: string;
+  /**
+   * Rule engines: "axe" (axe-core, always on) and "ibm" (IBM Equal Access
+   * Accessibility Checker). Default ["axe"].
+   */
+  engines?: string[];
   /** Run the browser in a visible window instead of headless. Default false. */
   headed?: boolean;
   /**
@@ -181,6 +188,7 @@ export const DEFAULTS = {
   delayMs: 1_000,
   concurrency: 2,
   maxScreenshotsPerIssue: 10,
+  engines: ['axe'],
 } as const;
 
 /** Browsers the scanner can run (SCANNER.md section 5, "Browser fidelity"). */
@@ -257,6 +265,22 @@ function discoverySettingsFrom(options: ScanOptions, urls: string[]): DiscoveryS
   return d;
 }
 
+/** The engines to run, axe-core always first; an unknown name is a usage error. */
+export function enginesFrom(names: readonly string[] | undefined): EngineName[] {
+  const asked = (names ?? DEFAULTS.engines).map((n) => n.trim().toLowerCase());
+  for (const n of asked) {
+    if (!ENGINE_NAMES.some((e) => e === n)) {
+      throw new UsageError(`Unknown engine: ${n}. Use ${ENGINE_NAMES.join(', ')}.`);
+    }
+  }
+  if (!asked.includes('axe')) {
+    throw new UsageError(
+      'axe-core cannot be turned off: it is the primary engine. Use --engines axe,ibm.',
+    );
+  }
+  return ENGINE_NAMES.filter((e) => asked.includes(e));
+}
+
 function settingsFrom(
   options: ScanOptions,
   userAgent: string,
@@ -272,6 +296,7 @@ function settingsFrom(
     locale: options.locale ?? DEFAULTS.locale,
     timezone: options.timezone ?? systemTimezone(),
     scroll: options.scroll ?? true,
+    engines: enginesFrom(options.engines),
     consent: {
       mode: options.consent ?? 'reject',
       ...(options.consentSelector ? { selector: options.consentSelector } : {}),
@@ -452,7 +477,10 @@ export function pageFromStates(
  * anything, so a command line can reject them before creating folders.
  */
 export function checkBrowserOptions(
-  options: Pick<ScanOptions, 'locale' | 'timezone' | 'browserChannel' | 'browserPlugins'>,
+  options: Pick<
+    ScanOptions,
+    'locale' | 'timezone' | 'browserChannel' | 'browserPlugins' | 'engines'
+  >,
 ): void {
   settingsFrom({ ...options, urls: [], outDir: '' }, '', { userAgent: '' });
   browserChannel(options);
@@ -542,6 +570,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
     const results: PageScan[] = new Array<PageScan>(urls.length);
     let nextIndex = 0;
 
+    const ibmCriteria = new Map<string, string[]>();
     const env: PageScanEnv = {
       settings,
       rules,
@@ -549,6 +578,9 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       screenshots: options.screenshots !== false,
       waitTurn: starter.waitTurn,
       consentData: consentData(),
+      ...(settings.engines.includes('ibm')
+        ? { ibm: { criteria: ibmCriteria, stats: { merged: 0, added: 0 }, ms: { axe: 0, ibm: 0 } } }
+        : {}),
     };
     // One browser context per state for the whole scan, created when first used.
     const sessions = new Map<StateName, Promise<StateSession>>();
@@ -626,6 +658,15 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
         rulesByCriterion.set(c, [...(rulesByCriterion.get(c) ?? []), rule]);
       }
     }
+    for (const [rule, criteria] of ibmCriteria) {
+      for (const c of criteria) rulesByCriterion.set(c, [...(rulesByCriterion.get(c) ?? []), rule]);
+    }
+    if (env.ibm) {
+      const { stats, ms } = env.ibm;
+      options.log?.(
+        `IBM Equal Access: ${String(stats.merged)} elements also reported by axe-core (merged), ${String(stats.added)} reported by IBM Equal Access only. Time in the engines: axe-core ${String(ms.axe)} ms, IBM Equal Access ${String(ms.ibm)} ms.`,
+      );
+    }
     const criteria = criteriaResults(
       settings.wcagVersion,
       settings.level,
@@ -637,6 +678,9 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       tool: { name: '@acessivo/scanner', version, homepage: HOMEPAGE, repository: REPOSITORY },
       engines: [
         { name: AXE_ENGINE, version: axeVersion(), rulesRun: rules.length },
+        ...(env.ibm
+          ? [{ name: IBM_ENGINE, version: ibmVersion(), rulesRun: ibmCriteria.size }]
+          : []),
         ...(ownApplied.length > 0
           ? [{ name: OWN_ENGINE, version, rulesRun: ownApplied.length }]
           : []),
