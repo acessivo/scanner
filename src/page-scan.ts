@@ -31,6 +31,9 @@ import {
   signInReason,
 } from './browser/markers.js';
 import { runAxe } from './engines/axe.js';
+import { runIbm } from './engines/ibm.js';
+import { mergeEngines } from './model/merge.js';
+import type { EngineMergeStats } from './model/merge.js';
 import type { AxeTarget, PageIssue } from './engines/axe.js';
 import type {
   ConsentRecord,
@@ -119,6 +122,12 @@ export interface PageScanEnv {
   screenshots: boolean;
   waitTurn: () => Promise<void>;
   consentData: ConsentData;
+  /** For the second engine: its rules that ran with their criteria, merge counts and time spent. */
+  ibm?: {
+    criteria: Map<string, string[]>;
+    stats: EngineMergeStats;
+    ms: { axe: number; ibm: number };
+  };
 }
 
 export interface StateScan {
@@ -417,13 +426,33 @@ export async function scanPageInState(
         : undefined;
       covered = { ...cover, ...(shotFile ? { screenshot: shotFile } : {}) };
     }
+    const axeStart = Date.now();
     const main = await runAxe(page, env.rules, { exclude });
     for (const r of main.applied) applied.add(r);
+    let found = main.issues;
+    if (env.ibm) {
+      const ibmStart = Date.now();
+      env.ibm.ms.axe += ibmStart - axeStart;
+      const known = main.issues.flatMap((i) =>
+        i.nodes.map((n) => n.selector).filter((s) => !s.includes(' >>> ')),
+      );
+      const second = await runIbm(page, settings, {
+        known,
+        exclude: exclude.filter((t): t is string => typeof t === 'string'),
+      });
+      env.ibm.ms.ibm += Date.now() - ibmStart;
+      for (const [rule, criteria] of Object.entries(second.criteria)) {
+        env.ibm.criteria.set(rule, criteria);
+        applied.add(rule);
+      }
+      const wanted = second.issues.filter((i) => settings.bestPractices || !i.bestPractice);
+      found = mergeEngines(main.issues, wanted, env.ibm.stats);
+    }
     const screenshot = env.screenshots
       ? await pageScreenshot(page, env.outDir, prefix).catch(() => undefined)
       : undefined;
-    await captureElements(page, main.issues, env, prefix, shot);
-    issues.push(...main.issues);
+    await captureElements(page, found, env, prefix, shot);
+    issues.push(...found);
     const wcag = issues.filter((i) => !i.bestPractice);
     return {
       result: {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { issueFingerprint, nodeFingerprint, normalizeSelector, urlPath } from './fingerprint.js';
-import { mergeStates } from './merge.js';
+import { mergeEngines, mergeStates } from './merge.js';
 import type { StateIssue } from './merge.js';
 import { redactHtml } from './redact.js';
 
@@ -97,5 +97,97 @@ describe('mergeStates', () => {
       ['fail', ['desktop']],
       ['needs-review', ['dark']],
     ]);
+  });
+});
+
+describe('mergeEngines', () => {
+  const base = (over: Partial<StateIssue>): StateIssue => ({
+    engine: 'axe-core',
+    ruleId: 'image-alt',
+    outcome: 'fail',
+    impact: 'critical',
+    criteria: ['1.1.1'],
+    bestPractice: false,
+    description: 'd',
+    help: 'Images must have alternative text',
+    helpUrl: 'https://example.com/axe',
+    nodes: [{ selector: 'img.logo', html: '<img>', summary: 'Fix: add alt' }],
+    ...over,
+  });
+  const ibm = (over: Partial<StateIssue>): StateIssue =>
+    base({
+      engine: 'ibm-equal-access',
+      ruleId: 'img_alt_valid',
+      impact: 'serious',
+      help: 'Images must have accessible names',
+      helpUrl: 'https://example.com/ibm',
+      ...over,
+    });
+
+  it('reports an element both engines find for a shared criterion once, with both messages', () => {
+    const stats = { merged: 0, added: 0 };
+    const out = mergeEngines(
+      [base({})],
+      [ibm({ nodes: [{ selector: 'img.logo', html: '<img>', summary: 'No accessible name' }] })],
+      stats,
+    );
+    expect(out).toHaveLength(1);
+    expect(out[0]?.nodes[0]?.summary).toBe(
+      'Fix: add alt\n\nIBM Equal Access (img_alt_valid): No accessible name',
+    );
+    expect(out[0]?.alsoFoundBy).toEqual([
+      {
+        engine: 'ibm-equal-access',
+        ruleId: 'img_alt_valid',
+        help: 'Images must have accessible names',
+        helpUrl: 'https://example.com/ibm',
+      },
+    ]);
+    expect(stats).toEqual({ merged: 1, added: 0 });
+  });
+
+  it('keeps elements only the second engine finds, and different criteria, apart', () => {
+    const stats = { merged: 0, added: 0 };
+    const out = mergeEngines(
+      [base({})],
+      [
+        ibm({
+          nodes: [
+            { selector: 'img.logo', html: '<img>', summary: 'a' },
+            { selector: 'img.hero', html: '<img>', summary: 'b' },
+          ],
+        }),
+        ibm({
+          ruleId: 'other',
+          criteria: ['2.4.4'],
+          nodes: [{ selector: 'img.logo', html: '', summary: 'c' }],
+        }),
+      ],
+      stats,
+    );
+    expect(out.map((i) => [i.ruleId, i.nodes.map((n) => n.selector)])).toEqual([
+      ['image-alt', ['img.logo']],
+      ['img_alt_valid', ['img.hero']],
+      ['other', ['img.logo']],
+    ]);
+    expect(stats).toEqual({ merged: 1, added: 2 });
+  });
+
+  it('never lets a "needs review" absorb a failure, or merge into best practices', () => {
+    const out = mergeEngines(
+      [base({ outcome: 'needs-review' }), base({ ruleId: 'bp', bestPractice: true, criteria: [] })],
+      [ibm({})],
+    );
+    expect(out.map((i) => i.ruleId)).toEqual(['image-alt', 'bp', 'img_alt_valid']);
+    expect(out[0]?.alsoFoundBy).toBeUndefined();
+  });
+
+  it('keeps alsoFoundBy when merging states', () => {
+    const merged = mergeEngines([base({})], [ibm({})]);
+    const out = mergeStates([
+      { state: 'desktop', issues: [base({})] },
+      { state: 'mobile', issues: merged },
+    ]);
+    expect(out[0]?.alsoFoundBy?.map((a) => a.ruleId)).toEqual(['img_alt_valid']);
   });
 });

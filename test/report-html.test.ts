@@ -118,6 +118,7 @@ describe('renderHtml', () => {
         locale: 'en-GB',
         timezone: 'UTC',
         scroll: true,
+        engines: ['axe'],
         consent: { mode: 'reject', dismiss: [] },
         timeoutMs: 1,
         waitAfterLoadMs: 0,
@@ -216,6 +217,9 @@ describe('renderHtml', () => {
           description: '"><img src=x onerror=alert(1)>',
           help: '<b>h</b>',
           helpUrl: hostile,
+          alsoFoundBy: [
+            { engine: 'ibm-equal-access', ruleId: '<b>r</b>', help: 'h', helpUrl: hostile },
+          ],
           nodes: [
             {
               selector: '#a',

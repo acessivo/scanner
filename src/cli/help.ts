@@ -95,6 +95,9 @@ Browser and politeness:
   --headed                Show the browser window instead of running
                           headless, for sites that treat headless browsers
                           differently. Needs a display (xvfb-run on servers).
+  --engines <list>        Rule engines, comma separated: axe (axe-core,
+                          always on) and ibm (IBM Equal Access). Default: axe.
+                          Elements both report for a criterion are merged.
   --stealth               Remove the remaining signs of automation, through
                           the optional playwright-extra and
                           puppeteer-extra-plugin-stealth packages. Only for

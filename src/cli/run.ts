@@ -127,6 +127,7 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
     ...(cmd.timezone === undefined ? {} : { timezone: cmd.timezone }),
     ...(cmd.browserChannel === undefined ? {} : { browserChannel: cmd.browserChannel }),
     browserPlugins: cmd.browserPlugins,
+    ...(cmd.engines ? { engines: cmd.engines } : {}),
   });
   const confirmations: [boolean, string, string][] = [
     [
@@ -228,6 +229,7 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   if (cmd.timezone !== undefined) options.timezone = cmd.timezone;
   if (cmd.browserChannel !== undefined) options.browserChannel = cmd.browserChannel;
   options.headed = cmd.headed;
+  if (cmd.engines) options.engines = cmd.engines;
   if (cmd.stealth) options.stealth = true;
   if (cmd.browserPlugins.length > 0) options.browserPlugins = cmd.browserPlugins;
   options.scroll = cmd.scroll;

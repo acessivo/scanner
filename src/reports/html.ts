@@ -230,6 +230,14 @@ ${facts([
     : []),
   ['Success criteria', criteria],
   ['Rule', link(`${issue.engine} ${issue.ruleId}`, issue.helpUrl)],
+  ...(issue.alsoFoundBy && issue.alsoFoundBy.length > 0
+    ? ([
+        [
+          'Also found by',
+          issue.alsoFoundBy.map((a) => link(`${a.engine} ${a.ruleId}`, a.helpUrl)).join(', '),
+        ],
+      ] as [string, string][])
+    : []),
   ['What it checks', esc(issue.description)],
   ['Elements', esc(issue.nodes.length)],
 ])}

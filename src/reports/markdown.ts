@@ -100,6 +100,11 @@ function issueDetails(issue: Issue, results: ScanResults): string[] {
     lines.push('- Success criteria: none (best practice)');
   }
   lines.push(`- Rule: ${mdLink(`${issue.engine} ${issue.ruleId}`, issue.helpUrl)}`);
+  if (issue.alsoFoundBy && issue.alsoFoundBy.length > 0) {
+    lines.push(
+      `- Also found by: ${issue.alsoFoundBy.map((a) => mdLink(`${a.engine} ${a.ruleId}`, a.helpUrl)).join(', ')}`,
+    );
+  }
   lines.push(`- What it checks: ${mdText(issue.description)}`);
   lines.push(`- Elements: ${String(issue.nodes.length)}`, '');
   issue.nodes.forEach((node, index) => {

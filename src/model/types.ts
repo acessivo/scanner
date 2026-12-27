@@ -5,7 +5,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.7';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.8';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -88,6 +88,10 @@ export interface ConsentRecord {
   popups: { selector: string; closedBy: 'keyboard' | 'click' | 'still open' }[];
 }
 
+/** Rule engines the scanner can run (SCANNER.md section 6). */
+export const ENGINE_NAMES = ['axe', 'ibm'] as const;
+export type EngineName = (typeof ENGINE_NAMES)[number];
+
 export interface ScanSettings {
   wcagVersion: WcagVersion;
   level: WcagLevel;
@@ -103,6 +107,8 @@ export interface ScanSettings {
   timezone: string;
   /** Whether pages were scrolled through after loading, to load lazy content. */
   scroll: boolean;
+  /** The rule engines run: "axe" (axe-core) and "ibm" (IBM Equal Access). */
+  engines: EngineName[];
   /** Cookie banners: what to do with them, the control to use, and pop-up close controls. */
   consent: { mode: ConsentMode; selector?: string; dismiss: string[] };
   timeoutMs: number;
@@ -168,6 +174,11 @@ export interface Issue {
   states: StateName[];
   /** Set when the issue is in a cookie banner or a pop-up rather than the page itself. */
   component?: 'consent banner' | 'pop-up';
+  /**
+   * Rules of other engines that reported some of the same elements for the
+   * same success criteria; their messages are added to those elements.
+   */
+  alsoFoundBy?: { engine: string; ruleId: string; help: string; helpUrl: string }[];
   description: string;
   help: string;
   helpUrl: string;
