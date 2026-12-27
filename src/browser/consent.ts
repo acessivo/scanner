@@ -130,7 +130,7 @@ async function findPlatform(
     const handle = await page
       .locator(platform.frame)
       .first()
-      .elementHandle({ timeout: 50 })
+      .elementHandle({ timeout: 1_000 })
       .catch(() => null);
     const inner = await handle?.contentFrame();
     await handle?.dispose();
