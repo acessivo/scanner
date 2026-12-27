@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-27
+
 ### Added
 
 - Repository setup: license, read me and community files.
