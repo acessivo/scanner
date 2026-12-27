@@ -150,6 +150,8 @@ describe('renderHtml', () => {
         pagesScanned: 1,
         pagesFailed: 0,
         pagesBlocked: 0,
+        pagesGated: 0,
+        pagesCovered: 1,
         statesFailed: 0,
         failures: {
           total: 1,
@@ -181,6 +183,12 @@ describe('renderHtml', () => {
             {
               state: 'desktop',
               status: 'scanned',
+              covered: {
+                selector: '#pop',
+                label: '<img src=x onerror=alert(1)>',
+                share: 80,
+                modal: false,
+              },
               scannedAt: '2026-12-22T00:00:00.000Z',
               failures: 1,
               needsReview: 0,

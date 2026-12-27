@@ -214,7 +214,7 @@
         "finalUrl": { "type": "string" },
         "httpStatus": { "type": "integer" },
         "title": { "type": "string" },
-        "status": { "enum": ["scanned", "failed", "blocked"] },
+        "status": { "enum": ["scanned", "failed", "blocked", "gated"] },
         "error": { "type": "string" },
         "states": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/pageState" } },
         "failures": { "type": "integer", "minimum": 0 },
@@ -307,6 +307,19 @@
         "userAgent": { "type": "string" }
       }
     },
+    "coveredMarker": {
+      "description": "A pop-up that covered most of the screen or held focus when the page was audited.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selector", "share", "modal"],
+      "properties": {
+        "selector": { "type": "string" },
+        "label": { "type": "string" },
+        "share": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "modal": { "type": "boolean" },
+        "screenshot": { "$ref": "#/$defs/relativePath" }
+      }
+    },
     "pageState": {
       "description": "The result of loading and checking a page in one state.",
       "type": "object",
@@ -314,8 +327,10 @@
       "required": ["state", "status", "scannedAt", "failures", "needsReview"],
       "properties": {
         "state": { "$ref": "#/$defs/stateName" },
-        "status": { "enum": ["scanned", "failed", "blocked"] },
+        "status": { "enum": ["scanned", "failed", "blocked", "gated"] },
         "error": { "type": "string" },
+        "gate": { "enum": ["age", "paywall", "sign-in"] },
+        "covered": { "$ref": "#/$defs/coveredMarker" },
         "finalUrl": { "type": "string" },
         "httpStatus": { "type": "integer" },
         "title": { "type": "string" },
@@ -414,6 +429,8 @@
         "pagesScanned",
         "pagesFailed",
         "pagesBlocked",
+        "pagesGated",
+        "pagesCovered",
         "statesFailed",
         "failures",
         "needsReview",
@@ -425,6 +442,8 @@
         "pagesScanned": { "$ref": "#/$defs/count" },
         "pagesFailed": { "$ref": "#/$defs/count" },
         "pagesBlocked": { "$ref": "#/$defs/count" },
+        "pagesGated": { "$ref": "#/$defs/count" },
+        "pagesCovered": { "$ref": "#/$defs/count" },
         "statesFailed": { "$ref": "#/$defs/count" },
         "failures": {
           "type": "object",

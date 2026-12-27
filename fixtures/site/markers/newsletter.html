@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Newsletter covering the page: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .newsletter {
+        position: fixed;
+        top: 10%;
+        left: 5%;
+        width: 90%;
+        height: 80%;
+        background: #ffffff;
+        border: 2px solid #1a1a1a;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>A page that a newsletter pop-up covers</h1>
+      <p>The pop-up appears a moment after the page loads.</p>
+    </main>
+    <script>
+      setTimeout(() => {
+        const pop = document.createElement('div');
+        pop.className = 'newsletter';
+        pop.innerHTML =
+          '<h2>Join our newsletter</h2><p>News every week.</p><button type="button">No thanks</button>';
+        document.body.append(pop);
+      }, 300);
+    </script>
+  </body>
+</html>

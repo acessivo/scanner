@@ -57,6 +57,26 @@ export async function startFixtureServer(port = 0): Promise<FixtureServer> {
       );
       return;
     }
+    // A page that asks for sign-in, and one that sends visitors to a sign-in page.
+    if (path === '/markers/members') {
+      res.writeHead(401, {
+        'content-type': 'text/html; charset=utf-8',
+        'www-authenticate': 'Basic realm="members"',
+      });
+      res.end('<!doctype html><html lang="en"><title>Sign in</title><h1>Sign in</h1></html>');
+      return;
+    }
+    if (path === '/markers/expired') {
+      res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(
+        '<!doctype html><html lang="en"><title>Session expired</title><h1>Please sign in again</h1></html>',
+      );
+      return;
+    }
+    if (path === '/markers/orders' || path === '/markers/account') {
+      res.writeHead(302, { location: `/markers/login.html?next=${path}` }).end();
+      return;
+    }
     // A page that shows the request headers in its title, for the tests.
     if (path === '/echo/headers') {
       const h = req.headers;

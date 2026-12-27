@@ -1,0 +1,165 @@
+{
+  "title": "Age gates, paywalls and sign-in walls",
+  "description": "How the scanner recognises pages behind a gate, which it never answers or bypasses (SCANNER.md section 5). Phrases are lower case and matched against the text of a visible block that holds a control, so they are kept to whole sentences that ordinary pages, teasers and badges do not use. The lists other than English should be checked by native speakers.",
+  "lastReviewed": "2026-12-27",
+  "sources": [
+    "https://www.w3.org/WAI/WCAG22/Understanding/",
+    "https://developers.google.com/search/docs/appearance/structured-data/paywalled-content",
+    "https://www.rfc-editor.org/rfc/rfc9110#name-401-unauthorized"
+  ],
+  "signInPaths": [
+    "login",
+    "log-in",
+    "logon",
+    "signin",
+    "sign-in",
+    "sign_in",
+    "wp-login.php",
+    "sso",
+    "oauth",
+    "authorize",
+    "entrar",
+    "iniciar-sessao",
+    "iniciar-sesion",
+    "connexion",
+    "se-connecter",
+    "anmelden",
+    "anmeldung",
+    "accedi",
+    "inloggen"
+  ],
+  "signInHosts": [
+    "accounts.google.com",
+    "login.microsoftonline.com",
+    "login.live.com",
+    "appleid.apple.com"
+  ],
+  "signInHostPrefixes": ["login.", "signin.", "sso.", "auth.", "accounts.", "id."],
+  "words": {
+    "en": {
+      "age": [
+        "are you over 18",
+        "are you 18 or over",
+        "are you 18 or older",
+        "are you over 21",
+        "are you 21 or over",
+        "are you of legal drinking age",
+        "are you of legal age",
+        "verify your age",
+        "confirm your age",
+        "age verification",
+        "enter your date of birth",
+        "you must be 18 or over",
+        "you must be over 18",
+        "you must be of legal drinking age"
+      ],
+      "paywall": [
+        "subscribe to continue reading",
+        "subscribe to keep reading",
+        "subscribe to read the full article",
+        "subscribe to read the rest",
+        "subscribe to unlock this article",
+        "this article is for subscribers",
+        "this article is reserved for subscribers",
+        "this content is for subscribers",
+        "you have reached your free article limit",
+        "you've reached your free article limit",
+        "you have read all your free articles",
+        "to continue reading, subscribe",
+        "to keep reading, subscribe"
+      ]
+    },
+    "pt": {
+      "age": [
+        "tem mais de 18 anos",
+        "tem 18 anos ou mais",
+        "é maior de idade",
+        "confirme a sua idade",
+        "confirme sua idade",
+        "verificação de idade",
+        "verificação da idade"
+      ],
+      "paywall": [
+        "assine para continuar a ler",
+        "assine para continuar lendo",
+        "este artigo é exclusivo para assinantes",
+        "este conteúdo é exclusivo para assinantes",
+        "atingiu o limite de artigos gratuitos"
+      ]
+    },
+    "es": {
+      "age": [
+        "eres mayor de edad",
+        "es usted mayor de edad",
+        "tienes más de 18 años",
+        "verificación de edad",
+        "confirma tu edad"
+      ],
+      "paywall": [
+        "suscríbete para seguir leyendo",
+        "suscríbete para continuar leyendo",
+        "este artículo es exclusivo para suscriptores",
+        "este contenido es exclusivo para suscriptores",
+        "has alcanzado el límite de artículos gratuitos"
+      ]
+    },
+    "fr": {
+      "age": [
+        "êtes-vous majeur",
+        "avez-vous plus de 18 ans",
+        "avez-vous 18 ans",
+        "vérification de l'âge",
+        "vérification de votre âge",
+        "confirmez votre âge"
+      ],
+      "paywall": [
+        "abonnez-vous pour lire la suite",
+        "abonnez-vous pour continuer à lire",
+        "cet article est réservé aux abonnés",
+        "la suite de cet article est réservée aux abonnés",
+        "la suite est réservée aux abonnés"
+      ]
+    },
+    "de": {
+      "age": [
+        "sind sie über 18",
+        "bist du über 18",
+        "sind sie volljährig",
+        "bist du volljährig",
+        "altersverifikation",
+        "altersprüfung",
+        "bestätigen sie ihr alter"
+      ],
+      "paywall": [
+        "jetzt abonnieren und weiterlesen",
+        "abonnieren sie, um weiterzulesen",
+        "dieser artikel ist nur für abonnenten",
+        "sie haben ihr limit an kostenlosen artikeln erreicht"
+      ]
+    },
+    "it": {
+      "age": ["sei maggiorenne", "hai più di 18 anni", "verifica dell'età", "conferma la tua età"],
+      "paywall": [
+        "abbonati per continuare a leggere",
+        "questo articolo è riservato agli abbonati",
+        "questo contenuto è riservato agli abbonati",
+        "hai raggiunto il limite di articoli gratuiti"
+      ]
+    },
+    "nl": {
+      "age": [
+        "ben je 18 jaar of ouder",
+        "ben je ouder dan 18",
+        "ben je 18 of ouder",
+        "leeftijdscontrole",
+        "bevestig je leeftijd"
+      ],
+      "paywall": [
+        "abonneer om verder te lezen",
+        "word abonnee om verder te lezen",
+        "dit artikel is alleen voor abonnees",
+        "lees verder met een abonnement"
+      ]
+    }
+  }
+}

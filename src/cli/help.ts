@@ -124,7 +124,10 @@ Links that look like actions (log out, delete, unsubscribe) and files
 no control is activated apart from the cookie banner choice and the
 --dismiss close controls.
 Pages that answer 403 or 429, or that show a bot challenge, are marked
-blocked and not audited; challenges are never solved.
+blocked and not audited; challenges are never solved. Pages behind an age
+gate, a paywall or a sign-in wall are marked behind a gate and not
+audited; gates are never answered. Pages that a pop-up covers are audited
+and marked covered by a pop-up.
 
 Examples:
   acessivo-scanner scan https://example.com/ --fail-on serious

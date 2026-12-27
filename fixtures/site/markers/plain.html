@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>No pop-up or gate: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      header {
+        position: sticky;
+        top: 0;
+        background: #ffffff;
+      }
+      .chat {
+        position: fixed;
+        right: 1rem;
+        bottom: 1rem;
+        background: #ffffff;
+        border: 2px solid #1a1a1a;
+      }
+      .shell {
+        position: fixed;
+        inset: 0;
+        overflow: auto;
+        padding: 1rem;
+        background: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a href="/markers/login.html">Sign in</a>
+      </header>
+      <main id="main">
+        <h1>Nothing covers this page</h1>
+        <p>
+          The whole page sits in a fixed container, as in some web applications, with a sticky
+          header and a small chat button. Neither is a pop-up.
+        </p>
+        <p><a href="/markers/paywall.html">A long read</a> <span>Subscribers only</span></p>
+      </main>
+      <div class="chat"><button type="button">Chat with us</button></div>
+    </div>
+  </body>
+</html>

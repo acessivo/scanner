@@ -4,6 +4,8 @@ import {
   criterionLabel,
   discoveryFacts,
   BLOCKED_ADVICE,
+  COVERED_ADVICE,
+  GATED_ADVICE,
   componentLabel,
   consentFacts,
   browserText,
@@ -13,6 +15,7 @@ import {
   impactLabel,
   outcomeLabel,
   plural,
+  pageNotAuditedText,
   reasonsText,
   scopeLabel,
   siteLabel,
@@ -237,16 +240,31 @@ ${elements}
 }
 
 function pageRow(page: PageResult): string[] {
-  const total =
-    page.status === 'failed'
-      ? `Could not be scanned: ${esc(page.error ?? 'unknown error')}`
-      : page.status === 'blocked'
-        ? `Blocked: ${esc(page.error ?? 'unknown reason')}`
-        : `${esc(plural(page.failures, 'failure'))}, ${esc(page.needsReview)} needing review`;
+  const notAudited = pageNotAuditedText(page);
+  const total = notAudited
+    ? esc(notAudited.charAt(0).toUpperCase() + notAudited.slice(1))
+    : `${esc(plural(page.failures, 'failure'))}, ${esc(page.needsReview)} needing review`;
   const byState = page.states
     .map((r) => `<li>${esc(STATE_LABELS[r.state])}: ${esc(stateResultText(r))}</li>`)
     .join('');
-  const shots = page.states.filter((r) => r.screenshot);
+  const shots = page.states.flatMap((r) => [
+    ...(r.screenshot
+      ? [
+          {
+            file: r.screenshot,
+            text: `${STATE_LABELS[r.state]} screenshot of page ${String(page.number)}`,
+          },
+        ]
+      : []),
+    ...(r.covered?.screenshot
+      ? [
+          {
+            file: r.covered.screenshot,
+            text: `${STATE_LABELS[r.state]} screenshot of the pop-up on page ${String(page.number)}`,
+          },
+        ]
+      : []),
+  ]);
   return [
     esc(page.number),
     link(page.url, page.url),
@@ -256,10 +274,7 @@ function pageRow(page: PageResult): string[] {
     shots.length === 0
       ? 'None'
       : `<ul>${shots
-          .map(
-            (r) =>
-              `<li><a href="${fileHref(r.screenshot ?? '')}">${esc(STATE_LABELS[r.state])} screenshot of page ${esc(page.number)}</a></li>`,
-          )
+          .map((shot) => `<li><a href="${fileHref(shot.file)}">${esc(shot.text)}</a></li>`)
           .join('')}</ul>`,
   ];
 }
@@ -277,6 +292,18 @@ export function renderHtml(results: ScanResults): string {
       : []),
     ...(s.pagesBlocked > 0
       ? ([['Pages blocked by the site', esc(`${String(s.pagesBlocked)}. ${BLOCKED_ADVICE}`)]] as [
+          string,
+          string,
+        ][])
+      : []),
+    ...(s.pagesGated > 0
+      ? ([['Pages behind a gate', esc(`${String(s.pagesGated)}. ${GATED_ADVICE}`)]] as [
+          string,
+          string,
+        ][])
+      : []),
+    ...(s.pagesCovered > 0
+      ? ([['Pages covered by a pop-up', esc(`${String(s.pagesCovered)}. ${COVERED_ADVICE}`)]] as [
           string,
           string,
         ][])

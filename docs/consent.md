@@ -56,11 +56,24 @@ Success criterion 4.1.2 Name, Role, Value. When a banner blocks the page, the co
 
 Newsletter, discount and survey pop-ups, chat invitations and "choose your country" dialogs are not answered automatically. They are audited like any other content wherever they appear. To close one, give its close control with `--dismiss` (repeat it for several): on the first page of each state the scanner audits the pop-up, then closes it with the keyboard first and a click if that fails; on later pages it closes it without another audit.
 
-Age gates, paywalls and sign-in walls are never answered.
+When a pop-up that was not closed covers at least half of the screen, or is a modal dialog that holds focus, while a page is audited, the page is marked "covered by a pop-up" in the reports, with the pop-up's name, the share of the screen it covers and a screenshot (`covered` in `results.json`). The page is still audited, with the pop-up showing, so read its results with that in mind; name the pop-up's close control with `--dismiss` to audit what is behind it. A cookie banner left in place with `--consent leave`, sticky headers, small widgets such as chat buttons, and fixed containers that hold the page itself (a `main` element, or most of the page's text) are not counted as pop-ups.
+
+## Pages behind a gate
+
+Age gates, paywalls and sign-in walls are never answered or bypassed. A page behind one is marked "behind a gate" with the reason and a screenshot, and is not audited, like a blocked page: it has no issues of its own and is left out of the pages scanned. Issues in a cookie banner audited on that page are still reported. When every page is blocked or behind a gate, the scan exits with code 3.
+
+The scanner looks for:
+
+- An age gate: a dialog, an overlay or a block covering a third of the screen, holding a button or field, with wording such as "Are you of legal drinking age?" or "Confirm your age".
+- A paywall: a block holding a link, button or field with wording such as "Subscribe to continue reading" or "This article is for subscribers".
+- A sign-in wall: a password field inside a pop-up covering a third of the screen or more; a page that answers HTTP status 401 (including an HTTP authentication prompt); or a page that sends the scanner to a sign-in page, such as `/account` redirecting to `/login`.
+
+A sign-in page you ask for, or one the sample picks as the sign-in page, is not a gate: it is audited like any other page, including when the sample's sign-in page (for example `/account`) sends the scanner on to the real sign-in page. The phrases, in English, Portuguese, Spanish, French, German, Italian and Dutch, and the sign-in paths are in `data/gates.json`. Pages behind sign-in will be scannable with a saved browser state you provide, in a later version.
 
 ## Limits
 
 - The banner is audited with its first layer showing; preference centres and second layers are not opened.
 - Focus held inside a modal banner, focus going behind a banner, and banners at 320 CSS pixels or 200 percent zoom are checked by the keyboard walk, reflow and zoom checks, which are not yet part of the scanner.
 - Platform selectors change from time to time. When a known platform is not recognised, the scanner still finds most banners by their look; please report it with the "wrong mapping or outdated data" issue template.
-- Pages are not yet marked as "covered by a pop-up" or "behind a gate".
+- Pop-ups and gates are looked for in the page itself, not inside iframes, and only with the wording in `data/gates.json`; a gate worded otherwise is audited as an ordinary page, and the screenshot shows it.
+- A pop-up that appears only after the keyboard walk or on a later interaction is not seen, since the scanner does not yet walk the page with the keyboard.

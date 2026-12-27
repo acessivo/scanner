@@ -1,6 +1,7 @@
 import { criterion, criterionName } from '../data/wcag.js';
 import type {
   ConsentRecord,
+  CoveredMarker,
   CriterionStatus,
   Impact,
   Issue,
@@ -24,6 +25,22 @@ export const STATUS_LABELS: Record<CriterionStatus, string> = {
 /** What to do about pages the site blocked (SCANNER.md section 5). */
 export const BLOCKED_ADVICE =
   'They were not audited. Ask the site owner to allow the AcessivoScanner user agent, or, for a site you own or may test, try --headed or --browser-channel chrome.';
+
+/** What pages behind a gate mean (SCANNER.md section 5). */
+export const GATED_ADVICE =
+  'They were not audited: the scanner never answers or bypasses age gates, paywalls or sign-in walls.';
+
+/** What pages covered by a pop-up mean. */
+export const COVERED_ADVICE =
+  'They were audited with the pop-up showing, so read their results with that in mind. To audit what is behind a pop-up, name its close control with --dismiss.';
+
+/** "a pop-up ("Join our newsletter") covered 80 percent of the screen". */
+export function coveredText(c: CoveredMarker): string {
+  const name = c.label ? `a pop-up ("${c.label}")` : 'a pop-up';
+  return c.modal
+    ? `${name} held focus as a modal dialog, covering ${String(c.share)} percent of the screen`
+    : `${name} covered ${String(c.share)} percent of the screen`;
+}
 
 export const STATE_LABELS: Record<StateName, string> = {
   desktop: 'Desktop',
@@ -158,9 +175,18 @@ export function stateSetup(state: StateInfo): string {
 /** The result of a page in one state, for the pages list. */
 export function stateResultText(r: PageStateResult): string {
   if (r.status === 'blocked') return `blocked: ${r.error ?? 'unknown reason'}`;
-  return r.status === 'failed'
-    ? `could not be scanned: ${r.error ?? 'unknown error'}`
-    : `${plural(r.failures, 'failure')}, ${String(r.needsReview)} needing review`;
+  if (r.status === 'gated') return `behind a gate: ${r.error ?? 'unknown reason'}`;
+  if (r.status === 'failed') return `could not be scanned: ${r.error ?? 'unknown error'}`;
+  const counts = `${plural(r.failures, 'failure')}, ${String(r.needsReview)} needing review`;
+  return r.covered ? `${counts}; covered by a pop-up: ${coveredText(r.covered)}` : counts;
+}
+
+/** The result of a page that was not audited in any state, or undefined. */
+export function pageNotAuditedText(page: PageResult): string | undefined {
+  if (page.status === 'failed') return `could not be scanned: ${page.error ?? 'unknown error'}`;
+  if (page.status === 'blocked') return `blocked: ${page.error ?? 'unknown reason'}`;
+  if (page.status === 'gated') return `behind a gate: ${page.error ?? 'unknown reason'}`;
+  return undefined;
 }
 
 export function impactLabel(impact: Impact | null): string {

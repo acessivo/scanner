@@ -23,9 +23,22 @@ import {
   challengeReason,
   scrollThrough,
 } from './browser/load.js';
+import {
+  findCover,
+  findGate,
+  GatedError,
+  HTTP_AUTH_REASON,
+  signInReason,
+} from './browser/markers.js';
 import { runAxe } from './engines/axe.js';
 import type { AxeTarget, PageIssue } from './engines/axe.js';
-import type { ConsentRecord, PageStateResult, ScanSettings, StateInfo } from './model/types.js';
+import type {
+  ConsentRecord,
+  CoveredMarker,
+  PageStateResult,
+  ScanSettings,
+  StateInfo,
+} from './model/types.js';
 
 /** How long to look for a cookie banner on the first page of a state. */
 const BANNER_WAIT_MS = 3_000;
@@ -122,11 +135,30 @@ export function errorMessage(err: unknown): string {
   return (message.split('\n')[0] ?? message).replace(/^page\.goto: /, '');
 }
 
-async function load(page: Page, url: string, settings: ScanSettings): Promise<number | undefined> {
-  const response = await page.goto(url, { waitUntil: 'load', timeout: settings.timeoutMs });
+/**
+ * Loads the page. `signInPage` is set for a page sampled as the sign-in
+ * page: being sent to a sign-in page is then what was asked for, not a gate.
+ */
+async function load(
+  page: Page,
+  url: string,
+  settings: ScanSettings,
+  signInPage: boolean,
+): Promise<number | undefined> {
+  const response = await page
+    .goto(url, { waitUntil: 'load', timeout: settings.timeoutMs })
+    .catch((err: unknown) => {
+      // Chromium gives up on an HTTP authentication challenge it has no credentials for.
+      if (errorMessage(err).includes('ERR_INVALID_AUTH_CREDENTIALS')) {
+        throw new GatedError('sign-in', HTTP_AUTH_REASON);
+      }
+      throw err;
+    });
   const httpStatus = response?.status();
   const refused = blockedStatusReason(httpStatus);
   if (refused) throw new BlockedError(refused);
+  const signIn = signInReason(url, page.url(), httpStatus, { signInPage });
+  if (signIn) throw new GatedError('sign-in', signIn);
   if (httpStatus !== undefined && httpStatus >= 400) {
     throw new Error(`the server answered with HTTP status ${String(httpStatus)}`);
   }
@@ -302,6 +334,8 @@ export async function scanPageInState(
   number: number,
   name: string,
   shot: Map<string, Set<string>>,
+  /** The page was sampled as the sign-in page. */
+  signInPage = false,
 ): Promise<StateScan> {
   const { settings } = env;
   const state = session.state;
@@ -318,7 +352,7 @@ export async function scanPageInState(
   }
   const scannedAt = new Date().toISOString();
   try {
-    let httpStatus = await load(page, url, settings);
+    let httpStatus = await load(page, url, settings, signInPage);
     const loadedUrl = page.url();
     const issues: PageIssue[] = [];
     const applied = new Set<string>();
@@ -338,13 +372,51 @@ export async function scanPageInState(
     await page.waitForLoadState('load', { timeout: 5_000 }).catch(() => undefined);
     if (page.url() !== loadedUrl) {
       await env.waitTurn();
-      httpStatus = await load(page, url, settings);
+      httpStatus = await load(page, url, settings, signInPage);
     }
     if (settings.scroll) {
       await scrollThrough(page, Math.min(5_000, settings.timeoutMs));
     }
     if (settings.waitAfterLoadMs > 0) await sleep(settings.waitAfterLoadMs);
     const title = await page.title();
+    // Gates are never answered: the page is not audited. Issues in a cookie
+    // banner or pop-up audited on this page above are still reported.
+    const gate = await findGate(page);
+    if (gate) {
+      const screenshot = env.screenshots
+        ? await pageScreenshot(page, env.outDir, `${prefix}-gated`).catch(() => undefined)
+        : undefined;
+      const wcag = issues.filter((i) => !i.bestPractice);
+      return {
+        result: {
+          state: state.name,
+          status: 'gated',
+          error: gate.reason,
+          gate: gate.gate,
+          finalUrl: page.url(),
+          ...(httpStatus === undefined ? {} : { httpStatus }),
+          title,
+          ...(screenshot ? { screenshot } : {}),
+          scannedAt,
+          failures: wcag.filter((i) => i.outcome === 'fail').length,
+          needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
+        },
+        issues,
+        applied: [...applied],
+        ...(consent ? { consent } : {}),
+      };
+    }
+    const cover = await findCover(
+      page,
+      exclude.filter((t): t is string => typeof t === 'string'),
+    );
+    let covered: CoveredMarker | undefined;
+    if (cover) {
+      const shotFile = env.screenshots
+        ? await viewportScreenshot(page, env.outDir, `${prefix}-covered`).catch(() => undefined)
+        : undefined;
+      covered = { ...cover, ...(shotFile ? { screenshot: shotFile } : {}) };
+    }
     const main = await runAxe(page, env.rules, { exclude });
     for (const r of main.applied) applied.add(r);
     const screenshot = env.screenshots
@@ -361,6 +433,7 @@ export async function scanPageInState(
         ...(httpStatus === undefined ? {} : { httpStatus }),
         title,
         ...(screenshot ? { screenshot } : {}),
+        ...(covered ? { covered } : {}),
         scannedAt,
         failures: wcag.filter((i) => i.outcome === 'fail').length,
         needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
@@ -372,17 +445,23 @@ export async function scanPageInState(
   } catch (err) {
     // Not settled: the next page of the state meets the banner instead.
     ticket.done(false);
-    // A blocked page is kept with a screenshot of what the site showed.
+    // A blocked or gated page is kept with a screenshot of what the site showed.
     const blocked = err instanceof BlockedError;
+    const gated = err instanceof GatedError;
     const screenshot =
-      blocked && env.screenshots
-        ? await pageScreenshot(page, env.outDir, `${prefix}-blocked`).catch(() => undefined)
+      (blocked || gated) && env.screenshots
+        ? await pageScreenshot(
+            page,
+            env.outDir,
+            `${prefix}-${blocked ? 'blocked' : 'gated'}`,
+          ).catch(() => undefined)
         : undefined;
     return {
       result: {
         state: state.name,
-        status: blocked ? 'blocked' : 'failed',
+        status: blocked ? 'blocked' : gated ? 'gated' : 'failed',
         error: errorMessage(err),
+        ...(gated ? { gate: err.gate } : {}),
         ...(screenshot ? { screenshot } : {}),
         scannedAt,
         failures: 0,
