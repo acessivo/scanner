@@ -54,7 +54,6 @@ export function toPageIssue(result: Result, outcome: Outcome): PageIssue {
     bestPractice: mapping?.bestPractice ?? result.tags.includes('best-practice'),
     description: result.description,
     help: result.help,
-    // The documentation link without the tracking query axe-core adds.
     helpUrl: withoutTrackingQuery(result.helpUrl),
     nodes: result.nodes.map((node) => {
       const xpath = node.xpath ? selectorFromTarget(node.xpath) : undefined;
