@@ -19,6 +19,7 @@ The first command downloads the Chromium build the scanner uses; you need it onc
 - `report.md`: the same report in Markdown, for issue trackers and pull requests.
 - `results.json`: every result, following [the results JSON Schema](schema/results.v1.json).
 - `issues.csv`: one row per issue and element, for spreadsheets.
+- `results.sarif`: SARIF 2.1.0, for code scanning tools such as GitHub code scanning (see [SARIF output](docs/sarif.md)).
 - `evidence/`: screenshots of each page and of each element with an issue.
 - `scan.log`: what was read, skipped and why, and what happened to each page.
 

@@ -57,3 +57,4 @@ export type { RenderedReport, ReportFormat } from './reports/render.js';
 export { renderHtml } from './reports/html.js';
 export { renderMarkdown } from './reports/markdown.js';
 export { renderCsv } from './reports/csv.js';
+export { renderSarif, sarifLog } from './reports/sarif.js';
