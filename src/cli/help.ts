@@ -62,7 +62,8 @@ Output:
   --out <folder>          Write to this folder; it must be new or empty.
   --out-base <folder>     Create a new folder named after the host and time
                           in this folder. Default: ${DEFAULT_OUTPUT_BASE}
-  --formats <list>        Comma separated: html, md, json, csv. Default: all.
+  --formats <list>        Comma separated: html, md, json, csv, sarif.
+                          Default: all.
   --no-screenshots        Do not take page or element screenshots.
   --json                  Print a summary as JSON on standard output, and
                           progress on standard error.

@@ -6,6 +6,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Added
 
+- `results.sarif`: the issues in SARIF 2.1.0, one run per engine and one result per element, with the scanner's stable fingerprints, for code scanning tools. Written by default; `--formats sarif` writes it alone. See `docs/sarif.md`.
 - Page discovery: `scan` follows same-site links from the start pages (`--depth`, default 3), reads sitemaps (from `robots.txt`, `/sitemap.xml` or `--sitemap`), and chooses a sample of up to `--max-pages` pages (default 25) following W3C WCAG-EM: start and home pages, common pages (accessibility statement, contact, legal, search, sign-in), one page per template, navigation and footer links, then random pages. Each page records why it was chosen; `--seed` repeats the random part.
 - `robots.txt` is respected by default, including `Crawl-delay`; `--ignore-robots` asks for confirmation, or takes `--yes`.
 - `--include` and `--exclude` URL patterns. Links that look like actions (log out, delete) and links to files are never loaded as pages. More than 500 pages needs `--allow-many-pages`.

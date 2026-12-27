@@ -22,7 +22,7 @@ describe('parseCommand', () => {
       urls: ['https://example.com/'],
       wcagVersion: '2.2',
       level: 'AA',
-      formats: ['html', 'md', 'json', 'csv'],
+      formats: ['html', 'md', 'json', 'csv', 'sarif'],
       screenshots: true,
     });
   });

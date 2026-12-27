@@ -69,6 +69,7 @@ describe('acessivo-scanner scan', () => {
       'report.html',
       'results.json',
       'issues.csv',
+      'results.sarif',
       'report.md',
       'scan.log',
       'evidence',

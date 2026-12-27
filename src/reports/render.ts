@@ -2,6 +2,7 @@ import type { ScanResults } from '../model/types.js';
 import { renderCsv } from './csv.js';
 import { renderHtml } from './html.js';
 import { renderMarkdown } from './markdown.js';
+import { renderSarif } from './sarif.js';
 
 /**
  * The report writers, returning the contents of each file instead of writing
@@ -9,7 +10,7 @@ import { renderMarkdown } from './markdown.js';
  * done by writeReports() in index.ts.
  */
 
-export const REPORT_FORMATS = ['html', 'md', 'json', 'csv'] as const;
+export const REPORT_FORMATS = ['html', 'md', 'json', 'csv', 'sarif'] as const;
 export type ReportFormat = (typeof REPORT_FORMATS)[number];
 
 export const REPORT_FILES: Record<ReportFormat, string> = {
@@ -17,6 +18,7 @@ export const REPORT_FILES: Record<ReportFormat, string> = {
   json: 'results.json',
   csv: 'issues.csv',
   md: 'report.md',
+  sarif: 'results.sarif',
 };
 
 export function renderJson(results: ScanResults): string {
@@ -28,6 +30,7 @@ const RENDERERS: Record<ReportFormat, (r: ScanResults) => string> = {
   json: renderJson,
   csv: renderCsv,
   md: renderMarkdown,
+  sarif: renderSarif,
 };
 
 /** One report file: its format, file name and contents. */
