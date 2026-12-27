@@ -31,6 +31,7 @@ import {
   signInReason,
 } from './browser/markers.js';
 import { keyboardWalk } from './checks/keyboard.js';
+import { desktopLayoutChecks, orientationCheck } from './checks/layout.js';
 import { criteriaInScope } from './data/wcag.js';
 import { runAxe } from './engines/axe.js';
 import { runIbm } from './engines/ibm.js';
@@ -456,13 +457,15 @@ export async function scanPageInState(
       : undefined;
     await captureElements(page, found, env, prefix, shot);
     issues.push(...found);
+    const scope = new Set(criteriaInScope(settings.wcagVersion, settings.level).map((c) => c.id));
+    const inScope = (c: string): boolean => scope.has(c);
+    const plainExclude = exclude.filter((t): t is string => typeof t === 'string');
     // The keyboard walk runs on desktop only: it is about keyboard users.
     let focusOrder: FocusOrder | undefined;
     if (state.name === 'desktop') {
-      const scope = new Set(criteriaInScope(settings.wcagVersion, settings.level).map((c) => c.id));
       const walk = await keyboardWalk(page, {
-        exclude: exclude.filter((t): t is string => typeof t === 'string'),
-        inScope: (c) => scope.has(c),
+        exclude: plainExclude,
+        inScope,
         ...(env.screenshots
           ? { screenshot: { outDir: env.outDir, name: `${prefix}-focus-order` } }
           : {}),
@@ -473,6 +476,22 @@ export async function scanPageInState(
         for (const r of walk.applied) applied.add(r);
         focusOrder = walk.focusOrder;
       }
+    }
+    // Layout checks: reflow, zoom and text spacing on desktop, orientation on mobile.
+    const layoutOptions = {
+      inScope,
+      exclude: plainExclude,
+      capture: (found: PageIssue[]) => captureElements(page, found, env, prefix, shot),
+    };
+    const layout =
+      state.name === 'desktop'
+        ? await desktopLayoutChecks(page, state.viewport, layoutOptions).catch(() => undefined)
+        : state.name === 'mobile'
+          ? await orientationCheck(page, state.viewport, layoutOptions).catch(() => undefined)
+          : undefined;
+    if (layout) {
+      issues.push(...layout.issues);
+      for (const r of layout.applied) applied.add(r);
     }
     const wcag = issues.filter((i) => !i.bestPractice);
     return {

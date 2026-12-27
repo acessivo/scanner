@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portrait only: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .rotate {
+        display: none;
+      }
+      @media (orientation: landscape) and (max-height: 600px) {
+        main {
+          display: none;
+        }
+        .rotate {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Known issue: orientation-locked (1.3.4), a phone in landscape sees only a message asking to rotate it. -->
+    <p class="rotate" id="rotate">Please rotate your device to portrait mode.</p>
+    <main id="main">
+      <h1>Portrait only</h1>
+      <p>This page works only when the phone is held upright.</p>
+    </main>
+  </body>
+</html>
