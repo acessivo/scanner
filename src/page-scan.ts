@@ -38,41 +38,53 @@ export interface GateTicket {
 }
 
 /**
- * Lets only one page at a time through until a page of the state has
- * loaded and dealt with the cookie banner, so the first page meets the
- * banner and answers it before other pages of the same state load. The
- * rest of each page's audit runs outside the gate.
+ * Lets pages through one at a time, in page order, until a page of the state
+ * has loaded and dealt with the cookie banner, so the first page meets the
+ * banner and answers it before other pages of the same state load. Page
+ * order matters: pages go through the states one after the other, so a later
+ * page could otherwise reach a state before the first page does. Every page
+ * of the scan enters the gate of every state once. The rest of each page's
+ * audit runs outside the gate.
  */
 export class FirstPageGate {
   private settled = false;
-  private chain: Promise<void> = Promise.resolve();
+  /** The page number whose turn it is. */
+  private turn = 1;
+  private readonly waiting = new Map<number, () => void>();
 
   private isSettled(): boolean {
     return this.settled;
   }
 
-  async enter(): Promise<GateTicket> {
+  /** Waits for the turn of page `number` (1-based), unless the gate is already settled. */
+  async enter(number: number): Promise<GateTicket> {
     const pass: GateTicket = { first: false, done: () => undefined };
     if (this.isSettled()) return pass;
-    const previous = this.chain;
-    let release = (): void => undefined;
-    this.chain = new Promise((resolve) => {
-      release = resolve;
-    });
-    await previous;
-    // Another page may have settled the gate while this one waited.
-    if (this.isSettled()) {
-      release();
-      return pass;
+    if (number > this.turn) {
+      await new Promise<void>((resolve) => {
+        this.waiting.set(number, resolve);
+      });
     }
+    // Another page may have settled the gate while this one waited.
+    if (this.isSettled()) return pass;
     let open = true;
     return {
       first: true,
       done: (settled) => {
         if (!open) return;
         open = false;
-        if (settled) this.settled = true;
-        release();
+        if (settled) {
+          this.settled = true;
+          for (const wake of this.waiting.values()) wake();
+          this.waiting.clear();
+          return;
+        }
+        this.turn += 1;
+        const next = this.waiting.get(this.turn);
+        if (next) {
+          this.waiting.delete(this.turn);
+          next();
+        }
       },
     };
   }
@@ -294,7 +306,7 @@ export async function scanPageInState(
   const { settings } = env;
   const state = session.state;
   const prefix = `${name}-${state.name}`;
-  const ticket = await session.gate.enter();
+  const ticket = await session.gate.enter(number);
   const first = ticket.first;
   let page: Page;
   try {
