@@ -20,6 +20,10 @@ export const STATUS_LABELS: Record<CriterionStatus, string> = {
   'satisfied-by-errata': 'Not tested: always satisfied under the W3C errata',
 };
 
+/** What to do about pages the site blocked (SCANNER.md section 5). */
+export const BLOCKED_ADVICE =
+  'They were not audited. Ask the site owner to allow the AcessivoScanner user agent, or, for a site you own or may test, try --headed or --browser-channel chrome.';
+
 export const STATE_LABELS: Record<StateName, string> = {
   desktop: 'Desktop',
   mobile: 'Mobile',
@@ -48,12 +52,39 @@ export function foundInText(issue: Issue, results: ScanResults): string | undefi
   return statesText(issue.states);
 }
 
+/** The browser, as one line: "Chromium 161.0.8219.4, new headless mode". */
+export function browserText(results: ScanResults): string {
+  const b = results.browser;
+  return `${b.name} ${b.version}, ${b.headless ? 'new headless mode' : 'visible window (headed)'}, ${b.channel} channel`;
+}
+
+/** Facts about the browser set-up shared by every state, for the reports. */
+export function environmentFacts(results: ScanResults): [string, string][] {
+  const s = results.settings;
+  return [
+    ['Locale', `${s.locale} (browser languages, Accept-Language header and formatting)`],
+    ['Time zone', s.timezone],
+    [
+      'Scrolling',
+      s.scroll
+        ? 'Each page was scrolled to the end and back after loading, to load lazy content.'
+        : 'Off (--no-scroll): lazy content below the first screen may be missing.',
+    ],
+  ];
+}
+
 /** How the browser was set up for a state, as one sentence fragment. */
 export function stateSetup(state: StateInfo): string {
   const parts = [
     state.device ? `${state.device} phone` : 'desktop window',
     `${String(state.viewport.width)} by ${String(state.viewport.height)} CSS pixels`,
   ];
+  if (
+    state.screen.width !== state.viewport.width ||
+    state.screen.height !== state.viewport.height
+  ) {
+    parts.push(`screen ${String(state.screen.width)} by ${String(state.screen.height)}`);
+  }
   if (state.deviceScaleFactor !== 1) {
     parts.push(`device scale factor ${String(state.deviceScaleFactor)}`);
   }
@@ -66,6 +97,7 @@ export function stateSetup(state: StateInfo): string {
 
 /** The result of a page in one state, for the pages list. */
 export function stateResultText(r: PageStateResult): string {
+  if (r.status === 'blocked') return `blocked: ${r.error ?? 'unknown reason'}`;
   return r.status === 'failed'
     ? `could not be scanned: ${r.error ?? 'unknown error'}`
     : `${plural(r.failures, 'failure')}, ${String(r.needsReview)} needing review`;

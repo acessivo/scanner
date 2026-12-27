@@ -4,15 +4,15 @@ A page can look and behave differently on a phone, in a dark colour scheme, with
 
 ## The states
 
-- `desktop`: always scanned. A desktop window of 1280 by 800 CSS pixels (change it with `--viewport`), light colour scheme.
-- `mobile`: on by default. An Android phone (Playwright's Pixel 7 device: 412 by 839 CSS pixels, device scale factor 2.625, touch, a mobile user agent), so sites serve their real mobile layout, not a narrow desktop page. The user agent is the phone's, with the Chrome version of the browser that runs the scan and the scanner's name added.
+- `desktop`: always scanned. A common desktop window of 1366 by 768 CSS pixels with a screen of the same size (change it with `--viewport`), device scale factor 1, light colour scheme.
+- `mobile`: on by default. An Android phone (Playwright's Pixel 7 device: a 412 by 839 CSS pixel viewport on a 412 by 915 screen, device scale factor 2.625, touch, a mobile user agent and matching client hints), so sites serve their real mobile layout, not a narrow desktop page. The user agent is the phone's, with the Chrome version of the browser that runs the scan and the scanner's name added.
 - `dark`: the desktop window with the dark colour scheme (`prefers-color-scheme: dark`).
 - `reduced-motion`: the desktop window with reduced motion (`prefers-reduced-motion: reduce`).
 - `forced-colors`: the desktop window with forced colours (`forced-colors: active`).
 
 Choose the extra states with `--states`, comma separated: `--states mobile,dark`, `--states all` for every state, or `--states none` for desktop only. In the library, use the `states` option, for example `states: ['mobile', 'dark']`; `states: []` scans desktop only.
 
-Each state is a new browser context with its own cookies and storage. Every state is one more load of each page, so a scan in three states makes three times as many requests and takes about three times as long. The delay between page loads (`--delay`) applies to every load.
+Every state uses the same locale and time zone (see [the browser](browser.md)). Each state is a new browser context with its own cookies and storage. Every state is one more load of each page, so a scan in three states makes three times as many requests and takes about three times as long. The delay between page loads (`--delay`) applies to every load.
 
 ## How results are reported
 

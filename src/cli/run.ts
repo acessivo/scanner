@@ -8,10 +8,10 @@ import { EXIT_CODES, exitCodeFor } from '../exit-codes.js';
 import type { PageResult, ScanResults } from '../model/types.js';
 import { createOutputDir, DEFAULT_OUTPUT_BASE, useOutputDir } from '../output.js';
 import { REPORT_FILES, writeReports } from '../reports/index.js';
-import { STATE_LABELS, statesText } from '../reports/text.js';
+import { BLOCKED_ADVICE, STATE_LABELS, statesText } from '../reports/text.js';
 import { plural } from '../reports/text.js';
 import { DEFAULT_STATES, statesToScan } from '../browser/states.js';
-import { DEFAULTS, scan, validateUrls } from '../scan.js';
+import { checkBrowserOptions, DEFAULTS, scan, validateUrls } from '../scan.js';
 import type { ScanOptions } from '../scan.js';
 import { version } from '../version.js';
 import { parseCommand } from './args.js';
@@ -46,11 +46,14 @@ export function pageLine(page: PageResult, total: number): string {
   if (page.status === 'failed') {
     return `${head}: could not be scanned, ${page.error ?? 'unknown error'}. ${page.url}`;
   }
+  if (page.status === 'blocked') {
+    return `${head}: blocked, ${page.error ?? 'unknown reason'}. ${page.url}`;
+  }
   const failed = page.states
-    .filter((s) => s.status === 'failed')
+    .filter((s) => s.status !== 'scanned')
     .map(
       (s) =>
-        `; ${STATE_LABELS[s.state].toLowerCase()} could not be scanned, ${s.error ?? 'unknown error'}`,
+        `; ${STATE_LABELS[s.state].toLowerCase()} ${s.status === 'blocked' ? 'blocked' : 'could not be scanned'}, ${s.error ?? 'unknown error'}`,
     )
     .join('');
   return `${head}: scanned, ${plural(page.failures, 'issue')}, ${String(page.needsReview)} needing review${failed}. ${page.url}`;
@@ -69,6 +72,9 @@ export function summaryLines(results: ScanResults, outDir: string, files: string
   if (results.settings.bestPractices) {
     lines.push(`Best practices: ${plural(s.bestPractices.total, 'issue')}`);
   }
+  if (s.pagesBlocked > 0) {
+    lines.push(`Pages blocked by the site: ${String(s.pagesBlocked)}. ${BLOCKED_ADVICE}`);
+  }
   lines.push(`Output folder: ${shown(outDir)}`);
   const report =
     files.find((f) => f.endsWith(REPORT_FILES.html)) ??
@@ -83,6 +89,11 @@ export function summaryLines(results: ScanResults, outDir: string, files: string
 async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   // Check the URLs and the robots.txt choice before creating any folder.
   const urls = validateUrls(cmd.urls);
+  checkBrowserOptions({
+    ...(cmd.locale === undefined ? {} : { locale: cmd.locale }),
+    ...(cmd.timezone === undefined ? {} : { timezone: cmd.timezone }),
+    ...(cmd.browserChannel === undefined ? {} : { browserChannel: cmd.browserChannel }),
+  });
   if (cmd.ignoreRobots && !cmd.yes) {
     if (!io.confirm) {
       throw new UsageError(
@@ -165,6 +176,11 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   if (cmd.viewport !== undefined) options.viewport = cmd.viewport;
   if (cmd.states !== undefined) options.states = cmd.states;
   if (cmd.userAgent !== undefined) options.userAgent = cmd.userAgent;
+  if (cmd.locale !== undefined) options.locale = cmd.locale;
+  if (cmd.timezone !== undefined) options.timezone = cmd.timezone;
+  if (cmd.browserChannel !== undefined) options.browserChannel = cmd.browserChannel;
+  options.headed = cmd.headed;
+  options.scroll = cmd.scroll;
   if (cmd.depth !== undefined) options.depth = cmd.depth;
   if (cmd.maxPages !== undefined) options.maxPages = cmd.maxPages;
   if (cmd.seed !== undefined) options.seed = cmd.seed;
@@ -177,6 +193,11 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   }
   const files = await writeReports(results, outDir, cmd.formats);
   const code = exitCodeFor(results, cmd.failOn);
+  if (results.summary.pagesBlocked > 0) {
+    await logLine(
+      `Pages blocked by the site: ${String(results.summary.pagesBlocked)}. ${BLOCKED_ADVICE}`,
+    );
+  }
   await logLine(`Finished. Exit code ${String(code)}.`);
 
   if (cmd.json) {

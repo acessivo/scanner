@@ -55,10 +55,10 @@ describe('expected results', () => {
     readFileSync(new URL('../fixtures/expected.json', import.meta.url), 'utf8'),
   ) as Record<string, string[]>;
 
-  it('lists every page of the fixture site, except the ones robots.txt disallows', () => {
+  it('lists every page of the fixture site, except the ones robots.txt disallows and bot challenges', () => {
     const pages = readdirSync(fixtureRoot, { recursive: true, encoding: 'utf8' })
       .map((f) => f.replaceAll('\\', '/'))
-      .filter((f) => f.endsWith('.html') && !f.startsWith('private/'))
+      .filter((f) => f.endsWith('.html') && !/^(private|blocked)\//.test(f))
       .map((f) => `/${f.replace(/(^|\/)index\.html$/, '$1')}`)
       .sort();
     expect(Object.keys(expected).sort()).toEqual(pages);

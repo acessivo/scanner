@@ -22,6 +22,7 @@ export interface FetchOptions {
   /** Called before each request, to keep requests apart. */
   waitTurn?: () => Promise<void>;
   accept?: string;
+  acceptLanguage?: string;
 }
 
 export class FetchRefused extends Error {
@@ -73,6 +74,7 @@ export async function fetchUrl(start: string, options: FetchOptions): Promise<Fe
         headers: {
           'user-agent': options.userAgent,
           accept: options.accept ?? 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+          ...(options.acceptLanguage ? { 'accept-language': options.acceptLanguage } : {}),
         },
       });
       const location = response.headers.get('location');

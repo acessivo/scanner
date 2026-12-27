@@ -13,7 +13,7 @@ npx playwright install chromium
 npx @acessivo/scanner scan https://example.com/
 ```
 
-The first command downloads the Chromium build the scanner uses; you need it once. The scan follows links from the start page and reads the sitemap (respecting `robots.txt`), chooses up to 25 pages following [W3C WCAG-EM](https://www.w3.org/TR/WCAG-EM/) and says why each was chosen (see [how pages are found](docs/discovery.md)). Each page is scanned on desktop and as a mobile phone (see [states](docs/states.md)). It writes a new folder in `accessibility-reports/` with:
+The first command downloads the Chromium build the scanner uses; you need it once. The scan follows links from the start page and reads the sitemap (respecting `robots.txt`), chooses up to 25 pages following [W3C WCAG-EM](https://www.w3.org/TR/WCAG-EM/) and says why each was chosen (see [how pages are found](docs/discovery.md)). Each page is scanned on desktop and as a mobile phone (see [states](docs/states.md)), in a browser set up like a visitor's (see [the browser](docs/browser.md)). It writes a new folder in `accessibility-reports/` with:
 
 - `report.html`: the report, to read in a browser.
 - `report.md`: the same report in Markdown, for issue trackers and pull requests.
@@ -30,6 +30,7 @@ Useful options:
 - `--include '/blog/*'` and `--exclude '/shop/*'`: keep the scan to, or away from, some addresses.
 - `--urls-file pages.txt`: scan the URLs in a file, one per line, as a list.
 - `--states mobile,dark`: the states to scan each page in besides desktop: `mobile`, `dark`, `reduced-motion`, `forced-colors`, `all` or `none` (default `mobile`).
+- `--locale pt-PT`: the language the browser asks for (default `en-GB`); `--timezone Europe/Lisbon` sets the time zone.
 - `--fail-on serious`: exit with code 1 when a failure is serious or critical, to fail a build.
 - `--json`: print a summary as JSON.
 

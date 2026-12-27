@@ -94,7 +94,13 @@ describe('renderHtml', () => {
         repository: 'https://github.com/acessivo/scanner',
       },
       engines: [],
-      browser: { name: 'chromium', version: '1', userAgent: 'x' },
+      browser: {
+        name: 'Chromium',
+        channel: 'chromium',
+        version: '1',
+        headless: true,
+        userAgent: 'x',
+      },
       settings: {
         wcagVersion: '2.2',
         level: 'AA',
@@ -102,6 +108,9 @@ describe('renderHtml', () => {
         viewport: { width: 1, height: 1 },
         userAgent: 'x',
         states: [],
+        locale: 'en-GB',
+        timezone: 'UTC',
+        scroll: true,
         timeoutMs: 1,
         waitAfterLoadMs: 0,
         delayMs: 0,
@@ -133,6 +142,7 @@ describe('renderHtml', () => {
         pagesRequested: 1,
         pagesScanned: 1,
         pagesFailed: 0,
+        pagesBlocked: 0,
         statesFailed: 0,
         failures: {
           total: 1,

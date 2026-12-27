@@ -15,6 +15,10 @@ Pages:
 - `forms.html`: form fields without labels and an invalid autocomplete value.
 - `links.html`: a link and a button without accessible names.
 - `no-title-no-lang.html`: no page title and no page language.
+- `fidelity.html`: not linked. Writes what the browser tells the page (headless or not, client hint brands, mobile, language, time zone, screen size) into its title.
+- `lazy.html`: not linked. An image without a text alternative that a script adds only when its section is scrolled into view.
+- `blocked/challenge.html`: not linked, and left out of `expected.json`. Looks like a bot challenge page ("Just a moment..."); the scanner must mark it blocked.
+- The fixture server also answers `/blocked` with HTTP 403, and `/echo/headers` with a page whose title shows the request headers.
 - `states.html`: not linked from other pages. An image without a text alternative in every state, a button without a name shown only in the mobile state, and text with too little contrast only in the dark colour scheme.
 
 To look at the site in a browser, run `npm run fixtures` and open the address it prints.

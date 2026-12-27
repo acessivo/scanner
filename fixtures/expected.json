@@ -13,5 +13,7 @@
   "/orphan.html": [],
   "/spa.html": [],
   "/spa-child.html": [],
+  "/fidelity.html": [],
+  "/lazy.html": ["image-alt"],
   "/states.html": ["button-name", "color-contrast", "image-alt"]
 }

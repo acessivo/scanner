@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lazy content: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>Content that loads when scrolled to</h1>
+      <p>
+        Below is a long gap, then a section filled in by a script only when it comes into view, as
+        lazy loading does.
+      </p>
+      <div style="height: 4000px"></div>
+      <section id="lazy-section" aria-label="Lazy section"></section>
+    </main>
+    <script>
+      const section = document.getElementById('lazy-section');
+      new IntersectionObserver((entries, observer) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        // Known issue, present only after scrolling: image-alt (1.1.1).
+        section.innerHTML = '<img id="lazy-no-alt" src="/pixel.svg" width="40" height="40">';
+      }).observe(section);
+    </script>
+  </body>
+</html>

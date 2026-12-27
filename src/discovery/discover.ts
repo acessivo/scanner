@@ -62,6 +62,8 @@ export interface DiscoverOptions {
   respectRobots: boolean;
   seed: number;
   userAgent: string;
+  /** Accept-Language header for plain requests, the same as the browser sends. */
+  acceptLanguage?: string;
   timeoutMs: number;
   /** Starts requests apart; shared with the scan so the delay holds across both. */
   starter: ReturnType<typeof politeStarter>;
@@ -126,6 +128,7 @@ export async function discover(options: DiscoverOptions): Promise<Discovery> {
 
   const baseFetch = {
     userAgent: options.userAgent,
+    ...(options.acceptLanguage ? { acceptLanguage: options.acceptLanguage } : {}),
     timeoutMs: options.timeoutMs,
     waitTurn: options.starter.waitTurn,
   };

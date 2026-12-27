@@ -170,6 +170,18 @@ describe('acessivo-scanner scan', () => {
     expect(yes.code).toBe(0);
   });
 
+  it.each([
+    ['--locale', 'not a tag'],
+    ['--timezone', 'Mars/Olympus'],
+    ['--browser-channel', 'firefox'],
+  ])('rejects %s %s before creating any folder', async (option, value) => {
+    const out = join(base, `bad-${option.slice(2)}`);
+    const { code, err } = await cli(['scan', `${server.origin}/`, option, value, '--out', out]);
+    expect(code).toBe(2);
+    expect(err[0]).toMatch(/^Error: /);
+    expect(existsSync(out)).toBe(false);
+  });
+
   it('exits with 2 on invalid usage, before creating any folder', async () => {
     const { code, err } = await cli(['scan', 'ftp://example.com/', '--out', join(base, 'bad')]);
     expect(code).toBe(2);
