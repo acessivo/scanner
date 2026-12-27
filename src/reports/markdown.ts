@@ -6,8 +6,13 @@ import {
   BLOCKED_ADVICE,
   COVERED_ADVICE,
   GATED_ADVICE,
+  baselineText,
+  comparisonFacts,
   componentLabel,
   consentFacts,
+  fixedText,
+  pagesText,
+  SITE_WIDE_INTRO,
   browserText,
   environmentFacts,
   footerText,
@@ -79,11 +84,15 @@ function issueTitle(issue: Issue): string {
   return `Issue ${String(issue.id)}: ${mdText(issue.help)}`;
 }
 
-function issueDetails(issue: Issue, results: ScanResults): string[] {
+function issueDetails(issue: Issue, results: ScanResults, level = 4): string[] {
   const lines: string[] = [];
-  lines.push(`#### ${issueTitle(issue)}`, '');
+  lines.push(`${'#'.repeat(level)} ${issueTitle(issue)}`, '');
   lines.push(`- Outcome: ${outcomeLabel(issue.outcome)}`);
   lines.push(`- Impact: ${impactLabel(issue.impact)}`);
+  if (issue.pages) {
+    lines.push(`- Pages: ${String(issue.pages.length)} (${pagesText(issue.pages)})`);
+  }
+  if (issue.baseline) lines.push(`- Compared with the baseline: ${baselineText(issue.baseline)}`);
   const foundIn = foundInText(issue, results);
   if (foundIn) lines.push(`- Found in: ${foundIn}`);
   if (issue.component) lines.push(`- Part of: ${componentLabel(issue.component)}`);
@@ -113,6 +122,9 @@ function issueDetails(issue: Issue, results: ScanResults): string[] {
     if (node.xpath) lines.push(`- XPath: ${mdCode(node.xpath)}`);
     if (node.states.length < issue.states.length) {
       lines.push(`- Found in: ${statesText(node.states)} only`);
+    }
+    if (node.pages && issue.pages && node.pages.length < issue.pages.length) {
+      lines.push(`- On: ${pagesText(node.pages)}`);
     }
     if (node.screenshot) lines.push(`- Screenshot: ${mdFile(node.screenshot, node.screenshot)}`);
     lines.push('', 'HTML:', '', mdCodeBlock(node.html, 'html'), '');
@@ -155,6 +167,10 @@ export function renderMarkdown(results: ScanResults): string {
   out.push(
     `- Needing review: ${plural(summary.needsReview.total, 'issue')} on ${plural(summary.needsReview.elements, 'element')}`,
   );
+  const siteWide = results.issues.filter((i) => i.pages);
+  if (siteWide.length > 0) {
+    out.push(`- Site-wide issues (on more than one page): ${String(siteWide.length)}`);
+  }
   if (results.settings.bestPractices) {
     out.push(
       `- Best practices (not WCAG requirements): ${plural(summary.bestPractices.total, 'issue')}`,
@@ -164,6 +180,22 @@ export function renderMarkdown(results: ScanResults): string {
     `- Success criteria in scope: ${String(results.criteria.length)}. With failures: ${String(summary.criteria.fail)}. Needing review: ${String(summary.criteria['needs-review'])}. No failures found by automation: ${String(summary.criteria['no-failures-found'])}. Not tested by automation: ${String(summary.criteria['not-tested'] + summary.criteria['satisfied-by-errata'])}.`,
   );
   out.push('');
+
+  const cmp = results.comparison;
+  if (cmp) {
+    out.push('## Compared with the baseline scan', '');
+    for (const [label, text] of comparisonFacts(cmp)) out.push(`- ${label}: ${mdText(text)}`);
+    out.push('');
+    if (cmp.fixed.length > 0) {
+      out.push('### Fixed issues', '');
+      out.push(
+        'Issues of the baseline scan not reported any more on the pages both scans covered.',
+        '',
+      );
+      for (const f of cmp.fixed) out.push(`- ${mdLink(fixedText(f), f.helpUrl)}`);
+      out.push('');
+    }
+  }
 
   out.push('## Success criteria', '');
   out.push(
@@ -180,16 +212,28 @@ export function renderMarkdown(results: ScanResults): string {
   }
   out.push('');
 
+  if (siteWide.length > 0) {
+    out.push('## Site-wide issues', '', SITE_WIDE_INTRO, '');
+    for (const issue of siteWide) out.push(...issueDetails(issue, results, 3));
+  }
+
   out.push('## Issues by page', '');
   if (results.issues.length === 0) out.push('No issues found by automation.', '');
   for (const page of results.pages) {
-    const issues = results.issues.filter((i) => i.page === page.number);
-    if (issues.length === 0) continue;
+    const issues = results.issues.filter((i) => !i.pages && i.page === page.number);
+    const shared = siteWide.filter((i) => i.pages?.includes(page.number));
+    if (issues.length === 0 && shared.length === 0) continue;
     out.push(
       `### Page ${String(page.number)}: ${mdText(page.title === undefined || page.title === '' ? page.url : page.title)}`,
       '',
     );
     out.push(`Address: ${mdLink(page.url, page.url)}`, '');
+    if (shared.length > 0) {
+      out.push(
+        `Site-wide issues also on this page: ${shared.map((i) => `issue ${String(i.id)}`).join(', ')}.`,
+        '',
+      );
+    }
     for (const issue of issues) out.push(...issueDetails(issue, results));
   }
 

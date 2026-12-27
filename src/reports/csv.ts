@@ -4,6 +4,7 @@ const COLUMNS = [
   'issue',
   'page',
   'page_url',
+  'pages',
   'states',
   'engine',
   'rule',
@@ -19,6 +20,7 @@ const COLUMNS = [
   'summary',
   'screenshot',
   'fingerprint',
+  'baseline',
 ] as const;
 
 /**
@@ -32,7 +34,10 @@ export function csvCell(value: string | number | boolean | undefined | null): st
   return /[",\r\n]/.test(text) || text !== text.trim() ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/** One row per issue and element. */
+/**
+ * One row per issue and element. page and page_url are the first page of a
+ * site-wide issue; pages lists every page the element is on.
+ */
 export function renderCsv(results: ScanResults): string {
   const rows: string[] = [COLUMNS.join(',')];
   for (const issue of results.issues) {
@@ -41,6 +46,7 @@ export function renderCsv(results: ScanResults): string {
         issue: issue.id,
         page: issue.page,
         page_url: issue.pageUrl,
+        pages: (node.pages ?? issue.pages ?? [issue.page]).join('; '),
         states: node.states.join('; '),
         engine: issue.engine,
         rule: issue.ruleId,
@@ -56,6 +62,7 @@ export function renderCsv(results: ScanResults): string {
         summary: node.summary,
         screenshot: node.screenshot,
         fingerprint: node.fingerprint,
+        baseline: issue.baseline?.status,
       };
       rows.push(COLUMNS.map((c) => csvCell(row[c])).join(','));
     }

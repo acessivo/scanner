@@ -2,7 +2,7 @@
 // code scanning can show the issues (SCANNER.md section 7).
 
 import type { Issue, ScanResults } from '../model/types.js';
-import { criterionLabel, outcomeLabel, statesText } from './text.js';
+import { criterionLabel, outcomeLabel, pagesText, statesText } from './text.js';
 
 /** GitHub code scanning rejects a whole file with more results than this in a run. */
 export const MAX_RESULTS_PER_RUN = 25_000;
@@ -104,8 +104,9 @@ export function sarifLog(results: ScanResults): object {
           left += 1;
           continue;
         }
+        const onPages = node.pages ?? issue.pages;
         const where = [
-          `page ${String(issue.page)}`,
+          onPages ? `site-wide, ${pagesText(onPages)}` : `page ${String(issue.page)}`,
           ...(issue.component ? [`in the ${issue.component}`] : []),
           node.states.length > 0 ? statesText(node.states) : '',
         ]
@@ -115,6 +116,9 @@ export function sarifLog(results: ScanResults): object {
           ruleId: issue.ruleId,
           ruleIndex: ruleIndex.get(issue.ruleId),
           level: levelOf(issue),
+          ...(issue.baseline && issue.baseline.status !== 'not-compared'
+            ? { baselineState: issue.baseline.status === 'new' ? 'new' : 'unchanged' }
+            : {}),
           message: {
             text: `${outcomeLabel(issue.outcome)}: ${issue.help} (${where}). ${node.summary}`.trim(),
           },
@@ -128,6 +132,22 @@ export function sarifLog(results: ScanResults): object {
               logicalLocations: [{ fullyQualifiedName: node.selector, kind: 'element' }],
             },
           ],
+          // A site-wide element is located on its first page; the others are related.
+          ...(onPages && onPages.length > 1
+            ? {
+                relatedLocations: onPages.slice(1).map((n, index) => ({
+                  id: index + 1,
+                  physicalLocation: {
+                    artifactLocation: {
+                      uri: results.pages.find((p) => p.number === n)?.url ?? issue.pageUrl,
+                    },
+                    region: { startLine: 1 },
+                  },
+                  logicalLocations: [{ fullyQualifiedName: node.selector, kind: 'element' }],
+                  message: { text: `Also on page ${String(n)}` },
+                })),
+              }
+            : {}),
           partialFingerprints: {
             // GitHub uses this key to recognise a result across scans; the
             // scanner's own fingerprint is stable across builds of the page.
@@ -138,6 +158,8 @@ export function sarifLog(results: ScanResults): object {
           properties: {
             issue: issue.id,
             page: issue.page,
+            ...(onPages ? { pages: onPages } : {}),
+            ...(issue.baseline ? { baseline: issue.baseline.status } : {}),
             outcome: issue.outcome,
             impact: issue.impact,
             criteria: issue.criteria,

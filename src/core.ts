@@ -40,6 +40,9 @@ export {
 } from './model/fingerprint.js';
 export { redactHtml } from './model/redact.js';
 export { mergeStates } from './model/merge.js';
+export { groupSiteWide } from './model/group.js';
+export { compare, withComparison, asComparableResults } from './model/compare.js';
+export type { ComparableResults } from './model/compare.js';
 export type { MergedIssue, StateIssue } from './model/merge.js';
 export { criteriaResults, summarize, orderIssues } from './model/summary.js';
 

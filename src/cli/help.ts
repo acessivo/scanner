@@ -7,6 +7,9 @@ Usage: acessivo-scanner <command> [options]
 
 Commands:
   scan <url...>   Scan pages and write reports to a new folder.
+  compare <before> <after>
+                  Compare two results.json files: new, existing and
+                  fixed issues.
   help [command]  Show help for a command.
   version         Show the versions of the tool, its rule engine and browser library.
 
@@ -125,6 +128,12 @@ Cookie banners and pop-ups:
 Results:
   --fail-on <impact>      Exit with code 1 when a WCAG failure has this impact
                           or worse: critical, serious, moderate or minor.
+                          With --baseline, only failures with new elements,
+                          or on pages the baseline did not scan, count.
+  --baseline <file>       Compare with an earlier results.json of the same
+                          site: each issue is marked new or found before,
+                          and the reports list the fixed ones. Only pages
+                          both scans covered are compared.
 
 Exit codes:
   0  The scan completed, with no failure at or above --fail-on.
@@ -149,6 +158,33 @@ Examples:
   acessivo-scanner scan https://example.com/ --states mobile,dark,forced-colors
 `;
 
+export const COMPARE_HELP = `Usage: acessivo-scanner compare <before> <after> [options]
+
+Compares two results.json files of the same site, the earlier one first,
+and prints the new, existing and fixed issues. Elements are matched by
+rule, outcome, criteria, selector and page address, and only on pages both
+scans covered: an issue on a page only one scan reached is neither new nor
+fixed. Elements grouped as site-wide in one scan still match the same
+elements on each page in the other.
+
+Options:
+  --fail-on <impact>      Exit with code 1 when a WCAG failure with new
+                          elements, or on a page the earlier scan did not
+                          cover, has this impact or worse: critical,
+                          serious, moderate or minor.
+  --json                  Print the comparison as JSON.
+
+Exit codes:
+  0  Compared, with no new failure at or above --fail-on.
+  1  Compared, with new failures at or above --fail-on.
+  2  Invalid command, options or files.
+
+Example:
+  acessivo-scanner compare old/results.json new/results.json --fail-on serious
+`;
+
 export function helpFor(topic?: string): string {
-  return topic === 'scan' ? SCAN_HELP : MAIN_HELP;
+  if (topic === 'scan') return SCAN_HELP;
+  if (topic === 'compare') return COMPARE_HELP;
+  return MAIN_HELP;
 }

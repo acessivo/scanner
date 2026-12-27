@@ -5,7 +5,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.8';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.9';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -153,6 +153,8 @@ export interface IssueNode {
   screenshot?: string;
   /** The states in which the engine reported this element. */
   states: StateName[];
+  /** In a site-wide issue: the pages this element was reported on. */
+  pages?: number[];
   fingerprint: string;
 }
 
@@ -167,9 +169,17 @@ export interface Issue {
   /** WCAG success criteria; empty for best practices. */
   criteria: string[];
   bestPractice: boolean;
-  /** Number of the page in the pages list. */
+  /** Number of the page in the pages list; for a site-wide issue, the first of its pages. */
   page: number;
   pageUrl: string;
+  /**
+   * Set on site-wide issues only: the pages the issue was found on, in
+   * order. A site-wide issue groups the elements its rule reports on more
+   * than one page (the same selector and HTML), such as a header logo.
+   */
+  pages?: number[];
+  /** Set when the scan was compared with a baseline (--baseline). */
+  baseline?: IssueBaseline;
   /** The states in which the issue was found: every state of its elements. */
   states: StateName[];
   /** Set when the issue is in a cookie banner or a pop-up rather than the page itself. */
@@ -301,6 +311,65 @@ export interface Summary {
   criteria: Record<CriterionStatus, number>;
 }
 
+/** How an issue compares with the baseline scan. */
+export interface IssueBaseline {
+  /**
+   * "new" when none of its elements were reported in the baseline,
+   * "existing" when some or all were, and "not-compared" when it is only on
+   * pages the baseline did not scan.
+   */
+  status: 'new' | 'existing' | 'not-compared';
+  /** Elements, on pages both scans covered, that the baseline did not report (per page). */
+  newElements: number;
+}
+
+/** An issue of the baseline that the later scan no longer reports. */
+export interface FixedIssue {
+  fingerprint: string;
+  engine: string;
+  ruleId: string;
+  outcome: Outcome;
+  impact: Impact | null;
+  criteria: string[];
+  bestPractice: boolean;
+  component?: 'consent banner' | 'pop-up';
+  help: string;
+  helpUrl: string;
+  /** The pages it was reported on in the baseline. */
+  pageUrls: string[];
+  /** Elements it had in the baseline, counted once per page. */
+  elements: number;
+}
+
+/** The result of comparing two scans of the same site (SCANNER.md section 5). */
+export interface Comparison {
+  baseline: { startedAt: string; toolVersion: string; schemaVersion: string };
+  current: { startedAt: string; toolVersion: string; schemaVersion: string };
+  /** Differences in settings that make the comparison less exact. */
+  notes: string[];
+  pages: {
+    /** Pages scanned in both, matched by address path and query. */
+    compared: number;
+    /** Addresses of pages scanned only in the baseline. */
+    onlyInBaseline: string[];
+    /** Addresses of pages scanned only in the later scan. */
+    onlyInCurrent: string[];
+  };
+  /** WCAG issues of the later scan by status, and fixed WCAG issues of the baseline; best practices are left out. */
+  counts: {
+    new: number;
+    existing: number;
+    notCompared: number;
+    fixed: number;
+    /** New elements in WCAG failures. */
+    newFailureElements: number;
+  };
+  /** Every issue of the later scan, by id, with its status. */
+  issues: ({ id: number } & IssueBaseline)[];
+  /** Issues of the baseline no longer reported on the pages both scans covered. */
+  fixed: FixedIssue[];
+}
+
 export interface ScanResults {
   schemaVersion: typeof RESULTS_SCHEMA_VERSION;
   tool: { name: string; version: string; homepage: string; repository: string };
@@ -319,4 +388,6 @@ export interface ScanResults {
   issues: Issue[];
   criteria: CriterionResult[];
   summary: Summary;
+  /** Set when the scan was compared with an earlier one (--baseline). */
+  comparison?: Comparison;
 }

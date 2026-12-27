@@ -30,7 +30,8 @@ function hash(parts: string[]): string {
 /**
  * Stable identity of an issue across scans: engine, rule, outcome, criteria
  * and page path. States are left out, so an issue keeps its identity when it
- * starts or stops showing in one of them.
+ * starts or stops showing in one of them. A site-wide issue (siteWide true)
+ * has no page path: its identity is the rule and outcome across the site.
  */
 export function issueFingerprint(
   engine: string,
@@ -39,9 +40,12 @@ export function issueFingerprint(
   criteria: string[],
   pageUrl: string,
   component?: string,
+  siteWide = false,
 ): string {
-  const parts = [engine, ruleId, outcome, criteria.join(','), urlPath(pageUrl)];
-  return hash(component ? [...parts, component] : parts);
+  const parts = [engine, ruleId, outcome, criteria.join(','), siteWide ? '' : urlPath(pageUrl)];
+  if (component) parts.push(component);
+  if (siteWide) parts.push('site-wide');
+  return hash(parts);
 }
 
 /** Stable identity of one element of an issue across scans. */

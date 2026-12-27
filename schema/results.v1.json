@@ -140,7 +140,8 @@
     "pages": { "type": "array", "items": { "$ref": "#/$defs/page" } },
     "issues": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
     "criteria": { "type": "array", "items": { "$ref": "#/$defs/criterion" } },
-    "summary": { "$ref": "#/$defs/summary" }
+    "summary": { "$ref": "#/$defs/summary" },
+    "comparison": { "$ref": "#/$defs/comparison" }
   },
   "$defs": {
     "level": { "enum": ["A", "AA", "AAA"] },
@@ -368,6 +369,12 @@
         "summary": { "type": "string" },
         "screenshot": { "$ref": "#/$defs/relativePath" },
         "states": { "$ref": "#/$defs/stateNames" },
+        "pages": {
+          "description": "In a site-wide issue: the pages this element was reported on.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "integer", "minimum": 1 }
+        },
         "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{16}$" }
       }
     },
@@ -402,6 +409,13 @@
         "bestPractice": { "type": "boolean" },
         "page": { "type": "integer", "minimum": 1 },
         "pageUrl": { "type": "string" },
+        "pages": {
+          "description": "Set on site-wide issues only: every page the issue was found on. page and pageUrl are the first of them.",
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "baseline": { "$ref": "#/$defs/issueBaseline" },
         "states": { "$ref": "#/$defs/stateNames" },
         "component": { "enum": ["consent banner", "pop-up"] },
         "alsoFoundBy": {
@@ -510,6 +524,105 @@
             "satisfied-by-errata": { "$ref": "#/$defs/count" }
           }
         }
+      }
+    },
+    "issueBaseline": {
+      "description": "How an issue compares with the baseline scan.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "newElements"],
+      "properties": {
+        "status": { "enum": ["new", "existing", "not-compared"] },
+        "newElements": { "$ref": "#/$defs/count" }
+      }
+    },
+    "scanInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startedAt", "toolVersion", "schemaVersion"],
+      "properties": {
+        "startedAt": { "type": "string", "format": "date-time" },
+        "toolVersion": { "type": "string" },
+        "schemaVersion": { "type": "string" }
+      }
+    },
+    "fixedIssue": {
+      "description": "An issue of the baseline that the later scan no longer reports.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fingerprint",
+        "engine",
+        "ruleId",
+        "outcome",
+        "impact",
+        "criteria",
+        "bestPractice",
+        "help",
+        "helpUrl",
+        "pageUrls",
+        "elements"
+      ],
+      "properties": {
+        "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{16}$" },
+        "engine": { "type": "string" },
+        "ruleId": { "type": "string" },
+        "outcome": { "enum": ["fail", "needs-review"] },
+        "impact": { "enum": ["critical", "serious", "moderate", "minor", null] },
+        "criteria": { "type": "array", "items": { "$ref": "#/$defs/criterionId" } },
+        "bestPractice": { "type": "boolean" },
+        "component": { "enum": ["consent banner", "pop-up"] },
+        "help": { "type": "string" },
+        "helpUrl": { "type": "string" },
+        "pageUrls": { "type": "array", "items": { "type": "string" } },
+        "elements": { "$ref": "#/$defs/count" }
+      }
+    },
+    "comparison": {
+      "description": "The comparison with an earlier scan of the same site (--baseline).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["baseline", "current", "notes", "pages", "counts", "issues", "fixed"],
+      "properties": {
+        "baseline": { "$ref": "#/$defs/scanInfo" },
+        "current": { "$ref": "#/$defs/scanInfo" },
+        "notes": { "type": "array", "items": { "type": "string" } },
+        "pages": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["compared", "onlyInBaseline", "onlyInCurrent"],
+          "properties": {
+            "compared": { "$ref": "#/$defs/count" },
+            "onlyInBaseline": { "type": "array", "items": { "type": "string" } },
+            "onlyInCurrent": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["new", "existing", "notCompared", "fixed", "newFailureElements"],
+          "properties": {
+            "new": { "$ref": "#/$defs/count" },
+            "existing": { "$ref": "#/$defs/count" },
+            "notCompared": { "$ref": "#/$defs/count" },
+            "fixed": { "$ref": "#/$defs/count" },
+            "newFailureElements": { "$ref": "#/$defs/count" }
+          }
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status", "newElements"],
+            "properties": {
+              "id": { "type": "integer", "minimum": 1 },
+              "status": { "enum": ["new", "existing", "not-compared"] },
+              "newElements": { "$ref": "#/$defs/count" }
+            }
+          }
+        },
+        "fixed": { "type": "array", "items": { "$ref": "#/$defs/fixedIssue" } }
       }
     },
     "totals": {

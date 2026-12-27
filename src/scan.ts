@@ -28,6 +28,9 @@ import { politeStarter } from './discovery/fetch.js';
 import type { SampledPage } from './discovery/sample.js';
 import { ScanError, UsageError } from './errors.js';
 import { DISCLAIMER } from './model/disclaimer.js';
+import { compare, withComparison } from './model/compare.js';
+import type { ComparableResults } from './model/compare.js';
+import { groupSiteWide } from './model/group.js';
 import { mergeStates } from './model/merge.js';
 import { criteriaResults, orderIssues, summarize } from './model/summary.js';
 import { ENGINE_NAMES, RESULTS_SCHEMA_VERSION } from './model/types.js';
@@ -164,6 +167,11 @@ export interface ScanOptions {
    * Lets a service built on the scanner block, for example, private addresses.
    */
   requestFilter?: (url: string) => boolean;
+  /**
+   * Results of an earlier scan of the same site (a parsed results.json), to
+   * mark each issue as new or existing and list the fixed ones.
+   */
+  baseline?: ComparableResults;
   /** Called once the pages to scan are chosen, before scanning them. */
   onSample?: (pages: SampledPage[], discovery: DiscoveryInfo) => void;
   /** Called after each page fetched while finding pages. */
@@ -647,7 +655,12 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
     );
 
     const pages = results.map((r) => r.page);
-    const issues = orderIssues(results.flatMap((r) => r.issues));
+    const issues = orderIssues(
+      groupSiteWide(
+        results.flatMap((r) => r.issues),
+        new Map(pages.map((p) => [p.number, p.url])),
+      ),
+    );
     // A criterion counts as tested only through rules that found something
     // to test on at least one page.
     const applied = new Set(results.flatMap((r) => r.applied));
@@ -673,7 +686,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       issues,
       rulesByCriterion,
     );
-    return {
+    const scanned: ScanResults = {
       schemaVersion: RESULTS_SCHEMA_VERSION,
       tool: { name: '@acessivo/scanner', version, homepage: HOMEPAGE, repository: REPOSITORY },
       engines: [
@@ -705,6 +718,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       criteria,
       summary: summarize(pages, issues, criteria),
     };
+    return options.baseline ? withComparison(scanned, compare(options.baseline, scanned)) : scanned;
   } finally {
     await browser.close();
   }

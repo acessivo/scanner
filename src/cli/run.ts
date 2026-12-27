@@ -1,11 +1,13 @@
-import { appendFile } from 'node:fs/promises';
+import { appendFile, readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join, relative } from 'node:path';
 
 import { axeVersion } from '../engines/axe.js';
 import { ScanError, UsageError } from '../errors.js';
-import { EXIT_CODES, exitCodeFor } from '../exit-codes.js';
-import type { PageResult, ScanResults } from '../model/types.js';
+import { EXIT_CODES, exitCodeFor, hasFailingIssue } from '../exit-codes.js';
+import { asComparableResults, compare } from '../model/compare.js';
+import type { ComparableResults } from '../model/compare.js';
+import type { Comparison, PageResult, ScanResults } from '../model/types.js';
 import { createOutputDir, DEFAULT_OUTPUT_BASE, useOutputDir } from '../output.js';
 import { REPORT_FILES, writeReports } from '../reports/index.js';
 import {
@@ -16,13 +18,13 @@ import {
   STATE_LABELS,
   statesText,
 } from '../reports/text.js';
-import { plural } from '../reports/text.js';
+import { comparisonFacts, fixedText, plural } from '../reports/text.js';
 import { DEFAULT_STATES, statesToScan } from '../browser/states.js';
 import { checkBrowserOptions, DEFAULTS, scan, validateUrls } from '../scan.js';
 import type { ScanOptions } from '../scan.js';
 import { version } from '../version.js';
 import { parseCommand } from './args.js';
-import type { ScanCommand } from './args.js';
+import type { CompareCommand, ScanCommand } from './args.js';
 import { helpFor } from './help.js';
 
 export interface Io {
@@ -86,6 +88,37 @@ export function pageLine(page: PageResult, total: number): string {
   return `${head}: scanned, ${plural(page.failures, 'issue')}, ${String(page.needsReview)} needing review${failed}${covered}. ${page.url}`;
 }
 
+/** Reads a results.json file to compare; a bad file is a usage error. */
+export async function readResults(path: string): Promise<ComparableResults> {
+  let text: string;
+  try {
+    text = await readFile(path, 'utf8');
+  } catch {
+    throw new UsageError(`Could not read the results file: ${path}`);
+  }
+  try {
+    return asComparableResults(JSON.parse(text) as unknown, path);
+  } catch (err) {
+    throw new UsageError(
+      err instanceof SyntaxError
+        ? `${path} is not valid JSON.`
+        : err instanceof Error
+          ? err.message
+          : String(err),
+    );
+  }
+}
+
+/** The comparison with a baseline, as plain lines for the terminal. */
+export function comparisonLines(c: Comparison): string[] {
+  const lines = comparisonFacts(c).map(([label, text]) => `${label}: ${text}`);
+  if (c.fixed.length > 0) {
+    lines.push('Fixed:');
+    for (const f of c.fixed) lines.push(`- ${fixedText(f)}`);
+  }
+  return lines;
+}
+
 export function summaryLines(results: ScanResults, outDir: string, files: string[]): string[] {
   const s = results.summary;
   const lines = [
@@ -108,6 +141,10 @@ export function summaryLines(results: ScanResults, outDir: string, files: string
   if (s.pagesCovered > 0) {
     lines.push(`Pages covered by a pop-up: ${String(s.pagesCovered)}. ${COVERED_ADVICE}`);
   }
+  if (results.comparison) {
+    lines.push('Compared with the baseline scan:');
+    lines.push(...comparisonLines(results.comparison));
+  }
   lines.push(`Output folder: ${shown(outDir)}`);
   const report =
     files.find((f) => f.endsWith(REPORT_FILES.html)) ??
@@ -122,6 +159,7 @@ export function summaryLines(results: ScanResults, outDir: string, files: string
 async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   // Check the URLs and the robots.txt choice before creating any folder.
   const urls = validateUrls(cmd.urls);
+  const baseline = cmd.baseline === undefined ? undefined : await readResults(cmd.baseline);
   checkBrowserOptions({
     ...(cmd.locale === undefined ? {} : { locale: cmd.locale }),
     ...(cmd.timezone === undefined ? {} : { timezone: cmd.timezone }),
@@ -239,6 +277,7 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   if (cmd.depth !== undefined) options.depth = cmd.depth;
   if (cmd.maxPages !== undefined) options.maxPages = cmd.maxPages;
   if (cmd.seed !== undefined) options.seed = cmd.seed;
+  if (baseline) options.baseline = baseline;
 
   let results: ScanResults;
   try {
@@ -266,6 +305,15 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
           files,
           exitCode: code,
           summary: results.summary,
+          ...(results.comparison
+            ? {
+                comparison: {
+                  pages: results.comparison.pages,
+                  counts: results.comparison.counts,
+                  notes: results.comparison.notes,
+                },
+              }
+            : {}),
         },
         null,
         2,
@@ -276,8 +324,44 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
     if (code === EXIT_CODES.scanError) {
       io.stderr('Error: no page could be scanned. See scan.log in the output folder.');
     } else if (code === EXIT_CODES.failures && cmd.failOn) {
-      io.stdout(`Result: failures at or above the "${cmd.failOn}" impact were found.`);
+      io.stdout(
+        results.comparison
+          ? `Result: new failures at or above the "${cmd.failOn}" impact were found.`
+          : `Result: failures at or above the "${cmd.failOn}" impact were found.`,
+      );
     }
+  }
+  return code;
+}
+
+async function runCompare(cmd: CompareCommand, io: Io): Promise<number> {
+  const before = await readResults(cmd.baseline);
+  const after = await readResults(cmd.current);
+  const comparison = compare(before, after);
+  const byId = new Map(comparison.issues.map((i) => [i.id, i]));
+  const issues = after.issues.map((issue) => {
+    const b = byId.get(issue.id);
+    return b ? { ...issue, baseline: { status: b.status, newElements: b.newElements } } : issue;
+  });
+  const code =
+    cmd.failOn && hasFailingIssue(issues, cmd.failOn) ? EXIT_CODES.failures : EXIT_CODES.ok;
+  if (cmd.json) {
+    io.stdout(JSON.stringify({ exitCode: code, ...comparison }, null, 2));
+    return code;
+  }
+  io.stdout(`Comparing ${cmd.baseline} (before) with ${cmd.current} (after).`);
+  for (const line of comparisonLines(comparison)) io.stdout(line);
+  const fresh = issues.filter((i) => i.baseline?.status === 'new' && !i.bestPractice);
+  if (fresh.length > 0) {
+    io.stdout('New:');
+    for (const i of fresh) {
+      io.stdout(
+        `- Issue ${String(i.id)}: ${i.outcome === 'fail' ? 'Fail' : 'Needs review'}: ${i.help} (${i.engine} ${i.ruleId}), ${plural(i.nodes.length, 'element')} on ${i.pages ? `${String(i.pages.length)} pages` : i.pageUrl}`,
+      );
+    }
+  }
+  if (code === EXIT_CODES.failures && cmd.failOn) {
+    io.stdout(`Result: new failures at or above the "${cmd.failOn}" impact were found.`);
   }
   return code;
 }
@@ -302,6 +386,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
       }
       case 'scan':
         return await runScan(cmd, io);
+      case 'compare':
+        return await runCompare(cmd, io);
     }
   } catch (err) {
     if (err instanceof UsageError) {

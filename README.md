@@ -33,9 +33,10 @@ Useful options:
 - `--states mobile,dark`: the states to scan each page in besides desktop: `mobile`, `dark`, `reduced-motion`, `forced-colors`, `all` or `none` (default `mobile`).
 - `--consent reject`: what to do with cookie banners after auditing them: `reject` (default), `accept`, `hide` or `leave` (see [cookie banners](docs/consent.md)).
 - `--locale pt-PT`: the language the browser asks for (default `en-GB`); `--timezone Europe/Lisbon` sets the time zone.
-- `--engines axe,ibm`: also run the IBM Equal Access engine next to axe-core; elements both report are merged (see [rule engines](docs/engines.md)).
+- `--engines axe,ibm`: also run the IBM Equal Access engine next to axe-core (off by default); elements both report are merged (see [rule engines](docs/engines.md)).
 - `--stealth`: for a site you own or may test whose bot protection blocks the scanner; needs the optional `playwright-extra` and `puppeteer-extra-plugin-stealth` packages (see [the browser](docs/browser.md#optional-plugins)).
 - `--fail-on serious`: exit with code 1 when a failure is serious or critical, to fail a build.
+- `--baseline previous/results.json`: compare with an earlier scan of the same site; issues are marked new or found before, the fixed ones are listed, and `--fail-on` counts only new failures (see [site-wide issues and comparing scans](docs/compare.md)). `acessivo-scanner compare old/results.json new/results.json` compares two saved scans.
 - `--json`: print a summary as JSON.
 
 Run `npx @acessivo/scanner scan --help` for every option and the exit codes.
