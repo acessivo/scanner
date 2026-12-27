@@ -10,10 +10,10 @@ Acessivo Scanner does not ask you to prove that you own or manage the sites you 
 
 ## What the tool does to keep scans polite
 
-- It respects `robots.txt` by default.
-- It uses low concurrency and a page limit by default.
+- It respects `robots.txt` by default, including `Crawl-delay`. `--ignore-robots` asks for confirmation first.
+- It uses low concurrency, a delay between requests and a page limit (25 by default; more than 500 needs an extra option).
 - It sends a clear user agent that names the tool and links to this repository, so site owners can see what is visiting them.
-- It does not submit forms, sign in, or follow links that change data.
+- It does not submit forms, sign in, or follow links that look like they change data (log out, delete, unsubscribe).
 
 Do not change these defaults to scan a site you do not manage in a way that could slow it down or affect its users.
 

@@ -22,6 +22,8 @@ const TYPES: Record<string, string> = {
 export interface FixtureServer {
   /** Origin with no trailing slash, for example http://127.0.0.1:53211 */
   origin: string;
+  /** Paths requested so far, in order, with their query strings. */
+  requests: string[];
   close: () => Promise<void>;
 }
 
@@ -42,14 +44,21 @@ export function resolveFixturePath(urlPath: string): string | undefined {
 
 /** Starts the server on 127.0.0.1. Port 0 picks a free port. */
 export async function startFixtureServer(port = 0): Promise<FixtureServer> {
+  const requests: string[] = [];
+  let origin = '';
   const server = createServer((req, res) => {
+    requests.push(req.url ?? '/');
     const file = resolveFixturePath(req.url ?? '/');
     if (file === undefined || (req.method !== 'GET' && req.method !== 'HEAD')) {
       res.writeHead(file === undefined ? 400 : 405).end();
       return;
     }
     readFile(file).then(
-      (body) => {
+      (raw) => {
+        // robots.txt and sitemap.xml need absolute URLs, so they name {{origin}}.
+        const body = /\.(xml|txt)$/.test(file)
+          ? Buffer.from(raw.toString('utf8').replaceAll('{{origin}}', origin))
+          : raw;
         res.writeHead(200, {
           'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
           'content-length': body.length,
@@ -66,8 +75,10 @@ export async function startFixtureServer(port = 0): Promise<FixtureServer> {
     server.listen(port, '127.0.0.1', resolve);
   });
   const { port: actual } = server.address() as AddressInfo;
+  origin = `http://127.0.0.1:${String(actual)}`;
   return {
-    origin: `http://127.0.0.1:${String(actual)}`,
+    origin,
+    requests,
     close: () =>
       new Promise<void>((resolve, reject) => {
         server.closeAllConnections();

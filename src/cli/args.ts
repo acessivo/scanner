@@ -12,6 +12,15 @@ import type { ReportFormat } from '../reports/index.js';
 export interface ScanCommand {
   command: 'scan';
   urls: string[];
+  depth?: number;
+  maxPages?: number;
+  allowManyPages: boolean;
+  include: string[];
+  exclude: string[];
+  sitemaps: string[];
+  ignoreRobots: boolean;
+  yes: boolean;
+  seed?: number;
   wcagVersion: WcagVersion;
   level: WcagLevel;
   bestPractices: boolean;
@@ -38,6 +47,15 @@ const SCAN_OPTIONS = {
   level: { type: 'string', default: 'AA' },
   'best-practices': { type: 'boolean', default: false },
   'urls-file': { type: 'string' },
+  depth: { type: 'string' },
+  'max-pages': { type: 'string' },
+  'allow-many-pages': { type: 'boolean', default: false },
+  include: { type: 'string', multiple: true },
+  exclude: { type: 'string', multiple: true },
+  sitemap: { type: 'string', multiple: true },
+  'ignore-robots': { type: 'boolean', default: false },
+  yes: { type: 'boolean', short: 'y', default: false },
+  seed: { type: 'string' },
   out: { type: 'string' },
   'out-base': { type: 'string' },
   formats: { type: 'string' },
@@ -118,6 +136,9 @@ export async function parseCommand(argv: string[]): Promise<Command> {
   if (v.help) return { command: 'help', topic: 'scan' };
 
   const urls = [...parsed.positionals];
+  // URLs typed on the command line are start pages to follow links from;
+  // a file of URLs alone is a list to scan as it is.
+  const listOnly = urls.length === 0;
   if (v['urls-file'] !== undefined) urls.push(...(await readUrlsFile(v['urls-file'])));
   if (urls.length === 0) {
     throw new UsageError('Give at least one URL to scan, or a file of URLs with --urls-file.');
@@ -169,7 +190,16 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     throw new UsageError('Use either --out or --out-base, not both.');
   }
 
+  const seed = wholeNumber('seed', v.seed, 0);
+  if (seed !== undefined && seed >= 2 ** 32) {
+    throw new UsageError(
+      `--seed must be a whole number from 0 to 4294967295, not "${String(v.seed)}".`,
+    );
+  }
   const optional = {
+    depth: wholeNumber('depth', v.depth, 0) ?? (listOnly ? 0 : undefined),
+    maxPages: wholeNumber('max-pages', v['max-pages'], 1),
+    seed,
     out: v.out,
     outBase: v['out-base'],
     failOn,
@@ -183,6 +213,12 @@ export async function parseCommand(argv: string[]): Promise<Command> {
   return {
     command: 'scan',
     urls,
+    allowManyPages: v['allow-many-pages'],
+    include: v.include ?? [],
+    exclude: v.exclude ?? [],
+    sitemaps: v.sitemap ?? [],
+    ignoreRobots: v['ignore-robots'],
+    yes: v.yes,
     wcagVersion: v.wcag,
     level,
     bestPractices: v['best-practices'],

@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,7 +8,7 @@ import { chromium } from 'playwright';
 import type { Browser } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { scan, writeReports } from '../src/index.js';
+import { RESULTS_SCHEMA_VERSION, scan, writeReports } from '../src/index.js';
 import type { ScanResults } from '../src/index.js';
 import { renderHtml } from '../src/reports/html.js';
 import { startFixtureServer } from './fixture-server.js';
@@ -24,14 +24,10 @@ beforeAll(async () => {
   const server = await startFixtureServer();
   outDir = mkdtempSync(join(tmpdir(), 'acessivo-html-'));
   try {
-    const expected = JSON.parse(
-      readFileSync(new URL('../fixtures/expected.json', import.meta.url), 'utf8'),
-    ) as Record<string, string[]>;
+    // Crawl the whole fixture site, so the report shows every section:
+    // templates, pages left out and a page that could not be scanned.
     const results = await scan({
-      urls: [
-        ...Object.keys(expected).map((p) => server.origin + p),
-        `${server.origin}/missing.html`,
-      ],
+      urls: [`${server.origin}/`, `${server.origin}/missing.html`],
       outDir,
       delayMs: 0,
       waitAfterLoadMs: 0,
@@ -90,7 +86,7 @@ describe('renderHtml', () => {
   it('escapes text from scanned pages', () => {
     const hostile = 'javascript:alert(1)';
     const results: ScanResults = {
-      schemaVersion: '1.0.0-draft.1',
+      schemaVersion: RESULTS_SCHEMA_VERSION,
       tool: {
         name: '@acessivo/scanner',
         version: '0.0.0',
@@ -110,6 +106,23 @@ describe('renderHtml', () => {
         delayMs: 0,
         concurrency: 1,
         maxScreenshotsPerIssue: 0,
+      },
+      discovery: {
+        mode: 'crawl',
+        startUrls: [hostile],
+        maxPages: 1,
+        depth: 1,
+        include: ['<b>include</b>'],
+        exclude: [],
+        robots: 'respected',
+        robotsFiles: [],
+        sitemaps: [hostile],
+        pagesFetched: 1,
+        pagesFound: 1,
+        seed: 1,
+        templates: [{ label: '<i>template</i>', pages: 2, sampled: hostile }],
+        skipped: [{ url: hostile, reason: '<u>reason</u>' }],
+        skippedTotal: 1,
       },
       startedAt: '2026-12-22T00:00:00.000Z',
       finishedAt: '2026-12-22T00:00:00.000Z',
@@ -142,6 +155,7 @@ describe('renderHtml', () => {
         {
           number: 1,
           url: hostile,
+          reasons: ['<em>start page</em>'],
           title: '<script>alert(1)</script>',
           state: 'desktop',
           status: 'scanned',
@@ -182,5 +196,8 @@ describe('renderHtml', () => {
     expect(html).not.toContain('<img src=x');
     expect(html).not.toContain('href="javascript:');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
+    for (const tag of ['<em>', '<b>include', '<i>template', '<u>reason']) {
+      expect(html).not.toContain(tag);
+    }
   });
 });

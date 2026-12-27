@@ -1,7 +1,11 @@
 import type { WcagLevel, WcagVersion } from '../data/wcag.js';
+import type { DiscoveryInfo } from '../discovery/discover.js';
+
+export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discover.js';
+export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.1';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.2';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -79,6 +83,8 @@ export interface PageResult {
   number: number;
   /** The URL as requested. */
   url: string;
+  /** Why the page is in the sample, for example "home page" or "random sample". */
+  reasons: string[];
   /** The URL after redirects. */
   finalUrl?: string;
   httpStatus?: number;
@@ -135,6 +141,8 @@ export interface ScanResults {
   engines: EngineInfo[];
   browser: { name: string; version: string; userAgent: string };
   settings: ScanSettings;
+  /** How the pages were found and chosen. */
+  discovery: DiscoveryInfo;
   startedAt: string;
   finishedAt: string;
   disclaimer: string;

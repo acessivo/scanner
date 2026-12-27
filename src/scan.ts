@@ -1,7 +1,8 @@
+import { randomInt } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 import { chromium } from 'playwright';
-import type { Browser, Page } from 'playwright';
+import type { Browser, BrowserContext, Page } from 'playwright';
 
 import { axeRule, selectAxeRules } from './data/axe-rules.js';
 import { isWcagLevel, isWcagVersion } from './data/wcag.js';
@@ -9,6 +10,10 @@ import type { WcagLevel, WcagVersion } from './data/wcag.js';
 import { AXE_ENGINE, axeVersion, placeIssues, runAxe } from './engines/axe.js';
 import type { PageIssue } from './engines/axe.js';
 import { elementScreenshot, pageScreenshot } from './browser/evidence.js';
+import { discover } from './discovery/discover.js';
+import type { DiscoveryInfo } from './discovery/discover.js';
+import { politeStarter } from './discovery/fetch.js';
+import type { SampledPage } from './discovery/sample.js';
 import { ScanError, UsageError } from './errors.js';
 import { DISCLAIMER } from './model/disclaimer.js';
 import { criteriaResults, orderIssues, summarize } from './model/summary.js';
@@ -20,8 +25,31 @@ export const HOMEPAGE = 'https://acessivo.com';
 export const REPOSITORY = 'https://github.com/acessivo/scanner';
 
 export interface ScanOptions {
-  /** Pages to scan, as absolute http or https URLs. */
+  /**
+   * Start pages, as absolute http or https URLs. They are always scanned;
+   * with a depth above 0, links are followed from them to find more pages.
+   */
   urls: string[];
+  /** Link depth to follow from the start pages. 0 scans only the given URLs. Default 3. */
+  depth?: number;
+  /** Most pages to scan, the given URLs included. Default 25; above 500 needs allowManyPages. */
+  maxPages?: number;
+  /** Allows maxPages above 500. */
+  allowManyPages?: boolean;
+  /**
+   * URL patterns to scan; "*" matches anything. Patterns starting with "/"
+   * match paths on the start sites; others match whole URLs, and can name
+   * other sites. Default: every page on the start sites.
+   */
+  include?: string[];
+  /** URL patterns never to scan, in the same form as include. */
+  exclude?: string[];
+  /** Sitemaps to read, besides the ones robots.txt lists (or /sitemap.xml). */
+  sitemaps?: string[];
+  /** Follow robots.txt. Default true; turn it off only for sites you own or may test. */
+  respectRobots?: boolean;
+  /** Seed for the random part of the sample, to repeat a sample. Default: random. */
+  seed?: number;
   /** Folder for evidence files (screenshots). It should exist and be empty. */
   outDir: string;
   wcagVersion?: WcagVersion;
@@ -48,11 +76,19 @@ export interface ScanOptions {
    * Lets a service built on the scanner block, for example, private addresses.
    */
   requestFilter?: (url: string) => boolean;
+  /** Called once the pages to scan are chosen, before scanning them. */
+  onSample?: (pages: SampledPage[], discovery: DiscoveryInfo) => void;
+  /** Called after each page fetched while finding pages. */
+  onDiscovery?: (fetched: number, found: number) => void;
+  /** Called with plain lines about what was read, skipped and why, for a log. */
+  log?: (line: string) => void;
   /** Called after each page. */
   onPage?: (page: PageResult, total: number) => void;
 }
 
 export const DEFAULTS = {
+  depth: 3,
+  maxPages: 25,
   wcagVersion: '2.2',
   level: 'AA',
   bestPractices: false,
@@ -66,13 +102,17 @@ export const DEFAULTS = {
 
 export const STATE_DESKTOP = 'desktop';
 
+/** maxPages above this needs allowManyPages (SCANNER.md section 11). */
+export const PAGE_CAP = 500;
+export const MAX_DEPTH = 20;
+
 /** The user agent suffix that lets site owners identify the scanner. */
 export function userAgentSuffix(): string {
   return `AcessivoScanner/${version} (+${REPOSITORY})`;
 }
 
-export function validateUrls(urls: string[]): string[] {
-  if (urls.length === 0) throw new UsageError('Give at least one URL to scan.');
+export function validateUrls(urls: string[], allowNone = false): string[] {
+  if (urls.length === 0 && !allowNone) throw new UsageError('Give at least one URL to scan.');
   return urls.map((raw) => {
     let url: URL;
     try {
@@ -88,6 +128,44 @@ export function validateUrls(urls: string[]): string[] {
     url.hash = '';
     return url.href;
   });
+}
+
+interface DiscoverySettings {
+  depth: number;
+  maxPages: number;
+  include: string[];
+  exclude: string[];
+  sitemaps: string[];
+  respectRobots: boolean;
+  seed: number;
+}
+
+function discoverySettingsFrom(options: ScanOptions, urls: string[]): DiscoverySettings {
+  const d: DiscoverySettings = {
+    depth: options.depth ?? DEFAULTS.depth,
+    maxPages: options.maxPages ?? DEFAULTS.maxPages,
+    include: options.include ?? [],
+    exclude: options.exclude ?? [],
+    sitemaps: validateUrls(options.sitemaps ?? [], true),
+    respectRobots: options.respectRobots ?? true,
+    seed: options.seed ?? randomInt(0, 2 ** 32),
+  };
+  if (!Number.isInteger(d.depth) || d.depth < 0 || d.depth > MAX_DEPTH) {
+    throw new UsageError(`The depth must be a whole number from 0 to ${String(MAX_DEPTH)}.`);
+  }
+  if (!Number.isInteger(d.maxPages) || d.maxPages < 1) {
+    throw new UsageError('The page limit must be a whole number of at least 1.');
+  }
+  if (!Number.isInteger(d.seed) || d.seed < 0 || d.seed >= 2 ** 32) {
+    throw new UsageError('The seed must be a whole number from 0 to 4294967295.');
+  }
+  const cap = options.allowManyPages ? Infinity : PAGE_CAP;
+  if (d.maxPages > cap || urls.length > cap) {
+    throw new UsageError(
+      `Scanning more than ${String(PAGE_CAP)} pages needs an explicit option (--allow-many-pages), to keep scans polite.`,
+    );
+  }
+  return d;
 }
 
 function settingsFrom(options: ScanOptions, userAgent: string): ScanSettings {
@@ -148,17 +226,6 @@ async function defaultUserAgent(browser: Browser): Promise<string> {
   }
 }
 
-/** Waits so that page loads start at least delayMs apart. */
-function politeStarter(delayMs: number): () => Promise<void> {
-  let next = 0;
-  return async () => {
-    const now = Date.now();
-    const start = Math.max(now, next);
-    next = start + delayMs;
-    if (start > now) await sleep(start - now);
-  };
-}
-
 interface PageScan {
   page: PageResult;
   issues: Omit<Issue, 'id'>[];
@@ -213,9 +280,10 @@ function errorMessage(err: unknown): string {
  * writeReports).
  */
 export async function scan(options: ScanOptions): Promise<ScanResults> {
-  const urls = validateUrls(options.urls);
+  const startUrls = validateUrls(options.urls);
   // Validate options before starting the browser.
   settingsFrom(options, '');
+  const found = discoverySettingsFrom(options, startUrls);
   const startedAt = new Date().toISOString();
   const browser = await launch();
   try {
@@ -226,16 +294,8 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       level: settings.level,
       bestPractices: settings.bestPractices,
     });
-    const width = String(urls.length).length < 2 ? 2 : String(urls.length).length;
-    const waitTurn = politeStarter(settings.delayMs);
-    const results: PageScan[] = new Array<PageScan>(urls.length);
-    let nextIndex = 0;
-
-    const scanOne = async (index: number): Promise<PageScan> => {
-      const url = urls[index] ?? '';
-      const number = index + 1;
-      const name = `page-${String(number).padStart(width, '0')}`;
-      await waitTurn();
+    const starter = politeStarter(settings.delayMs);
+    const newContext = async (): Promise<BrowserContext> => {
       const context = await browser.newContext({
         viewport: settings.viewport,
         userAgent: settings.userAgent,
@@ -246,10 +306,59 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
           filter(route.request().url()) ? route.continue() : route.abort('blockedbyclient'),
         );
       }
+      return context;
+    };
+
+    const discovery = await discover({
+      startUrls,
+      ...found,
+      userAgent: settings.userAgent,
+      timeoutMs: settings.timeoutMs,
+      starter,
+      concurrency: settings.concurrency,
+      ...(options.requestFilter ? { requestFilter: options.requestFilter } : {}),
+      render: async (url) => {
+        await starter.waitTurn();
+        const context = await newContext();
+        try {
+          const page = await context.newPage();
+          await page.goto(url, { waitUntil: 'load', timeout: settings.timeoutMs });
+          await page
+            .waitForLoadState('networkidle', { timeout: Math.min(5_000, settings.timeoutMs) })
+            .catch(() => undefined);
+          return await page.content();
+        } finally {
+          await context.close().catch(() => undefined);
+        }
+      },
+      ...(options.onDiscovery ? { onProgress: options.onDiscovery } : {}),
+      ...(options.log ? { log: options.log } : {}),
+    });
+    if (discovery.pages.length === 0) {
+      throw new ScanError(
+        found.respectRobots
+          ? 'No page can be scanned: robots.txt disallows every page given. For a site you own or may test, use --ignore-robots.'
+          : 'No page can be scanned.',
+      );
+    }
+    options.onSample?.(discovery.pages, discovery.info);
+    const urls = discovery.pages.map((p) => p.url);
+    const reasons = discovery.pages.map((p) => p.reasons);
+    const width = String(urls.length).length < 2 ? 2 : String(urls.length).length;
+    const results: PageScan[] = new Array<PageScan>(urls.length);
+    let nextIndex = 0;
+
+    const scanOne = async (index: number): Promise<PageScan> => {
+      const url = urls[index] ?? '';
+      const number = index + 1;
+      const name = `page-${String(number).padStart(width, '0')}`;
+      await starter.waitTurn();
+      const context = await newContext();
       const page = await context.newPage();
       const base: Omit<PageResult, 'status' | 'failures' | 'needsReview'> = {
         number,
         url,
+        reasons: reasons[index] ?? [],
         state: STATE_DESKTOP,
         scannedAt: new Date().toISOString(),
       };
@@ -343,6 +452,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       engines: [{ name: AXE_ENGINE, version: axeVersion(), rulesRun: rules.length }],
       browser: { name: 'chromium', version: browser.version(), userAgent: settings.userAgent },
       settings,
+      discovery: discovery.info,
       startedAt,
       finishedAt: new Date().toISOString(),
       disclaimer: DISCLAIMER,

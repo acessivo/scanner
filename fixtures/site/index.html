@@ -17,6 +17,7 @@
           <li><a href="/contrast.html">Contrast</a></li>
           <li><a href="/forms.html">Forms</a></li>
           <li><a href="/links.html">Links and buttons</a></li>
+          <li><a href="/blog/">Blog</a></li>
           <li><a href="/no-title-no-lang.html">Page without title or language</a></li>
         </ul>
       </nav>
@@ -37,7 +38,15 @@
       <img src="/pixel.svg" alt="A grey square" width="40" height="40" />
     </main>
     <footer>
-      <p><a href="/accessibility.html">Accessibility statement</a></p>
+      <!-- Links that discovery must not load as pages: robots.txt, an action, a file, another site. -->
+      <ul>
+        <li><a href="/accessibility.html">Accessibility statement</a></li>
+        <li><a href="/spa.html">Script page</a></li>
+        <li><a href="/private/secret.html">Private page</a></li>
+        <li><a href="/account/logout">Log out</a></li>
+        <li><a href="/files/report.pdf">Annual report (PDF)</a></li>
+        <li><a href="https://example.com/">Another site</a></li>
+      </ul>
     </footer>
   </body>
 </html>

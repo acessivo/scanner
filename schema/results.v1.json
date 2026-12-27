@@ -11,6 +11,7 @@
     "engines",
     "browser",
     "settings",
+    "discovery",
     "startedAt",
     "finishedAt",
     "disclaimer",
@@ -92,6 +93,7 @@
         "maxScreenshotsPerIssue": { "type": "integer", "minimum": 0 }
       }
     },
+    "discovery": { "$ref": "#/$defs/discovery" },
     "startedAt": { "type": "string", "format": "date-time" },
     "finishedAt": { "type": "string", "format": "date-time" },
     "disclaimer": { "type": "string", "minLength": 1 },
@@ -104,13 +106,97 @@
     "level": { "enum": ["A", "AA", "AAA"] },
     "criterionId": { "type": "string", "pattern": "^[1-4]\\.[1-9]\\.[1-9][0-9]?$" },
     "relativePath": { "type": "string", "pattern": "^evidence/[^/\\\\]+$" },
+    "discovery": {
+      "description": "How the pages were found and chosen.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "startUrls",
+        "maxPages",
+        "depth",
+        "include",
+        "exclude",
+        "robots",
+        "robotsFiles",
+        "sitemaps",
+        "pagesFetched",
+        "pagesFound",
+        "seed",
+        "templates",
+        "skipped",
+        "skippedTotal"
+      ],
+      "properties": {
+        "mode": { "enum": ["list", "crawl"] },
+        "startUrls": { "type": "array", "items": { "type": "string", "format": "uri" } },
+        "maxPages": { "type": "integer", "minimum": 1 },
+        "depth": { "type": "integer", "minimum": 0 },
+        "include": { "type": "array", "items": { "type": "string" } },
+        "exclude": { "type": "array", "items": { "type": "string" } },
+        "robots": { "enum": ["respected", "ignored"] },
+        "robotsFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["origin", "status"],
+            "properties": {
+              "origin": { "type": "string" },
+              "status": { "enum": ["found", "missing", "unreachable"] },
+              "crawlDelay": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "sitemaps": { "type": "array", "items": { "type": "string", "format": "uri" } },
+        "pagesFetched": { "type": "integer", "minimum": 0 },
+        "pagesFound": { "type": "integer", "minimum": 0 },
+        "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "pages"],
+            "properties": {
+              "label": { "type": "string" },
+              "pages": { "type": "integer", "minimum": 1 },
+              "sampled": { "type": "string", "format": "uri" }
+            }
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "reason"],
+            "properties": {
+              "url": { "type": "string" },
+              "reason": { "type": "string" }
+            }
+          }
+        },
+        "skippedTotal": { "type": "integer", "minimum": 0 }
+      }
+    },
     "page": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["number", "url", "state", "status", "scannedAt", "failures", "needsReview"],
+      "required": [
+        "number",
+        "url",
+        "reasons",
+        "state",
+        "status",
+        "scannedAt",
+        "failures",
+        "needsReview"
+      ],
       "properties": {
         "number": { "type": "integer", "minimum": 1 },
         "url": { "type": "string", "format": "uri" },
+        "reasons": { "type": "array", "items": { "type": "string", "minLength": 1 } },
         "finalUrl": { "type": "string" },
         "httpStatus": { "type": "integer" },
         "title": { "type": "string" },

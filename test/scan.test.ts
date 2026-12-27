@@ -26,6 +26,7 @@ beforeAll(async () => {
   results = await scan({
     urls: [...Object.keys(expected).map((p) => server.origin + p), `${server.origin}/missing.html`],
     outDir,
+    depth: 0,
     delayMs: 0,
     waitAfterLoadMs: 0,
     concurrency: 3,

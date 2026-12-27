@@ -9,7 +9,7 @@ import type { PageResult, ScanResults } from '../model/types.js';
 import { createOutputDir, DEFAULT_OUTPUT_BASE, useOutputDir } from '../output.js';
 import { REPORT_FILES, writeReports } from '../reports/index.js';
 import { plural } from '../reports/text.js';
-import { scan, validateUrls } from '../scan.js';
+import { DEFAULTS, scan, validateUrls } from '../scan.js';
 import type { ScanOptions } from '../scan.js';
 import { version } from '../version.js';
 import { parseCommand } from './args.js';
@@ -21,7 +21,12 @@ export interface Io {
   stderr: (text: string) => void;
   /** Current time, for the output folder name. */
   now?: () => Date;
+  /** Asks a yes or no question; absent when no one can answer (no terminal). */
+  confirm?: (question: string) => Promise<boolean>;
 }
+
+const IGNORE_ROBOTS_QUESTION =
+  'You asked to ignore robots.txt. Do this only for sites you own or are allowed to test. Continue? Type yes or no:';
 
 function playwrightVersion(): string {
   const require = createRequire(import.meta.url);
@@ -67,8 +72,19 @@ export function summaryLines(results: ScanResults, outDir: string, files: string
 }
 
 async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
-  // Check the URLs before creating any folder.
+  // Check the URLs and the robots.txt choice before creating any folder.
   const urls = validateUrls(cmd.urls);
+  if (cmd.ignoreRobots && !cmd.yes) {
+    if (!io.confirm) {
+      throw new UsageError(
+        '--ignore-robots needs confirmation. Add --yes to confirm that you own the site or are allowed to test it.',
+      );
+    }
+    if (!(await io.confirm(IGNORE_ROBOTS_QUESTION))) {
+      io.stderr('Scan cancelled.');
+      return EXIT_CODES.usage;
+    }
+  }
   const progress = cmd.json ? io.stderr : io.stdout;
   const now = io.now?.() ?? new Date();
   const outDir =
@@ -79,12 +95,13 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   const logLine = (line: string): Promise<void> =>
     appendFile(log, `${new Date().toISOString()} ${line}\n`, 'utf8');
   let logging = logLine(`Acessivo Scanner ${version}, axe-core ${axeVersion()}`);
-  for (const url of urls) logging = logging.then(() => logLine(`Requested: ${url}`));
+  for (const url of urls) logging = logging.then(() => logLine(`Start page: ${url}`));
 
+  const crawling = (cmd.depth ?? DEFAULTS.depth) > 0;
   if (!cmd.quiet) {
-    progress(
-      `Scanning ${plural(urls.length, 'page')} against WCAG ${cmd.wcagVersion} level ${cmd.level}.`,
-    );
+    if (crawling) {
+      progress(`Finding pages from ${plural(urls.length, 'start page')}.`);
+    }
     progress(`Output folder: ${shown(outDir)}`);
   }
 
@@ -95,6 +112,37 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
     level: cmd.level,
     bestPractices: cmd.bestPractices,
     screenshots: cmd.screenshots,
+    include: cmd.include,
+    exclude: cmd.exclude,
+    sitemaps: cmd.sitemaps,
+    respectRobots: !cmd.ignoreRobots,
+    allowManyPages: cmd.allowManyPages,
+    log: (line) => {
+      logging = logging.then(() => logLine(line));
+    },
+    onDiscovery: (fetched, found) => {
+      if (!cmd.quiet && fetched % 10 === 0) {
+        progress(`Finding pages: ${plural(fetched, 'page')} read, ${String(found)} found.`);
+      }
+    },
+    onSample: (pages, discovery) => {
+      if (!cmd.quiet) {
+        if (discovery.mode === 'crawl') {
+          progress(
+            `Found ${plural(discovery.pagesFound, 'page')}; the sample has ${String(pages.length)}.`,
+          );
+        }
+        progress(
+          `Scanning ${plural(pages.length, 'page')} against WCAG ${cmd.wcagVersion} level ${cmd.level}.`,
+        );
+      }
+      logging = logging.then(async () => {
+        await logLine(`Sample seed: ${String(discovery.seed)}`);
+        for (const [i, p] of pages.entries()) {
+          await logLine(`Sample page ${String(i + 1)}: ${p.url} (${p.reasons.join('; ')})`);
+        }
+      });
+    },
     onPage: (page, total) => {
       const line = pageLine(page, total);
       if (!cmd.quiet) progress(line);
@@ -107,6 +155,9 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   if (cmd.waitMs !== undefined) options.waitAfterLoadMs = cmd.waitMs;
   if (cmd.viewport !== undefined) options.viewport = cmd.viewport;
   if (cmd.userAgent !== undefined) options.userAgent = cmd.userAgent;
+  if (cmd.depth !== undefined) options.depth = cmd.depth;
+  if (cmd.maxPages !== undefined) options.maxPages = cmd.maxPages;
+  if (cmd.seed !== undefined) options.seed = cmd.seed;
 
   let results: ScanResults;
   try {

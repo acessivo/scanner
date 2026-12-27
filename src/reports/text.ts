@@ -1,5 +1,5 @@
 import { criterion, criterionName } from '../data/wcag.js';
-import type { CriterionStatus, Impact, ScanResults } from '../model/types.js';
+import type { CriterionStatus, Impact, PageResult, ScanResults } from '../model/types.js';
 
 /** Shared wording for every report format, so they say the same thing. */
 
@@ -54,4 +54,65 @@ export function utc(iso: string): string {
     .replace('T', ' ')
     .replace(/\.\d+Z$/, '')
     .replace(/Z$/, '')} UTC`;
+}
+
+/** Why a page is in the sample, as one sentence fragment. */
+export function reasonsText(page: PageResult): string {
+  const text = page.reasons.join('; ');
+  return text === '' ? 'given' : text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+export interface Fact {
+  label: string;
+  text?: string;
+  /** Shown as a list of links. */
+  urls?: string[];
+}
+
+/** How the pages were found and chosen, for the reports. */
+export function discoveryFacts(results: ScanResults): Fact[] {
+  const d = results.discovery;
+  const facts: Fact[] = [
+    {
+      label: 'How pages were found',
+      text:
+        d.mode === 'crawl'
+          ? `Links followed from the start pages, up to ${plural(d.depth, 'link')} deep, plus the sitemaps read; then a sample chosen following W3C WCAG-EM.`
+          : 'Only the pages given; no links followed.',
+    },
+    { label: d.mode === 'crawl' ? 'Start pages' : 'Pages given', urls: d.startUrls },
+  ];
+  if (d.mode === 'crawl') {
+    facts.push(
+      {
+        label: 'Pages found',
+        text: `${String(d.pagesFound)}, after reading ${plural(d.pagesFetched, 'page')} for links`,
+      },
+      { label: 'Page limit', text: String(d.maxPages) },
+      {
+        label: 'Sitemaps read',
+        ...(d.sitemaps.length > 0 ? { urls: d.sitemaps } : { text: 'None' }),
+      },
+    );
+  }
+  facts.push({
+    label: 'robots.txt',
+    text:
+      d.robots === 'respected'
+        ? 'Followed: pages it disallows for the scanner were not visited.'
+        : 'Ignored, at the request of the person running the scan.',
+  });
+  if (d.include.length > 0) facts.push({ label: 'Included', text: d.include.join(', ') });
+  if (d.exclude.length > 0) facts.push({ label: 'Excluded', text: d.exclude.join(', ') });
+  if (d.mode === 'crawl') {
+    facts.push({
+      label: 'Sample seed',
+      text: `${String(d.seed)} (give --seed ${String(d.seed)} to choose the same random pages again)`,
+    });
+  }
+  return facts;
+}
+
+export function templateText(t: ScanResults['discovery']['templates'][number]): string {
+  return `${t.label}: ${plural(t.pages, 'page')} found, ${t.sampled === undefined ? 'none in the sample' : 'one in the sample'}`;
 }

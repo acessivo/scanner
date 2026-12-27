@@ -2,13 +2,16 @@ import { criterion } from '../data/wcag.js';
 import type { Issue, ScanResults } from '../model/types.js';
 import {
   criterionLabel,
+  discoveryFacts,
   footerText,
   impactLabel,
   outcomeLabel,
   plural,
+  reasonsText,
   scopeLabel,
   siteLabel,
   STATUS_LABELS,
+  templateText,
   utc,
 } from './text.js';
 
@@ -151,20 +154,52 @@ export function renderMarkdown(results: ScanResults): string {
     for (const issue of issues) out.push(...issueDetails(issue, results));
   }
 
-  out.push('## Pages', '');
+  out.push('## Pages in the sample and why', '');
+  for (const f of discoveryFacts(results)) {
+    if (f.urls) {
+      out.push(`- ${mdText(f.label)}:`);
+      for (const u of f.urls) out.push(`  - ${mdLink(u, u)}`);
+    } else {
+      out.push(`- ${mdText(f.label)}: ${mdText(f.text ?? '')}`);
+    }
+  }
+  out.push('');
   for (const page of results.pages) {
     const parts = [`${String(page.number)}. ${mdLink(page.url, page.url)}`];
+    if (page.title) parts.push(`. Title: ${mdText(page.title)}`);
+    parts.push(`. Why: ${mdText(reasonsText(page))}`);
     if (page.status === 'failed') {
-      parts.push(`: could not be scanned: ${mdText(page.error ?? 'unknown error')}`);
+      parts.push(`. Result: could not be scanned: ${mdText(page.error ?? 'unknown error')}`);
     } else {
       parts.push(
-        `: ${mdText(page.title ?? '')}${page.title ? '. ' : ''}${plural(page.failures, 'failure')}, ${String(page.needsReview)} needing review`,
+        `. Result: ${plural(page.failures, 'failure')}, ${String(page.needsReview)} needing review`,
       );
       if (page.screenshot) parts.push(`. ${mdFile('Screenshot', page.screenshot)}`);
     }
     out.push(parts.join(''));
   }
   out.push('');
+  const d = results.discovery;
+  if (d.templates.length > 0) {
+    out.push('### Templates found', '');
+    out.push(
+      'Pages were grouped into probable templates by address and page structure, so the sample includes one page of each.',
+      '',
+    );
+    for (const t of d.templates) out.push(`- ${mdText(templateText(t))}`);
+    out.push('');
+  }
+  if (d.skippedTotal > 0) {
+    out.push('### Pages left out', '');
+    out.push(
+      d.skippedTotal > d.skipped.length
+        ? `${plural(d.skippedTotal, 'page')} left out; the first ${String(d.skipped.length)} are listed. scan.log lists all of them.`
+        : `${plural(d.skippedTotal, 'page')} left out.`,
+      '',
+    );
+    for (const s of d.skipped) out.push(`- ${mdLink(s.url, s.url)}: ${mdText(s.reason)}`);
+    out.push('');
+  }
 
   out.push('## Method and environment', '');
   out.push(`- Tool: Acessivo Scanner ${results.tool.version}`);
