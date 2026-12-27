@@ -107,7 +107,11 @@ export async function scrollThrough(page: Page, settleMs: number): Promise<void>
         const rendered = () =>
           Promise.race([
             new Promise((resolve) => {
-              window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve(true)));
+              window.requestAnimationFrame(() => {
+                window.requestAnimationFrame(() => {
+                  resolve(true);
+                });
+              });
             }),
             wait(2_000),
           ]);
