@@ -37,6 +37,12 @@ function nodeSummary(node: NodeResult): string {
     .join('\n');
 }
 
+/** The documentation link without the "?application=" query axe-core adds. */
+function withoutTrackingQuery(url: string): string {
+  const query = url.indexOf('?application=');
+  return query === -1 ? url : url.slice(0, query);
+}
+
 export function toPageIssue(result: Result, outcome: Outcome): PageIssue {
   const mapping = axeRule(result.id);
   return {
@@ -49,7 +55,7 @@ export function toPageIssue(result: Result, outcome: Outcome): PageIssue {
     description: result.description,
     help: result.help,
     // The documentation link without the tracking query axe-core adds.
-    helpUrl: result.helpUrl.replace(/\?application=.*$/, ''),
+    helpUrl: withoutTrackingQuery(result.helpUrl),
     nodes: result.nodes.map((node) => {
       const xpath = node.xpath ? selectorFromTarget(node.xpath) : undefined;
       return {
