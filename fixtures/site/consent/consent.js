@@ -25,8 +25,9 @@
   }
   // A platform-like function, as some consent platforms offer.
   window.FixtureCmp = { rejectAll: () => choose('reject-function') };
-  // Messages from a banner in an iframe.
+  // Messages from a banner in a same-origin iframe.
   window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
     if (event.data && event.data.fixtureChoice) choose(event.data.fixtureChoice);
   });
 })();
