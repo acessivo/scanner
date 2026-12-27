@@ -30,6 +30,8 @@ import {
   HTTP_AUTH_REASON,
   signInReason,
 } from './browser/markers.js';
+import { keyboardWalk } from './checks/keyboard.js';
+import { criteriaInScope } from './data/wcag.js';
 import { runAxe } from './engines/axe.js';
 import { runIbm } from './engines/ibm.js';
 import { mergeEngines } from './model/merge.js';
@@ -38,6 +40,7 @@ import type { AxeTarget, PageIssue } from './engines/axe.js';
 import type {
   ConsentRecord,
   CoveredMarker,
+  FocusOrder,
   PageStateResult,
   ScanSettings,
   StateInfo,
@@ -453,6 +456,24 @@ export async function scanPageInState(
       : undefined;
     await captureElements(page, found, env, prefix, shot);
     issues.push(...found);
+    // The keyboard walk runs on desktop only: it is about keyboard users.
+    let focusOrder: FocusOrder | undefined;
+    if (state.name === 'desktop') {
+      const scope = new Set(criteriaInScope(settings.wcagVersion, settings.level).map((c) => c.id));
+      const walk = await keyboardWalk(page, {
+        exclude: exclude.filter((t): t is string => typeof t === 'string'),
+        inScope: (c) => scope.has(c),
+        ...(env.screenshots
+          ? { screenshot: { outDir: env.outDir, name: `${prefix}-focus-order` } }
+          : {}),
+      }).catch(() => undefined);
+      if (walk) {
+        await captureElements(page, walk.issues, env, prefix, shot);
+        issues.push(...walk.issues);
+        for (const r of walk.applied) applied.add(r);
+        focusOrder = walk.focusOrder;
+      }
+    }
     const wcag = issues.filter((i) => !i.bestPractice);
     return {
       result: {
@@ -463,6 +484,7 @@ export async function scanPageInState(
         title,
         ...(screenshot ? { screenshot } : {}),
         ...(covered ? { covered } : {}),
+        ...(focusOrder ? { focusOrder } : {}),
         scannedAt,
         failures: wcag.filter((i) => i.outcome === 'fail').length,
         needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,

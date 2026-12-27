@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyboard loop: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>Keyboard loop</h1>
+      <p><a href="/">Home</a></p>
+      <!-- Known issue: keyboard-trap (2.1.2), focus goes round these two buttons. -->
+      <div id="panel">
+        <button id="first" type="button">First</button>
+        <button id="last" type="button">Last</button>
+      </div>
+      <p><a href="/images.html">Never reached</a></p>
+    </main>
+    <script>
+      document.getElementById('last').addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById('first').focus();
+        }
+      });
+    </script>
+  </body>
+</html>

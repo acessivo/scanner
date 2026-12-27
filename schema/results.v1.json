@@ -338,6 +338,32 @@
         "screenshot": { "$ref": "#/$defs/relativePath" }
       }
     },
+    "focusOrder": {
+      "description": "The focus order the keyboard walk recorded on a page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stops", "complete", "sequence"],
+      "properties": {
+        "stops": { "$ref": "#/$defs/count" },
+        "complete": { "type": "boolean" },
+        "trapped": { "type": "boolean" },
+        "note": { "type": "string" },
+        "screenshot": { "$ref": "#/$defs/relativePath" },
+        "sequence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "label"],
+            "properties": {
+              "selector": { "type": "string" },
+              "label": { "type": "string" },
+              "excluded": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
     "pageState": {
       "description": "The result of loading and checking a page in one state.",
       "type": "object",
@@ -349,6 +375,7 @@
         "error": { "type": "string" },
         "gate": { "enum": ["age", "paywall", "sign-in"] },
         "covered": { "$ref": "#/$defs/coveredMarker" },
+        "focusOrder": { "$ref": "#/$defs/focusOrder" },
         "finalUrl": { "type": "string" },
         "httpStatus": { "type": "integer" },
         "title": { "type": "string" },

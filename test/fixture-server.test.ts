@@ -55,11 +55,12 @@ describe('expected results', () => {
     readFileSync(new URL('../fixtures/expected.json', import.meta.url), 'utf8'),
   ) as Record<string, string[]>;
 
-  it('lists every page of the fixture site, except the ones robots.txt disallows, bot challenges, cookie banners, page markers and site-wide pages', () => {
+  it('lists every page of the fixture site, except the ones robots.txt disallows, bot challenges, cookie banners, page markers, site-wide and keyboard pages', () => {
     const pages = readdirSync(fixtureRoot, { recursive: true, encoding: 'utf8' })
       .map((f) => f.replaceAll('\\', '/'))
       .filter(
-        (f) => f.endsWith('.html') && !/^(private|blocked|consent|markers|sitewide)\//.test(f),
+        (f) =>
+          f.endsWith('.html') && !/^(private|blocked|consent|markers|sitewide|keyboard)\//.test(f),
       )
       .map((f) => `/${f.replace(/(^|\/)index\.html$/, '$1')}`)
       .sort();

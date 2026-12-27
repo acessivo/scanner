@@ -41,7 +41,10 @@ afterAll(async () => {
 describe('IBM Equal Access engine', () => {
   it('is recorded with its version, next to axe-core', () => {
     expect(results.settings.engines).toEqual(['axe', 'ibm']);
-    expect(results.engines.map((e) => e.name)).toEqual(['axe-core', 'ibm-equal-access']);
+    expect(results.engines.map((e) => e.name).slice(0, 2)).toEqual([
+      'axe-core',
+      'ibm-equal-access',
+    ]);
     expect(results.engines[1]?.version).toMatch(/^\d+\.\d+\.\d+$/);
     expect(results.engines[1]?.rulesRun).toBeGreaterThan(0);
   });

@@ -6,6 +6,7 @@ import type { ComparableResults } from './compare.js';
 import { issueFingerprint, nodeFingerprint } from './fingerprint.js';
 import { groupSiteWide } from './group.js';
 import { orderIssues } from './summary.js';
+import { RESULTS_SCHEMA_VERSION } from './types.js';
 import type { Issue, PageResult, StateName } from './types.js';
 
 type Placed = Omit<Issue, 'id'>;
@@ -149,7 +150,7 @@ function page(number: number, status: PageResult['status'] = 'scanned'): PageRes
 
 function results(pages: PageResult[], issues: Placed[], version = '0.2.0'): ComparableResults {
   return {
-    schemaVersion: '1.0.0-draft.9',
+    schemaVersion: RESULTS_SCHEMA_VERSION,
     tool: {
       name: '@acessivo/scanner',
       version,

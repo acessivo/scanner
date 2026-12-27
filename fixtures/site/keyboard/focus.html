@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyboard focus: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .skip {
+        position: absolute;
+        left: -9999px;
+      }
+      .skip:focus {
+        left: 8px;
+        top: 8px;
+      }
+      .plain:focus {
+        outline: none;
+      }
+      .shown:focus {
+        outline: 3px solid #0b57d0;
+      }
+      .offscreen {
+        position: absolute;
+        left: -9999px;
+      }
+      .clickable {
+        cursor: pointer;
+        padding: 8px;
+        border: 1px solid #333;
+        display: inline-block;
+      }
+      .spacer {
+        height: 1600px;
+      }
+      body {
+        margin-bottom: 0;
+      }
+      main,
+      .last {
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+      .footer-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 140px;
+        background: #222;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Correct: a skip link that shows when it has focus. -->
+    <a class="skip" href="#main">Skip to main content</a>
+    <main id="main">
+      <h1>Keyboard focus</h1>
+      <!-- Correct: a link with a visible outline on focus. -->
+      <p><a class="shown" href="/">Home</a></p>
+      <!-- Known issue: focus-not-visible (2.4.7), outline removed with nothing else. -->
+      <p><button class="plain" type="button">Plain button</button></p>
+      <!-- Known issue: focus-hidden-element (2.4.7, 2.4.3), a link kept off screen. -->
+      <a class="offscreen" href="/images.html">Hidden link</a>
+      <!-- Known issue: pointer-only (2.1.1), a clickable box that cannot take focus. -->
+      <div class="clickable" onclick="this.textContent = 'Clicked'">Open details</div>
+      <div class="spacer"></div>
+      <!-- Known issue: focus-obscured (2.4.11), the last link on the page stays under the fixed footer when focused. -->
+      <p class="last"><a class="shown" href="/links.html">Covered link</a></p>
+    </main>
+    <div class="footer-bar">Fixed footer</div>
+  </body>
+</html>

@@ -291,6 +291,14 @@ function pageRow(page: PageResult): string[] {
           },
         ]
       : []),
+    ...(r.focusOrder?.screenshot
+      ? [
+          {
+            file: r.focusOrder.screenshot,
+            text: `Focus order of page ${String(page.number)}, numbered`,
+          },
+        ]
+      : []),
   ]);
   return [
     esc(page.number),
