@@ -69,3 +69,53 @@ Limits: text that overlaps other text without being cut off is not found.
 Success criterion 1.3.4 (WCAG 2.1). On mobile, the phone is turned to landscape and back. Reported when one orientation shows a message asking to turn the device (in English, Portuguese, French, German, Italian or Spanish) that the other does not, rotates the page with a CSS transform, or shows less than a fifth of the text of the other.
 
 Limits: the page sees the new viewport size and the `orientation` media query, but `screen.orientation` does not change, so pages that check it are not tested.
+
+## Page checks
+
+On desktop, after the layout checks.
+
+### autoplay-audio
+
+Success criterion 1.4.2. Reported for audio and video that play with sound, or are set to play on their own (`autoplay`) without being muted, for more than three seconds or in a loop. Browsers often block sound that starts without a click, as Chromium did during the scan; the media is still reported, since browsers that allow it will play it. The message says whether the media shows the browser's controls.
+
+### moving-content
+
+Success criterion 2.2.2. Reported, after the page loads, for videos playing for more than five seconds or in a loop, marquees, endless animations and animations longer than five seconds (CSS animations and transitions and the Web Animations API), and carousels whose slides change on their own. Carousels are found by their role description or class name (carousel, slider, swiper, slick, slideshow) and watched for up to three seconds, only on pages that have one. The message says whether a pause or stop button was found near a carousel.
+
+Limits: animated GIFs, canvas and video drawn by scripts, and content that only starts moving later are not found. Loading spinners are reported too; they are exempt when they are the only content, which needs judging.
+
+### skip-link-target
+
+Success criterion 2.4.1. Reported for in-page links among the first five focusable elements of the page whose target does not exist, so the link skips nothing.
+
+### page-title-generic
+
+Success criterion 2.4.2. Reported for titles that fit any page, such as "Home", "Welcome" or "Untitled", and the default titles of editors and frameworks, such as "React App" or "Vite App". An empty or missing title is reported by axe-core's `document-title`.
+
+### page-language-mismatch
+
+Success criterion 3.1.1. Reported when the main text of the page looks like another language than the one in the `lang` attribute of the page.
+
+### language-of-parts
+
+Success criterion 3.1.2. Reported for passages of 20 words or more (paragraphs, list items, quotes, table cells, captions and headings) that look like another language than the one that applies to them, from the nearest `lang` attribute.
+
+Languages are recognised from their most common short words, chosen to be rare in the other languages. Only English, Portuguese, Spanish, French, German, Italian and Dutch are recognised, and only when one language clearly leads, so short or mixed passages, names and lists are not judged.
+
+## Site checks
+
+After every page, the scanner compares what the pages scanned on desktop share. These issues are placed on the pages they concern, and grouped as site-wide when the same element is reported on several pages.
+
+### page-title-duplicate
+
+Success criterion 2.4.2. Reported for pages of the sample that share a title (ignoring case and spaces). Pages that ended at the same address after redirects count as one page. The duplicates are grouped into one site-wide issue that lists the pages.
+
+### consistent-navigation
+
+Success criterion 3.2.3. Each navigation landmark is compared with the same navigation on the first page of the sample that has it: the one with the same accessible name, or with no name at the same position, sharing at least half of its links. Reported when the links both have are in a different order. Links that only one of them has do not count, since WCAG allows adding and removing links.
+
+### consistent-identification
+
+Success criterion 3.2.4. Links in the header, navigation and footer are compared across the sample by address. Reported when a link to an address is named differently from the name most pages give it (at least two pages).
+
+Limits: links in the main content, buttons and icons are not compared, and two names can mean the same thing; check each one.

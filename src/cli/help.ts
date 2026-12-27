@@ -30,9 +30,9 @@ Finds pages by following links from the start URLs and reading the
 sitemap, chooses a sample following W3C WCAG-EM (home page, common pages,
 one page per template, navigation and footer links, then random pages),
 scans it in headless Chromium with axe-core, on desktop and as a mobile
-phone by default, walks each page with the Tab key and checks reflow, zoom,
-text spacing and orientation, and writes reports, screenshots and a log to
-a new folder.
+phone by default, walks each page with the Tab key, checks reflow, zoom,
+text spacing, orientation, motion, titles, language and consistency across
+pages, and writes reports, screenshots and a log to a new folder.
 
 What to scan:
   --urls-file <path>      Also scan the URLs in this file, one per line.

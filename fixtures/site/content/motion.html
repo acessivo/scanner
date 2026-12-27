@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Moving content: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #333;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      .carousel {
+        position: relative;
+        height: 3em;
+      }
+      .carousel .slide {
+        display: none;
+      }
+      .carousel .slide.current {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>Moving content</h1>
+      <!-- Known issue: autoplay-audio (1.4.2), six seconds of sound that start on their own, without controls. -->
+      <audio id="sound" src="/content/silence.wav" autoplay loop></audio>
+      <!-- Known issue: moving-content (2.2.2), an endless animation. -->
+      <div class="spinner" id="spinner"></div>
+      <!-- Known issue: moving-content (2.2.2), slides that change on their own, with no pause button. -->
+      <div class="carousel" id="news">
+        <p class="slide current">First news item</p>
+        <p class="slide">Second news item</p>
+        <p class="slide">Third news item</p>
+      </div>
+    </main>
+    <script>
+      const slides = document.querySelectorAll('#news .slide');
+      let n = 0;
+      setInterval(() => {
+        slides[n].classList.remove('current');
+        n = (n + 1) % slides.length;
+        slides[n].classList.add('current');
+      }, 800);
+    </script>
+  </body>
+</html>

@@ -31,6 +31,8 @@ import {
   signInReason,
 } from './browser/markers.js';
 import { keyboardWalk } from './checks/keyboard.js';
+import { contentChecks } from './checks/content.js';
+import type { PageFacts } from './checks/content.js';
 import { desktopLayoutChecks, orientationCheck } from './checks/layout.js';
 import { criteriaInScope } from './data/wcag.js';
 import { runAxe } from './engines/axe.js';
@@ -140,6 +142,8 @@ export interface StateScan {
   applied: string[];
   /** What happened with the cookie banner, on the first page of the state. */
   consent?: ConsentRecord;
+  /** What the site checks compare across pages, from the desktop state. */
+  facts?: PageFacts;
 }
 
 export function errorMessage(err: unknown): string {
@@ -493,6 +497,19 @@ export async function scanPageInState(
       issues.push(...layout.issues);
       for (const r of layout.applied) applied.add(r);
     }
+    // Motion, skip links, titles and language, on desktop.
+    let facts: PageFacts | undefined;
+    if (state.name === 'desktop') {
+      const content = await contentChecks(page, {
+        inScope,
+        capture: layoutOptions.capture,
+      }).catch(() => undefined);
+      if (content) {
+        issues.push(...content.issues);
+        for (const r of content.applied) applied.add(r);
+        facts = content.facts;
+      }
+    }
     const wcag = issues.filter((i) => !i.bestPractice);
     return {
       result: {
@@ -511,6 +528,7 @@ export async function scanPageInState(
       issues,
       applied: [...applied],
       ...(consent ? { consent } : {}),
+      ...(facts ? { facts } : {}),
     };
   } catch (err) {
     // Not settled: the next page of the state meets the banner instead.

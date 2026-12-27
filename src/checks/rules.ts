@@ -145,6 +145,86 @@ export const OWN_RULES: readonly OwnRule[] = [
       'Turns the phone to landscape and back, and reports a message asking to rotate the device, a page rotated with a transform, or most of the text disappearing in one orientation.',
     helpUrl: `${DOCS}/checks.md#orientation-locked`,
   },
+  {
+    id: 'autoplay-audio',
+    criteria: ['1.4.2'],
+    impact: 'serious',
+    help: 'Check that sound that plays on its own can be paused or turned down',
+    description:
+      'After the page loads, reports audio and video playing with sound for more than three seconds without anyone starting it.',
+    helpUrl: `${DOCS}/checks.md#autoplay-audio`,
+  },
+  {
+    id: 'moving-content',
+    criteria: ['2.2.2'],
+    impact: 'serious',
+    help: 'Check that moving content can be paused, stopped or hidden',
+    description:
+      'After the page loads, reports videos playing, marquees, endless animations or animations longer than five seconds, and carousels whose slides change on their own.',
+    helpUrl: `${DOCS}/checks.md#moving-content`,
+  },
+  {
+    id: 'skip-link-target',
+    criteria: ['2.4.1'],
+    impact: 'moderate',
+    help: 'Check that the skip link leads somewhere on the page',
+    description:
+      'Reports in-page links among the first five focusable elements whose target does not exist on the page.',
+    helpUrl: `${DOCS}/checks.md#skip-link-target`,
+  },
+  {
+    id: 'page-title-generic',
+    criteria: ['2.4.2'],
+    impact: 'moderate',
+    help: 'Check that the page title describes the page',
+    description:
+      'Reports titles that fit any page, such as "Home" or "Untitled", and the default titles of editors and frameworks, such as "React App".',
+    helpUrl: `${DOCS}/checks.md#page-title-generic`,
+  },
+  {
+    id: 'page-title-duplicate',
+    criteria: ['2.4.2'],
+    impact: 'moderate',
+    help: 'Check that pages with different content have different titles',
+    description: 'Reports pages of the sample that share the same title.',
+    helpUrl: `${DOCS}/checks.md#page-title-duplicate`,
+  },
+  {
+    id: 'consistent-navigation',
+    criteria: ['3.2.3'],
+    impact: 'moderate',
+    help: 'Check that repeated navigation keeps the same order on every page',
+    description:
+      'Compares each navigation landmark with the same navigation on the first page of the sample, and reports links they share in a different order.',
+    helpUrl: `${DOCS}/checks.md#consistent-navigation`,
+  },
+  {
+    id: 'consistent-identification',
+    criteria: ['3.2.4'],
+    impact: 'moderate',
+    help: 'Check that the same link has the same name on every page',
+    description:
+      'Compares links in the header, navigation and footer across the sample, and reports a link to the same address named differently from most pages.',
+    helpUrl: `${DOCS}/checks.md#consistent-identification`,
+  },
+  {
+    id: 'page-language-mismatch',
+    criteria: ['3.1.1'],
+    impact: 'serious',
+    help: 'Check that the page language is the language of its text',
+    description:
+      'Compares the language in the lang attribute of the page with the language its main text looks like, for English, Portuguese, Spanish, French, German, Italian and Dutch.',
+    helpUrl: `${DOCS}/checks.md#page-language-mismatch`,
+  },
+  {
+    id: 'language-of-parts',
+    criteria: ['3.1.2'],
+    impact: 'moderate',
+    help: 'Check that passages in another language are marked with their language',
+    description:
+      'Reports passages of 20 words or more whose text looks like another language than the one that applies to them, for English, Portuguese, Spanish, French, German, Italian and Dutch.',
+    helpUrl: `${DOCS}/checks.md#language-of-parts`,
+  },
 ];
 
 export function ownRule(id: string): OwnRule | undefined {

@@ -11,6 +11,9 @@ import type { PageIssue } from './engines/axe.js';
 import { CONSENT_MODES, consentData } from './browser/consent.js';
 import { OWN_ENGINE, OWN_RULES, ownRule } from './checks/rules.js';
 import { checkPluginNames, withPlugins } from './browser/plugins.js';
+import type { PageFacts } from './checks/content.js';
+import { siteChecks } from './checks/site.js';
+import { criteriaInScope } from './data/wcag.js';
 import type { PluginInfo } from './browser/plugins.js';
 import { errorMessage, FirstPageGate, scanPageInState } from './page-scan.js';
 import type { PageScanEnv, StateSession } from './page-scan.js';
@@ -454,6 +457,8 @@ interface PageScan {
   page: PageResult;
   issues: Omit<Issue, 'id'>[];
   applied: string[];
+  /** What the site checks compare, from the desktop state. */
+  facts?: PageFacts;
 }
 
 /** The page-level result, from the result of each state. */
@@ -615,6 +620,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       const shot = new Map<string, Set<string>>();
       const done: { state: StateName; result: PageStateResult; issues: PageIssue[] }[] = [];
       const applied = new Set<string>();
+      let facts: PageFacts | undefined;
       for (const state of settings.states) {
         const r = await scanPageInState(
           env,
@@ -628,6 +634,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
         done.push({ state: state.name, result: r.result, issues: r.issues });
         for (const rule of r.applied) applied.add(rule);
         if (r.consent) consentRecords.push(r.consent);
+        if (r.facts) facts = r.facts;
       }
       const issues = placeIssues(mergeStates(done), number, url);
       return {
@@ -638,6 +645,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
         ),
         issues,
         applied: [...applied],
+        ...(facts ? { facts } : {}),
       };
     };
 
@@ -654,6 +662,27 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       Array.from({ length: Math.min(settings.concurrency, urls.length) }, () => worker()),
     );
 
+    // Site checks compare the pages scanned on desktop.
+    const scope = new Set(criteriaInScope(settings.wcagVersion, settings.level).map((c) => c.id));
+    const site = siteChecks(
+      results.flatMap((r) => (r.facts ? [{ number: r.page.number, facts: r.facts }] : [])),
+      (c) => scope.has(c),
+    );
+    for (const r of results) {
+      const found = site.issues.get(r.page.number);
+      if (r.facts) r.applied.push(...site.applied);
+      if (!found) continue;
+      const placed = placeIssues(
+        mergeStates([{ state: 'desktop', issues: found }]),
+        r.page.number,
+        r.page.url,
+      );
+      r.issues.push(...placed);
+      const review = placed.filter((i) => !i.bestPractice && i.outcome === 'needs-review').length;
+      r.page.needsReview += review;
+      const desktop = r.page.states.find((st) => st.state === 'desktop');
+      if (desktop) desktop.needsReview += review;
+    }
     const pages = results.map((r) => r.page);
     const issues = orderIssues(
       groupSiteWide(

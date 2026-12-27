@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Languages: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>Languages</h1>
+      <p>
+        The library is open every day of the week, and you can borrow books for up to three weeks.
+        Ask at the desk if you have any questions about your card or the opening hours of the
+        building, which change during the summer and on public holidays.
+      </p>
+      <!-- Known issue: language-of-parts (3.1.2), a Portuguese passage not marked with lang. -->
+      <p id="unmarked">
+        A biblioteca está aberta todos os dias da semana, e pode requisitar livros por um período de
+        três semanas. Pergunte no balcão se tiver dúvidas sobre o seu cartão ou sobre os horários.
+      </p>
+      <!-- Correct: a French passage marked with lang. -->
+      <p lang="fr">
+        La bibliothèque est ouverte tous les jours de la semaine, et vous pouvez emprunter des
+        livres pour trois semaines. Demandez à l'accueil si vous avez des questions sur votre carte.
+      </p>
+    </main>
+  </body>
+</html>
