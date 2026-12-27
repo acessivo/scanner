@@ -5,7 +5,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.2';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.3';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -25,12 +25,43 @@ export interface Viewport {
   height: number;
 }
 
+/**
+ * The browser set-ups a page is scanned in. "desktop" is always scanned;
+ * the others are extra states (SCANNER.md section 5).
+ */
+export const STATE_NAMES = [
+  'desktop',
+  'mobile',
+  'dark',
+  'reduced-motion',
+  'forced-colors',
+] as const;
+export type StateName = (typeof STATE_NAMES)[number];
+
+/** How the browser was set up for a state. */
+export interface StateInfo {
+  name: StateName;
+  /** The device emulated, for the mobile state. */
+  device?: string;
+  viewport: Viewport;
+  deviceScaleFactor: number;
+  isMobile: boolean;
+  hasTouch: boolean;
+  colorScheme: 'light' | 'dark';
+  reducedMotion: 'no-preference' | 'reduce';
+  forcedColors: 'none' | 'active';
+  userAgent: string;
+}
+
 export interface ScanSettings {
   wcagVersion: WcagVersion;
   level: WcagLevel;
   bestPractices: boolean;
+  /** The desktop viewport, also used by the dark, reduced motion and forced colours states. */
   viewport: Viewport;
   userAgent: string;
+  /** Every state scanned, desktop first. */
+  states: StateInfo[];
   timeoutMs: number;
   waitAfterLoadMs: number;
   delayMs: number;
@@ -54,6 +85,8 @@ export interface IssueNode {
   summary: string;
   /** Path of the element screenshot, relative to the output folder. */
   screenshot?: string;
+  /** The states in which the engine reported this element. */
+  states: StateName[];
   fingerprint: string;
 }
 
@@ -71,11 +104,30 @@ export interface Issue {
   /** Number of the page in the pages list. */
   page: number;
   pageUrl: string;
-  state: string;
+  /** The states in which the issue was found: every state of its elements. */
+  states: StateName[];
   description: string;
   help: string;
   helpUrl: string;
   nodes: IssueNode[];
+}
+
+/** The result of loading and checking a page in one state. */
+export interface PageStateResult {
+  state: StateName;
+  status: 'scanned' | 'failed';
+  error?: string;
+  /** The URL after redirects. */
+  finalUrl?: string;
+  httpStatus?: number;
+  title?: string;
+  /** Path of the full page screenshot, relative to the output folder. */
+  screenshot?: string;
+  scannedAt: string;
+  /** WCAG issues with outcome "fail" found in this state. */
+  failures: number;
+  /** WCAG issues with outcome "needs-review" found in this state. */
+  needsReview: number;
 }
 
 export interface PageResult {
@@ -85,17 +137,19 @@ export interface PageResult {
   url: string;
   /** Why the page is in the sample, for example "home page" or "random sample". */
   reasons: string[];
-  /** The URL after redirects. */
+  /** The URL after redirects, in the first state scanned. */
   finalUrl?: string;
   httpStatus?: number;
   title?: string;
-  state: string;
+  /** "scanned" when at least one state was scanned; "failed" when none was. */
   status: 'scanned' | 'failed';
+  /** Why the page could not be scanned, when no state was. */
   error?: string;
-  /** Path of the full page screenshot, relative to the output folder. */
-  screenshot?: string;
-  scannedAt: string;
+  /** One result per state, in the order of settings.states. */
+  states: PageStateResult[];
+  /** WCAG issues with outcome "fail" on this page, in any state. */
   failures: number;
+  /** WCAG issues with outcome "needs-review" on this page, in any state. */
   needsReview: number;
 }
 
@@ -126,6 +180,8 @@ export interface Summary {
   pagesRequested: number;
   pagesScanned: number;
   pagesFailed: number;
+  /** States that could not be scanned on pages scanned in other states. */
+  statesFailed: number;
   /** WCAG issues with outcome "fail", by impact. */
   failures: ImpactCounts & { total: number; elements: number };
   /** WCAG issues with outcome "needs-review". */
@@ -139,6 +195,7 @@ export interface ScanResults {
   schemaVersion: typeof RESULTS_SCHEMA_VERSION;
   tool: { name: string; version: string; homepage: string; repository: string };
   engines: EngineInfo[];
+  /** userAgent is the desktop user agent; each state's is in settings.states. */
   browser: { name: string; version: string; userAgent: string };
   settings: ScanSettings;
   /** How the pages were found and chosen. */

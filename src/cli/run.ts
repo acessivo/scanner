@@ -8,7 +8,9 @@ import { EXIT_CODES, exitCodeFor } from '../exit-codes.js';
 import type { PageResult, ScanResults } from '../model/types.js';
 import { createOutputDir, DEFAULT_OUTPUT_BASE, useOutputDir } from '../output.js';
 import { REPORT_FILES, writeReports } from '../reports/index.js';
+import { STATE_LABELS, statesText } from '../reports/text.js';
 import { plural } from '../reports/text.js';
+import { DEFAULT_STATES, statesToScan } from '../browser/states.js';
 import { DEFAULTS, scan, validateUrls } from '../scan.js';
 import type { ScanOptions } from '../scan.js';
 import { version } from '../version.js';
@@ -44,7 +46,14 @@ export function pageLine(page: PageResult, total: number): string {
   if (page.status === 'failed') {
     return `${head}: could not be scanned, ${page.error ?? 'unknown error'}. ${page.url}`;
   }
-  return `${head}: scanned, ${plural(page.failures, 'issue')}, ${String(page.needsReview)} needing review. ${page.url}`;
+  const failed = page.states
+    .filter((s) => s.status === 'failed')
+    .map(
+      (s) =>
+        `; ${STATE_LABELS[s.state].toLowerCase()} could not be scanned, ${s.error ?? 'unknown error'}`,
+    )
+    .join('');
+  return `${head}: scanned, ${plural(page.failures, 'issue')}, ${String(page.needsReview)} needing review${failed}. ${page.url}`;
 }
 
 export function summaryLines(results: ScanResults, outDir: string, files: string[]): string[] {
@@ -133,7 +142,7 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
           );
         }
         progress(
-          `Scanning ${plural(pages.length, 'page')} against WCAG ${cmd.wcagVersion} level ${cmd.level}.`,
+          `Scanning ${plural(pages.length, 'page')} against WCAG ${cmd.wcagVersion} level ${cmd.level}, in ${statesText(statesToScan(cmd.states ?? DEFAULT_STATES))}.`,
         );
       }
       logging = logging.then(async () => {
@@ -154,6 +163,7 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   if (cmd.timeoutMs !== undefined) options.timeoutMs = cmd.timeoutMs;
   if (cmd.waitMs !== undefined) options.waitAfterLoadMs = cmd.waitMs;
   if (cmd.viewport !== undefined) options.viewport = cmd.viewport;
+  if (cmd.states !== undefined) options.states = cmd.states;
   if (cmd.userAgent !== undefined) options.userAgent = cmd.userAgent;
   if (cmd.depth !== undefined) options.depth = cmd.depth;
   if (cmd.maxPages !== undefined) options.maxPages = cmd.maxPages;

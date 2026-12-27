@@ -4,12 +4,17 @@ import {
   criterionLabel,
   discoveryFacts,
   footerText,
+  foundInText,
   impactLabel,
   outcomeLabel,
   plural,
   reasonsText,
   scopeLabel,
   siteLabel,
+  STATE_LABELS,
+  stateResultText,
+  statesText,
+  stateSetup,
   STATUS_LABELS,
   templateText,
   utc,
@@ -71,6 +76,8 @@ function issueDetails(issue: Issue, results: ScanResults): string[] {
   lines.push(`#### ${issueTitle(issue)}`, '');
   lines.push(`- Outcome: ${outcomeLabel(issue.outcome)}`);
   lines.push(`- Impact: ${impactLabel(issue.impact)}`);
+  const foundIn = foundInText(issue, results);
+  if (foundIn) lines.push(`- Found in: ${foundIn}`);
   if (issue.criteria.length > 0) {
     lines.push(
       `- Success criteria: ${issue.criteria
@@ -90,6 +97,9 @@ function issueDetails(issue: Issue, results: ScanResults): string[] {
     lines.push(`Element ${String(index + 1)} of ${String(issue.nodes.length)}:`, '');
     lines.push(`- Selector: ${mdCode(node.selector)}`);
     if (node.xpath) lines.push(`- XPath: ${mdCode(node.xpath)}`);
+    if (node.states.length < issue.states.length) {
+      lines.push(`- Found in: ${statesText(node.states)} only`);
+    }
     if (node.screenshot) lines.push(`- Screenshot: ${mdFile(node.screenshot, node.screenshot)}`);
     lines.push('', 'HTML:', '', mdCodeBlock(node.html, 'html'), '');
     if (node.summary)
@@ -109,6 +119,12 @@ export function renderMarkdown(results: ScanResults): string {
   out.push(`- Pages scanned: ${String(summary.pagesScanned)} of ${String(summary.pagesRequested)}`);
   if (summary.pagesFailed > 0) {
     out.push(`- Pages that could not be scanned: ${String(summary.pagesFailed)}`);
+  }
+  out.push(`- States: ${statesText(results.settings.states.map((s) => s.name))}`);
+  if (summary.statesFailed > 0) {
+    out.push(
+      `- States that could not be scanned on otherwise scanned pages: ${String(summary.statesFailed)}`,
+    );
   }
   out.push(
     `- Failures: ${plural(summary.failures.total, 'issue')} on ${plural(summary.failures.elements, 'element')} (critical ${String(summary.failures.critical)}, serious ${String(summary.failures.serious)}, moderate ${String(summary.failures.moderate)}, minor ${String(summary.failures.minor)})`,
@@ -174,9 +190,15 @@ export function renderMarkdown(results: ScanResults): string {
       parts.push(
         `. Result: ${plural(page.failures, 'failure')}, ${String(page.needsReview)} needing review`,
       );
-      if (page.screenshot) parts.push(`. ${mdFile('Screenshot', page.screenshot)}`);
     }
     out.push(parts.join(''));
+    // A nested list is indented to the content of its numbered item.
+    const indent = ' '.repeat(`${String(page.number)}. `.length);
+    for (const r of page.states) {
+      const label = STATE_LABELS[r.state];
+      const shot = r.screenshot ? `. ${mdFile(`${label} screenshot`, r.screenshot)}` : '';
+      out.push(`${indent}- ${label}: ${mdText(stateResultText(r))}${shot}`);
+    }
   }
   out.push('');
   const d = results.discovery;
@@ -208,9 +230,13 @@ export function renderMarkdown(results: ScanResults): string {
   }
   out.push(`- Browser: ${results.browser.name} ${results.browser.version}`);
   out.push(`- User agent: ${mdCode(results.browser.userAgent)}`);
-  out.push(
-    `- Viewport: ${String(results.settings.viewport.width)} by ${String(results.settings.viewport.height)} CSS pixels`,
-  );
+  for (const state of results.settings.states) {
+    const ua =
+      state.userAgent === results.browser.userAgent
+        ? ''
+        : `; user agent ${mdCode(state.userAgent)}`;
+    out.push(`- State ${STATE_LABELS[state.name]}: ${mdText(stateSetup(state))}${ua}`);
+  }
   out.push(`- Scope: ${scopeLabel(results)}`);
   out.push(`- Started: ${utc(results.startedAt)}`);
   out.push(`- Finished: ${utc(results.finishedAt)}`);

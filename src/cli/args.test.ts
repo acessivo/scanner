@@ -62,6 +62,19 @@ describe('parseCommand', () => {
     });
   });
 
+  it('reads the states to scan', async () => {
+    const states = async (value: string) =>
+      (
+        (await parseCommand(['scan', 'https://a.example/', '--states', value])) as {
+          states: string[];
+        }
+      ).states;
+    expect(await states('dark, Mobile')).toEqual(['mobile', 'dark']);
+    expect(await states('none')).toEqual([]);
+    expect(await states('all')).toEqual(['mobile', 'dark', 'reduced-motion', 'forced-colors']);
+    expect(await parseCommand(['scan', 'https://a.example/'])).not.toHaveProperty('states');
+  });
+
   it('reads a file of URLs', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'acessivo-args-'));
     try {
@@ -83,6 +96,8 @@ describe('parseCommand', () => {
     [['scan', 'https://a.example/', '--concurrency', '0']],
     [['scan', 'https://a.example/', '--delay', '-1']],
     [['scan', 'https://a.example/', '--viewport', 'wide']],
+    [['scan', 'https://a.example/', '--states', 'tablet']],
+    [['scan', 'https://a.example/', '--states', ',']],
     [['scan', 'https://a.example/', '--unknown']],
     [['scan', 'https://a.example/', '--out', 'a', '--out-base', 'b']],
     [['crawl', 'https://a.example/']],

@@ -1,5 +1,14 @@
 import { criterion, criterionName } from '../data/wcag.js';
-import type { CriterionStatus, Impact, PageResult, ScanResults } from '../model/types.js';
+import type {
+  CriterionStatus,
+  Impact,
+  Issue,
+  PageResult,
+  PageStateResult,
+  ScanResults,
+  StateInfo,
+  StateName,
+} from '../model/types.js';
 
 /** Shared wording for every report format, so they say the same thing. */
 
@@ -10,6 +19,57 @@ export const STATUS_LABELS: Record<CriterionStatus, string> = {
   'not-tested': 'Not tested by automation',
   'satisfied-by-errata': 'Not tested: always satisfied under the W3C errata',
 };
+
+export const STATE_LABELS: Record<StateName, string> = {
+  desktop: 'Desktop',
+  mobile: 'Mobile',
+  dark: 'Dark colour scheme',
+  'reduced-motion': 'Reduced motion',
+  'forced-colors': 'Forced colours',
+};
+
+/** "desktop and mobile", "desktop, mobile and dark colour scheme". */
+export function statesText(states: StateName[]): string {
+  const names = states.map((s) => STATE_LABELS[s].toLowerCase());
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1] ?? ''}`;
+}
+
+/**
+ * Where an issue was found, for the reports: undefined when the page was
+ * scanned in one state only, "every state scanned" when it was found in all
+ * of them, otherwise the states it was found in.
+ */
+export function foundInText(issue: Issue, results: ScanResults): string | undefined {
+  const page = results.pages.find((p) => p.number === issue.page);
+  const scanned = (page?.states ?? []).filter((s) => s.status === 'scanned').map((s) => s.state);
+  if (scanned.length <= 1) return undefined;
+  if (scanned.every((s) => issue.states.includes(s))) return 'every state scanned';
+  return statesText(issue.states);
+}
+
+/** How the browser was set up for a state, as one sentence fragment. */
+export function stateSetup(state: StateInfo): string {
+  const parts = [
+    state.device ? `${state.device} phone` : 'desktop window',
+    `${String(state.viewport.width)} by ${String(state.viewport.height)} CSS pixels`,
+  ];
+  if (state.deviceScaleFactor !== 1) {
+    parts.push(`device scale factor ${String(state.deviceScaleFactor)}`);
+  }
+  if (state.hasTouch) parts.push('touch');
+  parts.push(`${state.colorScheme} colour scheme`);
+  if (state.reducedMotion === 'reduce') parts.push('reduced motion');
+  if (state.forcedColors === 'active') parts.push('forced colours');
+  return parts.join(', ');
+}
+
+/** The result of a page in one state, for the pages list. */
+export function stateResultText(r: PageStateResult): string {
+  return r.status === 'failed'
+    ? `could not be scanned: ${r.error ?? 'unknown error'}`
+    : `${plural(r.failures, 'failure')}, ${String(r.needsReview)} needing review`;
+}
 
 export function impactLabel(impact: Impact | null): string {
   return impact ?? 'unknown';

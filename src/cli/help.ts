@@ -26,8 +26,9 @@ export const SCAN_HELP = `Usage: acessivo-scanner scan <url...> [options]
 Finds pages by following links from the start URLs and reading the
 sitemap, chooses a sample following W3C WCAG-EM (home page, common pages,
 one page per template, navigation and footer links, then random pages),
-scans it in headless Chromium with axe-core, and writes reports,
-screenshots and a log to a new folder.
+scans it in headless Chromium with axe-core, on desktop and as a mobile
+phone by default, and writes reports, screenshots and a log to a new
+folder.
 
 What to scan:
   --urls-file <path>      Also scan the URLs in this file, one per line.
@@ -71,9 +72,17 @@ Browser and politeness:
   --delay <seconds>       Minimum time between two page loads. Default: 1.
   --timeout <seconds>     Time limit to load a page. Default: 30.
   --wait <seconds>        Time to wait after a page loads. Default: 0.5.
-  --viewport <WxH>        Viewport in CSS pixels. Default: 1280x800.
-  --user-agent <text>     Replace the user agent. By default the scanner adds
-                          AcessivoScanner and its version to Chromium's.
+  --states <list>         Extra states to scan each page in, besides desktop,
+                          comma separated: mobile (an Android phone), dark
+                          (dark colour scheme), reduced-motion,
+                          forced-colors; or all, or none for desktop only.
+                          Default: mobile.
+  --viewport <WxH>        Desktop viewport in CSS pixels, also used by the
+                          dark, reduced-motion and forced-colors states.
+                          Default: 1280x800.
+  --user-agent <text>     Replace the user agent in every state. By default
+                          the scanner adds AcessivoScanner and its version
+                          to Chromium's, or to the phone's when mobile.
 
 Results:
   --fail-on <impact>      Exit with code 1 when a WCAG failure has this impact
@@ -92,6 +101,7 @@ Examples:
   acessivo-scanner scan https://example.com/ --fail-on serious
   acessivo-scanner scan https://example.com/ --max-pages 50 --exclude '/shop/*'
   acessivo-scanner scan https://example.com/a https://example.com/b --depth 0
+  acessivo-scanner scan https://example.com/ --states mobile,dark,forced-colors
 `;
 
 export function helpFor(topic?: string): string {

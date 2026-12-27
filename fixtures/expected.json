@@ -12,5 +12,6 @@
   "/blog/post-3.html": [],
   "/orphan.html": [],
   "/spa.html": [],
-  "/spa-child.html": []
+  "/spa-child.html": [],
+  "/states.html": ["button-name", "color-contrast", "image-alt"]
 }
