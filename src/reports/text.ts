@@ -77,11 +77,28 @@ export function browserText(results: ScanResults): string {
 }
 
 /** Facts about the browser set-up shared by every state, for the reports. */
+/** The browser plugins, as one sentence. */
+export function pluginsText(results: ScanResults): string {
+  const b = results.browser;
+  const list = b.plugins.map((p) => `${p.name} ${p.version}`).join(', ');
+  return b.stealth
+    ? `${list}. Stealth (--stealth) removed signs of automation, without its user agent and language changes, so the user agent and languages above are the ones pages saw.`
+    : list;
+}
+
 export function environmentFacts(results: ScanResults): [string, string][] {
   const s = results.settings;
   return [
     ['Locale', `${s.locale} (browser languages, Accept-Language header and formatting)`],
     ['Time zone', s.timezone],
+    ...(results.browser.channel === 'custom'
+      ? ([
+          ['Browser launcher', 'Started by the program that ran the scanner (a custom launcher).'],
+        ] as [string, string][])
+      : []),
+    ...(results.browser.plugins.length > 0
+      ? ([['Browser plugins', pluginsText(results)]] as [string, string][])
+      : []),
     [
       'Scrolling',
       s.scroll

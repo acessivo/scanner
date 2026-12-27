@@ -16,6 +16,8 @@ Acessivo Scanner does not ask you to prove that you own or manage the sites you 
 - It does not submit forms, sign in, or follow links that look like they change data (log out, delete, unsubscribe).
 - The only controls it activates are the cookie banner choice (rejecting by default; accepting only with `--consent accept`, which asks for confirmation) and the pop-up close controls you name with `--dismiss`. It never answers a "consent or pay" banner, an age gate, a paywall or a sign-in wall.
 
+- It stays identifiable. `--stealth` and `--browser-plugin`, which hide signs of automation for sites whose bot protection blocks the scanner, ask for confirmation, keep the `AcessivoScanner` user agent and every limit above, and are recorded in the report. It refuses plugins that solve CAPTCHAs, and never solves a bot challenge.
+
 Do not change these defaults to scan a site you do not manage in a way that could slow it down or affect its users.
 
 ## Pages behind sign-in

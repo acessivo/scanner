@@ -33,8 +33,19 @@ A blocked page is kept in the reports with the reason and a screenshot of what t
 
 Pages behind an age gate, a paywall or a sign-in wall are handled the same way, marked "behind a gate"; see [cookie banners and pop-ups](consent.md#pages-behind-a-gate).
 
-To scan a site that blocks the scanner, ask its owner to allow the `AcessivoScanner` user agent. For a site you own or are allowed to test, `--headed` or `--browser-channel chrome` sometimes helps.
+To scan a site that blocks the scanner, ask its owner to allow the `AcessivoScanner` user agent. For a site you own or are allowed to test, `--headed` or `--browser-channel chrome` sometimes helps, and `--stealth` is the last resort (see below).
+
+## Optional plugins
+
+Off by default, and only for sites you own or are allowed to test whose bot protection blocks the scanner, when allowing its user agent is not possible.
+
+- `--stealth` loads [playwright-extra](https://github.com/berstend/puppeteer-extra/tree/master/packages/playwright-extra) with [puppeteer-extra-plugin-stealth](https://github.com/berstend/puppeteer-extra/tree/master/packages/puppeteer-extra-plugin-stealth), which removes the remaining signs of automation, such as `navigator.webdriver`, missing browser plugins and the WebGL vendor. The scanner leaves out the plugin's user agent and language changes (`user-agent-override` and `navigator.languages`): it keeps its own user agent, with `AcessivoScanner` in it, its matching client hints, and the `--locale` languages.
+- `--browser-plugin <name>` (repeatable) loads another playwright-extra plugin by its npm package name, with its default settings. Plugins that solve CAPTCHAs or challenges, such as `@extra/recaptcha`, are refused: the scanner never solves them.
+- Both ask for confirmation unless `--yes`. They keep `robots.txt`, the page limit, the delay between pages and every other rule in [responsible use](../RESPONSIBLE_USE.md).
+- The packages are optional and not installed with the scanner. When one is missing, the scanner stops and prints the `npm install` command to run, for example `npm install playwright-extra puppeteer-extra-plugin-stealth`.
+- playwright-extra changes Playwright's internals and has not been updated for a while, so the scanner accepts only the versions tested with its Playwright version (playwright-extra 4.3.x from 4.3.6, puppeteer-extra-plugin-stealth 2.11.x from 2.11.2) and stops with a clear message otherwise, rather than scanning with a half-working browser. The test suite runs them on every change.
+- In the library, `launch: () => Promise<Browser>` starts the browser instead of the scanner: a remote browser, or your own playwright-extra set-up. It cannot be combined with `browserChannel`, `headed`, `stealth` or `browserPlugins`.
 
 ## What the reports record
 
-The "Method and environment" section of the reports and `results.json` record the browser and its version, the channel, headless or headed, the user agent of each state, the locale, the time zone, the window and screen of each state, and whether pages were scrolled, so a scan can be repeated with the same set-up.
+The "Method and environment" section of the reports and `results.json` record the browser and its version, the channel, headless or headed, the user agent of each state, the locale, the time zone, the window and screen of each state, whether pages were scrolled, and the plugins loaded with their versions (or that a custom launcher was used), so a scan can be repeated with the same set-up.

@@ -75,6 +75,27 @@ describe('parseCommand', () => {
     });
   });
 
+  it('reads the browser plugin options', async () => {
+    expect(
+      await parseCommand([
+        'scan',
+        'https://a.example/',
+        '--stealth',
+        '--browser-plugin',
+        'puppeteer-extra-plugin-adblocker',
+        '--browser-plugin',
+        '@scope/plugin',
+      ]),
+    ).toMatchObject({
+      stealth: true,
+      browserPlugins: ['puppeteer-extra-plugin-adblocker', '@scope/plugin'],
+    });
+    expect(await parseCommand(['scan', 'https://a.example/'])).toMatchObject({
+      stealth: false,
+      browserPlugins: [],
+    });
+  });
+
   it('reads the states to scan', async () => {
     const states = async (value: string) =>
       (

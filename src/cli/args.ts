@@ -43,6 +43,8 @@ export interface ScanCommand {
   timezone?: string;
   browserChannel?: string;
   headed: boolean;
+  stealth: boolean;
+  browserPlugins: string[];
   scroll: boolean;
   consent: ConsentMode;
   consentSelector?: string;
@@ -84,6 +86,8 @@ const SCAN_OPTIONS = {
   timezone: { type: 'string' },
   'browser-channel': { type: 'string' },
   headed: { type: 'boolean', default: false },
+  stealth: { type: 'boolean', default: false },
+  'browser-plugin': { type: 'string', multiple: true },
   'no-scroll': { type: 'boolean', default: false },
   consent: { type: 'string', default: 'reject' },
   'consent-selector': { type: 'string' },
@@ -278,6 +282,8 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     formats,
     screenshots: !v['no-screenshots'],
     headed: v.headed,
+    stealth: v.stealth,
+    browserPlugins: v['browser-plugin'] ?? [],
     scroll: !v['no-scroll'],
     consent,
     dismiss: v.dismiss ?? [],

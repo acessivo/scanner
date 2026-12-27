@@ -24,6 +24,7 @@
         `language=${navigator.language}`,
         `timezone=${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
         `screen=${screen.width}x${screen.height}`,
+        `webdriver=${String(navigator.webdriver)}`,
       ].join('; ');
     </script>
   </body>

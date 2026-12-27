@@ -63,7 +63,9 @@
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "globals": "17.15.1",
+    "playwright-extra": "4.3.6",
     "prettier": "3.10.3",
+    "puppeteer-extra-plugin-stealth": "2.11.2",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"
@@ -72,6 +74,18 @@
     "@axe-core/playwright": "4.14.1",
     "axe-core": "4.14.1",
     "playwright": "1.66.1"
+  },
+  "peerDependencies": {
+    "playwright-extra": ">=4.3.6 <4.4.0",
+    "puppeteer-extra-plugin-stealth": ">=2.11.2 <2.12.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright-extra": {
+      "optional": true
+    },
+    "puppeteer-extra-plugin-stealth": {
+      "optional": true
+    }
   },
   "bin": {
     "acessivo-scanner": "dist/cli/main.js"

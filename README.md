@@ -32,6 +32,7 @@ Useful options:
 - `--states mobile,dark`: the states to scan each page in besides desktop: `mobile`, `dark`, `reduced-motion`, `forced-colors`, `all` or `none` (default `mobile`).
 - `--consent reject`: what to do with cookie banners after auditing them: `reject` (default), `accept`, `hide` or `leave` (see [cookie banners](docs/consent.md)).
 - `--locale pt-PT`: the language the browser asks for (default `en-GB`); `--timezone Europe/Lisbon` sets the time zone.
+- `--stealth`: for a site you own or may test whose bot protection blocks the scanner; needs the optional `playwright-extra` and `puppeteer-extra-plugin-stealth` packages (see [the browser](docs/browser.md#optional-plugins)).
 - `--fail-on serious`: exit with code 1 when a failure is serious or critical, to fail a build.
 - `--json`: print a summary as JSON.
 
