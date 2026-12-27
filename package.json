@@ -1,6 +1,6 @@
 {
   "name": "@acessivo/scanner",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Scan websites for accessibility issues against WCAG and related standards and laws, and write audit reports and manual audit guidelines.",
   "keywords": [
     "accessibility",
