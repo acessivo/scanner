@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { AxeBuilder } from '@axe-core/playwright';
 import { Ajv2020 } from 'ajv/dist/2020.js';
@@ -196,7 +196,7 @@ describe('acessivo-scanner --baseline and compare', () => {
   it('refuses a file that is not scanner results', async () => {
     const { code, err } = await cli([
       'compare',
-      new URL('../package.json', import.meta.url).pathname,
+      fileURLToPath(new URL('../package.json', import.meta.url)),
       join(base, 'c', 'results.json'),
     ]);
     expect(code).toBe(2);
