@@ -4,12 +4,17 @@ import {
   criterionLabel,
   discoveryFacts,
   footerText,
+  foundInText,
   impactLabel,
   outcomeLabel,
   plural,
   reasonsText,
   scopeLabel,
   siteLabel,
+  STATE_LABELS,
+  stateResultText,
+  statesText,
+  stateSetup,
   STATUS_LABELS,
   templateText,
   utc,
@@ -187,6 +192,9 @@ function issueHtml(issue: Issue, results: ScanResults): string {
           ...(node.xpath
             ? ([['XPath', `<code>${esc(node.xpath)}</code>`]] as [string, string][])
             : []),
+          ...(node.states.length < issue.states.length
+            ? ([['Found in', esc(`${statesText(node.states)} only`)]] as [string, string][])
+            : []),
         ]),
         `<p>HTML:</p><pre><code>${esc(node.html)}</code></pre>`,
       ];
@@ -202,11 +210,13 @@ function issueHtml(issue: Issue, results: ScanResults): string {
       return `<li>${parts.join('\n')}</li>`;
     })
     .join('\n');
+  const foundIn = foundInText(issue, results);
   return `<section aria-labelledby="issue-${String(issue.id)}">
 <h4 id="issue-${String(issue.id)}">Issue ${String(issue.id)}: ${esc(issue.help)}</h4>
 ${facts([
   ['Outcome', `<span class="status-${issue.outcome}">${esc(outcomeLabel(issue.outcome))}</span>`],
   ['Impact', esc(impactLabel(issue.impact))],
+  ...(foundIn ? ([['Found in', esc(foundIn)]] as [string, string][]) : []),
   ['Success criteria', criteria],
   ['Rule', link(`${issue.engine} ${issue.ruleId}`, issue.helpUrl)],
   ['What it checks', esc(issue.description)],
@@ -219,19 +229,28 @@ ${elements}
 }
 
 function pageRow(page: PageResult): string[] {
-  const result =
+  const total =
     page.status === 'failed'
       ? `Could not be scanned: ${esc(page.error ?? 'unknown error')}`
       : `${esc(plural(page.failures, 'failure'))}, ${esc(page.needsReview)} needing review`;
+  const byState = page.states
+    .map((r) => `<li>${esc(STATE_LABELS[r.state])}: ${esc(stateResultText(r))}</li>`)
+    .join('');
+  const shots = page.states.filter((r) => r.screenshot);
   return [
     esc(page.number),
     link(page.url, page.url),
     esc(page.title ?? ''),
     esc(reasonsText(page)),
-    result,
-    page.screenshot
-      ? `<a href="${fileHref(page.screenshot)}">Screenshot of page ${esc(page.number)}</a>`
-      : 'None',
+    page.states.length > 1 ? `<p>${total}</p><ul>${byState}</ul>` : total,
+    shots.length === 0
+      ? 'None'
+      : `<ul>${shots
+          .map(
+            (r) =>
+              `<li><a href="${fileHref(r.screenshot ?? '')}">${esc(STATE_LABELS[r.state])} screenshot of page ${esc(page.number)}</a></li>`,
+          )
+          .join('')}</ul>`,
   ];
 }
 
@@ -245,6 +264,13 @@ export function renderHtml(results: ScanResults): string {
     ['Pages scanned', `${esc(s.pagesScanned)} of ${esc(s.pagesRequested)}`],
     ...(s.pagesFailed > 0
       ? ([['Pages that could not be scanned', esc(s.pagesFailed)]] as [string, string][])
+      : []),
+    ['States', esc(statesText(results.settings.states.map((st) => st.name)))],
+    ...(s.statesFailed > 0
+      ? ([['States that could not be scanned on otherwise scanned pages', esc(s.statesFailed)]] as [
+          string,
+          string,
+        ][])
       : []),
     [
       'Failures',
@@ -357,12 +383,16 @@ ${issues.map((i) => issueHtml(i, results)).join('\n')}
     ),
     ['Browser', esc(`${results.browser.name} ${results.browser.version}`)],
     ['User agent', `<code>${esc(results.browser.userAgent)}</code>`],
-    [
-      'Viewport',
-      esc(
-        `${String(results.settings.viewport.width)} by ${String(results.settings.viewport.height)} CSS pixels`,
-      ),
-    ],
+    ...results.settings.states.map(
+      (state) =>
+        [
+          `State: ${STATE_LABELS[state.name]}`,
+          esc(stateSetup(state)) +
+            (state.userAgent === results.browser.userAgent
+              ? ''
+              : `; user agent <code>${esc(state.userAgent)}</code>`),
+        ] as [string, string],
+    ),
     ['Started', esc(utc(results.startedAt))],
     ['Finished', esc(utc(results.finishedAt))],
   ]);

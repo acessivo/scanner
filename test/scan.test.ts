@@ -30,6 +30,7 @@ beforeAll(async () => {
     delayMs: 0,
     waitAfterLoadMs: 0,
     concurrency: 3,
+    states: ['mobile', 'dark'],
     onPage: (page) => progress.push(page.number),
   });
 }, 120_000);
@@ -70,11 +71,36 @@ describe('scanning the fixture site', () => {
     expect(node?.selector).toBe('#no-alt');
     expect(node?.xpath).toBe("//img[@id='no-alt']");
     expect(node?.html).toContain('<img id="no-alt"');
-    expect(node?.screenshot).toMatch(/^evidence\/page-\d+-image-alt-1\.png$/);
+    expect(node?.screenshot).toMatch(/^evidence\/page-\d+-desktop-image-alt-1\.png$/);
     expect(existsSync(join(outDir, node?.screenshot ?? 'missing'))).toBe(true);
     for (const page of results.pages.filter((p) => p.status === 'scanned')) {
-      expect(page.screenshot && existsSync(join(outDir, page.screenshot)), page.url).toBe(true);
+      for (const state of page.states) {
+        expect(state.screenshot && existsSync(join(outDir, state.screenshot)), page.url).toBe(true);
+      }
     }
+  });
+
+  it('scans each page in every state and reports each issue once, with its states', () => {
+    expect(results.settings.states.map((s) => s.name)).toEqual(['desktop', 'mobile', 'dark']);
+    const mobile = results.settings.states[1];
+    expect(mobile?.isMobile).toBe(true);
+    expect(mobile?.viewport.width).toBeLessThan(500);
+    expect(mobile?.userAgent).toMatch(/Android.*Mobile.*AcessivoScanner\//);
+    const page = results.pages.find((p) => p.url.endsWith('/states.html'));
+    expect(page?.states.map((s) => [s.state, s.status])).toEqual([
+      ['desktop', 'scanned'],
+      ['mobile', 'scanned'],
+      ['dark', 'scanned'],
+    ]);
+    const on = (rule: string) =>
+      results.issues.find((i) => i.page === page?.number && i.ruleId === rule);
+    expect(on('image-alt')?.states).toEqual(['desktop', 'mobile', 'dark']);
+    expect(on('image-alt')?.nodes).toHaveLength(1);
+    expect(on('button-name')?.states).toEqual(['mobile']);
+    expect(on('button-name')?.nodes[0]?.screenshot).toMatch(/-mobile-button-name-1\.png$/);
+    expect(on('color-contrast')?.states).toEqual(['dark']);
+    expect(page?.states.map((s) => s.failures)).toEqual([1, 2, 2]);
+    expect(page?.failures).toBe(3);
   });
 
   it('maps issues to success criteria and summarizes them', () => {

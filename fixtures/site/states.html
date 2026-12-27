@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>States: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .menu-toggle {
+        display: none;
+      }
+      @media (max-width: 40rem) {
+        .menu-toggle {
+          display: inline-block;
+          width: 2.75rem;
+          height: 2.75rem;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        .note {
+          color: #555555;
+          background: #333333;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>Issues that show only in some states</h1>
+      <!-- Known issue in every state: image-alt (1.1.1), image without a text alternative. -->
+      <img id="every-state" src="/pixel.svg" width="40" height="40" />
+      <!-- Known issue in the mobile state only: button-name (4.1.2), a menu button shown on narrow screens, with no accessible name. -->
+      <p><button id="menu-toggle" class="menu-toggle" type="button"></button></p>
+      <!-- Known issue in the dark state only: color-contrast (1.4.3), text with too little contrast in the dark colour scheme. -->
+      <p id="dark-note" class="note">This note is readable in the light colour scheme only.</p>
+    </main>
+  </body>
+</html>

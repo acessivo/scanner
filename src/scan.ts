@@ -10,15 +10,32 @@ import type { WcagLevel, WcagVersion } from './data/wcag.js';
 import { AXE_ENGINE, axeVersion, placeIssues, runAxe } from './engines/axe.js';
 import type { PageIssue } from './engines/axe.js';
 import { elementScreenshot, pageScreenshot } from './browser/evidence.js';
+import {
+  contextOptions,
+  DEFAULT_STATES,
+  mobileUserAgent,
+  stateInfo,
+  statesToScan,
+} from './browser/states.js';
 import { discover } from './discovery/discover.js';
 import type { DiscoveryInfo } from './discovery/discover.js';
 import { politeStarter } from './discovery/fetch.js';
 import type { SampledPage } from './discovery/sample.js';
 import { ScanError, UsageError } from './errors.js';
 import { DISCLAIMER } from './model/disclaimer.js';
+import { mergeStates } from './model/merge.js';
 import { criteriaResults, orderIssues, summarize } from './model/summary.js';
 import { RESULTS_SCHEMA_VERSION } from './model/types.js';
-import type { Issue, PageResult, ScanResults, ScanSettings, Viewport } from './model/types.js';
+import type {
+  Issue,
+  PageResult,
+  PageStateResult,
+  ScanResults,
+  ScanSettings,
+  StateInfo,
+  StateName,
+  Viewport,
+} from './model/types.js';
 import { version } from './version.js';
 
 export const HOMEPAGE = 'https://acessivo.com';
@@ -56,8 +73,18 @@ export interface ScanOptions {
   level?: WcagLevel;
   /** Also run best-practice rules, reported apart from WCAG results. Default false. */
   bestPractices?: boolean;
+  /** The desktop viewport, also used by the dark, reduced motion and forced colours states. */
   viewport?: Viewport;
-  /** Replaces the user agent. By default the scanner adds its name to Chromium's. */
+  /**
+   * Extra states to scan each page in, besides desktop: "mobile" (an Android
+   * phone), "dark" (dark colour scheme), "reduced-motion" and
+   * "forced-colors". Default ["mobile"]; [] scans desktop only.
+   */
+  states?: string[];
+  /**
+   * Replaces the user agent in every state. By default the scanner adds its
+   * name to Chromium's, or to the emulated phone's in the mobile state.
+   */
   userAgent?: string;
   /** Time limit to load each page. Default 30 seconds. */
   timeoutMs?: number;
@@ -99,8 +126,6 @@ export const DEFAULTS = {
   concurrency: 2,
   maxScreenshotsPerIssue: 10,
 } as const;
-
-export const STATE_DESKTOP = 'desktop';
 
 /** maxPages above this needs allowManyPages (SCANNER.md section 11). */
 export const PAGE_CAP = 500;
@@ -168,13 +193,21 @@ function discoverySettingsFrom(options: ScanOptions, urls: string[]): DiscoveryS
   return d;
 }
 
-function settingsFrom(options: ScanOptions, userAgent: string): ScanSettings {
+function settingsFrom(
+  options: ScanOptions,
+  userAgent: string,
+  mobile: { userAgent: string },
+): ScanSettings {
+  const viewport = options.viewport ?? { ...DEFAULTS.viewport };
   const s: ScanSettings = {
     wcagVersion: options.wcagVersion ?? DEFAULTS.wcagVersion,
     level: options.level ?? DEFAULTS.level,
     bestPractices: options.bestPractices ?? DEFAULTS.bestPractices,
-    viewport: options.viewport ?? { ...DEFAULTS.viewport },
+    viewport,
     userAgent,
+    states: statesToScan(options.states ?? DEFAULT_STATES).map((name) =>
+      stateInfo(name, { viewport, userAgent }, mobile),
+    ),
     timeoutMs: options.timeoutMs ?? DEFAULTS.timeoutMs,
     waitAfterLoadMs: options.waitAfterLoadMs ?? DEFAULTS.waitAfterLoadMs,
     delayMs: options.delayMs ?? DEFAULTS.delayMs,
@@ -232,6 +265,27 @@ interface PageScan {
   applied: string[];
 }
 
+/** The page-level result, from the result of each state. */
+export function pageFromStates(
+  base: Pick<PageResult, 'number' | 'url' | 'reasons'>,
+  states: PageStateResult[],
+  issues: Omit<Issue, 'id'>[],
+): PageResult {
+  const first = states.find((s) => s.status === 'scanned');
+  const wcag = issues.filter((i) => !i.bestPractice);
+  return {
+    ...base,
+    ...(first?.finalUrl === undefined ? {} : { finalUrl: first.finalUrl }),
+    ...(first?.httpStatus === undefined ? {} : { httpStatus: first.httpStatus }),
+    ...(first?.title === undefined ? {} : { title: first.title }),
+    status: first ? 'scanned' : 'failed',
+    ...(first ? {} : { error: states[0]?.error ?? 'unknown error' }),
+    states,
+    failures: wcag.filter((i) => i.outcome === 'fail').length,
+    needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
+  };
+}
+
 async function loadAndCheck(
   page: Page,
   url: string,
@@ -282,24 +336,25 @@ function errorMessage(err: unknown): string {
 export async function scan(options: ScanOptions): Promise<ScanResults> {
   const startUrls = validateUrls(options.urls);
   // Validate options before starting the browser.
-  settingsFrom(options, '');
+  settingsFrom(options, '', { userAgent: '' });
   const found = discoverySettingsFrom(options, startUrls);
   const startedAt = new Date().toISOString();
   const browser = await launch();
   try {
     const userAgent = options.userAgent ?? (await defaultUserAgent(browser));
-    const settings = settingsFrom(options, userAgent);
+    const settings = settingsFrom(options, userAgent, {
+      userAgent: options.userAgent ?? mobileUserAgent(browser.version(), userAgentSuffix()),
+    });
+    // Discovery renders pages as on desktop.
+    const desktop = stateInfo('desktop', settings, settings);
     const rules = selectAxeRules({
       version: settings.wcagVersion,
       level: settings.level,
       bestPractices: settings.bestPractices,
     });
     const starter = politeStarter(settings.delayMs);
-    const newContext = async (): Promise<BrowserContext> => {
-      const context = await browser.newContext({
-        viewport: settings.viewport,
-        userAgent: settings.userAgent,
-      });
+    const newContext = async (state: StateInfo): Promise<BrowserContext> => {
+      const context = await browser.newContext(contextOptions(state));
       const filter = options.requestFilter;
       if (filter) {
         await context.route('**/*', (route) =>
@@ -319,7 +374,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       ...(options.requestFilter ? { requestFilter: options.requestFilter } : {}),
       render: async (url) => {
         await starter.waitTurn();
-        const context = await newContext();
+        const context = await newContext(desktop);
         try {
           const page = await context.newPage();
           await page.goto(url, { waitUntil: 'load', timeout: settings.timeoutMs });
@@ -348,63 +403,70 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
     const results: PageScan[] = new Array<PageScan>(urls.length);
     let nextIndex = 0;
 
-    const scanOne = async (index: number): Promise<PageScan> => {
-      const url = urls[index] ?? '';
-      const number = index + 1;
-      const name = `page-${String(number).padStart(width, '0')}`;
+    /** Loads and checks one page in one state. */
+    const scanState = async (
+      url: string,
+      name: string,
+      state: StateInfo,
+      shot: Map<string, Set<string>>,
+    ): Promise<{ result: PageStateResult; issues: PageIssue[]; applied: string[] }> => {
       await starter.waitTurn();
-      const context = await newContext();
+      const context = await newContext(state);
       const page = await context.newPage();
-      const base: Omit<PageResult, 'status' | 'failures' | 'needsReview'> = {
-        number,
-        url,
-        reasons: reasons[index] ?? [],
-        state: STATE_DESKTOP,
-        scannedAt: new Date().toISOString(),
-      };
+      const scannedAt = new Date().toISOString();
+      const prefix = `${name}-${state.name}`;
       try {
         const loaded = await loadAndCheck(page, url, settings, rules);
         const screenshot =
           options.screenshots === false
             ? undefined
-            : await pageScreenshot(page, options.outDir, name).catch(() => undefined);
+            : await pageScreenshot(page, options.outDir, prefix).catch(() => undefined);
         for (const issue of loaded.issues) {
+          // Elements already shown in an earlier state are not taken again.
+          const key = `${issue.ruleId}\u0000${issue.outcome}`;
+          const done = shot.get(key) ?? new Set<string>();
+          shot.set(key, done);
           const tag = issue.outcome === 'fail' ? '' : '-review';
           let n = 0;
           for (const node of issue.nodes) {
+            if (done.has(node.selector)) continue;
             if (n >= settings.maxScreenshotsPerIssue) break;
             n += 1;
-            const shot = await elementScreenshot(
+            const file = await elementScreenshot(
               page,
               node.selector,
               options.outDir,
-              `${name}-${issue.ruleId}${tag}-${String(n)}`,
+              `${prefix}-${issue.ruleId}${tag}-${String(n)}`,
             );
-            if (shot) node.screenshot = shot;
+            if (file) {
+              node.screenshot = file;
+              done.add(node.selector);
+            }
           }
         }
-        const placed = placeIssues(loaded.issues, number, url, STATE_DESKTOP);
-        const wcag = placed.filter((i) => !i.bestPractice);
+        const wcag = loaded.issues.filter((i) => !i.bestPractice);
         return {
-          page: {
-            ...base,
+          result: {
+            state: state.name,
+            status: 'scanned',
             finalUrl: loaded.finalUrl,
             ...(loaded.httpStatus === undefined ? {} : { httpStatus: loaded.httpStatus }),
             title: loaded.title,
-            status: 'scanned',
             ...(screenshot ? { screenshot } : {}),
+            scannedAt,
             failures: wcag.filter((i) => i.outcome === 'fail').length,
             needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
           },
-          issues: placed,
+          issues: loaded.issues,
           applied: loaded.applied,
         };
       } catch (err) {
         return {
-          page: {
-            ...base,
+          result: {
+            state: state.name,
             status: 'failed',
             error: errorMessage(err),
+            scannedAt,
             failures: 0,
             needsReview: 0,
           },
@@ -414,6 +476,31 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       } finally {
         await context.close().catch(() => undefined);
       }
+    };
+
+    /** Scans one page in every state, one state after the other. */
+    const scanOne = async (index: number): Promise<PageScan> => {
+      const url = urls[index] ?? '';
+      const number = index + 1;
+      const name = `page-${String(number).padStart(width, '0')}`;
+      const shot = new Map<string, Set<string>>();
+      const done: { state: StateName; result: PageStateResult; issues: PageIssue[] }[] = [];
+      const applied = new Set<string>();
+      for (const state of settings.states) {
+        const r = await scanState(url, name, state, shot);
+        done.push({ state: state.name, result: r.result, issues: r.issues });
+        for (const rule of r.applied) applied.add(rule);
+      }
+      const issues = placeIssues(mergeStates(done), number, url);
+      return {
+        page: pageFromStates(
+          { number, url, reasons: reasons[index] ?? [] },
+          done.map((d) => d.result),
+          issues,
+        ),
+        issues,
+        applied: [...applied],
+      };
     };
 
     const worker = async (): Promise<void> => {

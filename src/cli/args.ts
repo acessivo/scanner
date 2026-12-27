@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
+import { EXTRA_STATES, isExtraState } from '../browser/states.js';
+import type { ExtraState } from '../browser/states.js';
 import { isWcagLevel, isWcagVersion } from '../data/wcag.js';
 import type { WcagLevel, WcagVersion } from '../data/wcag.js';
 import { UsageError } from '../errors.js';
@@ -33,6 +35,8 @@ export interface ScanCommand {
   timeoutMs?: number;
   waitMs?: number;
   viewport?: Viewport;
+  /** Extra states besides desktop; absent for the default. */
+  states?: ExtraState[];
   userAgent?: string;
   screenshots: boolean;
   json: boolean;
@@ -65,6 +69,7 @@ const SCAN_OPTIONS = {
   timeout: { type: 'string' },
   wait: { type: 'string' },
   viewport: { type: 'string' },
+  states: { type: 'string' },
   'user-agent': { type: 'string' },
   'no-screenshots': { type: 'boolean', default: false },
   json: { type: 'boolean', default: false },
@@ -186,6 +191,25 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     viewport = { width: Number(m[1]), height: Number(m[2]) };
   }
 
+  let states: ExtraState[] | undefined;
+  if (v.states !== undefined) {
+    const asked = v.states
+      .split(',')
+      .map((s) => s.trim().toLowerCase())
+      .filter(Boolean);
+    if (asked.length === 1 && asked[0] === 'none') states = [];
+    else if (asked.length === 1 && asked[0] === 'all') states = [...EXTRA_STATES];
+    else {
+      const unknown = asked.filter((s) => s !== 'desktop' && !isExtraState(s));
+      if (unknown.length > 0 || asked.length === 0) {
+        throw new UsageError(
+          `--states takes a comma separated list of ${EXTRA_STATES.join(', ')}, or all or none; unknown: ${unknown.join(', ') || 'none given'}.`,
+        );
+      }
+      states = EXTRA_STATES.filter((s) => asked.includes(s));
+    }
+  }
+
   if (v.out !== undefined && v['out-base'] !== undefined) {
     throw new UsageError('Use either --out or --out-base, not both.');
   }
@@ -208,6 +232,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     timeoutMs: seconds('timeout', v.timeout, 1),
     waitMs: seconds('wait', v.wait, 0),
     viewport,
+    states,
     userAgent: v['user-agent'],
   };
   return {

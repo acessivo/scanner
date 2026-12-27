@@ -27,15 +27,19 @@ function hash(parts: string[]): string {
   return createHash('sha256').update(parts.join('\u0000')).digest('hex').slice(0, 16);
 }
 
-/** Stable identity of an issue across scans: engine, rule, criteria and page path. */
+/**
+ * Stable identity of an issue across scans: engine, rule, outcome, criteria
+ * and page path. States are left out, so an issue keeps its identity when it
+ * starts or stops showing in one of them.
+ */
 export function issueFingerprint(
   engine: string,
   ruleId: string,
+  outcome: string,
   criteria: string[],
   pageUrl: string,
-  state: string,
 ): string {
-  return hash([engine, ruleId, criteria.join(','), urlPath(pageUrl), state]);
+  return hash([engine, ruleId, outcome, criteria.join(','), urlPath(pageUrl)]);
 }
 
 /** Stable identity of one element of an issue across scans. */

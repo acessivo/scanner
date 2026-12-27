@@ -8,7 +8,8 @@ import { axeRule } from '../data/axe-rules.js';
 import { issueFingerprint, nodeFingerprint } from '../model/fingerprint.js';
 import { redactHtml } from '../model/redact.js';
 import { IMPACTS } from '../model/types.js';
-import type { Impact, Issue, IssueNode, Outcome } from '../model/types.js';
+import type { MergedIssue, StateIssue } from '../model/merge.js';
+import type { Impact, Issue, Outcome } from '../model/types.js';
 
 export const AXE_ENGINE = 'axe-core';
 
@@ -18,13 +19,8 @@ export function axeVersion(): string {
   return (require('axe-core/package.json') as { version: string }).version;
 }
 
-/** An issue before it is numbered for the scan. */
-export type PageIssue = Omit<
-  Issue,
-  'id' | 'page' | 'pageUrl' | 'state' | 'fingerprint' | 'nodes'
-> & {
-  nodes: Omit<IssueNode, 'fingerprint'>[];
-};
+/** An issue found in one state, before it is placed in the scan. */
+export type PageIssue = StateIssue;
 
 /**
  * axe-core targets are a path through iframes, and each step may be a path
@@ -100,24 +96,22 @@ export async function runAxe(page: Page, rules: string[]): Promise<AxePageResult
 
 /** Adds the page and fingerprints to the issues found on one page. */
 export function placeIssues(
-  issues: PageIssue[],
+  issues: MergedIssue[],
   page: number,
   pageUrl: string,
-  state: string,
 ): Omit<Issue, 'id'>[] {
   return issues.map((issue) => {
     const fingerprint = issueFingerprint(
       issue.engine,
       issue.ruleId,
+      issue.outcome,
       issue.criteria,
       pageUrl,
-      state,
     );
     return {
       ...issue,
       page,
       pageUrl,
-      state,
       fingerprint,
       nodes: issue.nodes.map((n) => ({
         ...n,

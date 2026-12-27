@@ -36,7 +36,7 @@ async function cli(
   return { code, out, err };
 }
 
-const fast = ['--delay', '0', '--wait', '0'];
+const fast = ['--delay', '0', '--wait', '0', '--states', 'none'];
 const list = [...fast, '--depth', '0'];
 
 describe('acessivo-scanner scan', () => {
@@ -47,12 +47,13 @@ describe('acessivo-scanner scan', () => {
       `${server.origin}/images.html`,
       '--out-base',
       base,
-      ...list,
+      // The default states: desktop and mobile.
+      ...list.filter((a) => a !== '--states' && a !== 'none'),
     ]);
     expect(err).toEqual([]);
     expect(code).toBe(0);
     expect(out[0]).toMatch(/^Output folder: /);
-    expect(out[1]).toBe('Scanning 2 pages against WCAG 2.2 level AA.');
+    expect(out[1]).toBe('Scanning 2 pages against WCAG 2.2 level AA, in desktop and mobile.');
     expect(out).toContain(`Page 1 of 2: scanned, 0 issues, 0 needing review. ${server.origin}/`);
     expect(out).toContain(
       `Page 2 of 2: scanned, 2 issues, 0 needing review. ${server.origin}/images.html`,
@@ -132,7 +133,7 @@ describe('acessivo-scanner scan', () => {
     ]);
     expect(result.err).toEqual([]);
     expect(result.out[0]).toBe('Finding pages from 1 start page.');
-    expect(result.out).toContain('Scanning 4 pages against WCAG 2.2 level AA.');
+    expect(result.out).toContain('Scanning 4 pages against WCAG 2.2 level AA, in desktop.');
     expect(result.out.some((l) => /^Found \d+ pages; the sample has 4\.$/.test(l))).toBe(true);
     const md = readFileSync(join(out, 'report.md'), 'utf8');
     expect(md).toContain('## Pages in the sample and why');
