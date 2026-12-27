@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clipped text: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .box {
+        width: 100%;
+        height: 1.5em;
+        line-height: 1.2;
+        overflow: hidden;
+      }
+      .tight {
+        width: 50%;
+        height: 1.3em;
+        line-height: 1.2;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>Clipped text</h1>
+      <!-- Known issue: reflow-clipped (1.4.10) and resize-text-clipped (1.4.4), a box one line high whose text wraps on narrow screens and is cut off. -->
+      <p class="box" id="box">
+        Opening hours change on public holidays and during the summer, see the notice board.
+      </p>
+      <!-- Known issue: text-spacing-clipped (1.4.12), a label whose height is too small for a line height of 1.5. -->
+      <p class="tight" id="tight">Short label</p>
+    </main>
+  </body>
+</html>

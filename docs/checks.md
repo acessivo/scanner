@@ -37,3 +37,35 @@ Success criterion 2.4.11 (WCAG 2.2). Reported when, with an element focused (and
 Success criterion 2.1.1. Reported for visible elements that show a pointer cursor, cannot take keyboard focus and hold nothing that can, such as a `div` with a click handler. At most 20 per page, the outermost of each.
 
 Limits: a pointer cursor is only a hint. Some of these elements do nothing, and controls with the default cursor are not found.
+
+## Layout checks
+
+After the keyboard walk, the scanner changes the page's size or text styles, checks, takes element screenshots in the changed layout, and puts the page back. Text that is cut off means an element that hides its overflow (or ends its text with an ellipsis) whose content is larger than it is; only text cut off in the changed layout and not at the normal size is reported. Visually hidden text a few pixels in size, and containers that scroll, are left out.
+
+### reflow-scroll
+
+Success criterion 1.4.10 (WCAG 2.1). On desktop, the window is set to 320 by 256 CSS pixels, which is what a 1280 by 1024 window shows at 400 percent zoom. If the page then scrolls sideways, the elements where the overflow starts are reported: the ones that reach past the right edge while their parent does not, outside any container that scrolls or clips, and not fixed in place.
+
+This is reported as a failure, the one layout result that is certain, unless every such element may need two-dimensional layout (a data table, an image, a video, a canvas, a map, code), which WCAG allows to scroll; then it needs review.
+
+### reflow-clipped
+
+Success criterion 1.4.10 (WCAG 2.1). At 320 CSS pixels wide, text that is cut off.
+
+### resize-text-clipped
+
+Success criterion 1.4.4. On desktop, the window size in CSS pixels is halved, which is what browser zoom at 200 percent does, and text that is cut off is reported.
+
+Limits: browsers can also enlarge text only, without zoom; that is not tested. Text that overlaps other text without being cut off is not found.
+
+### text-spacing-clipped
+
+Success criterion 1.4.12 (WCAG 2.1). On desktop, the text spacing of WCAG 1.4.12 is applied to the whole page with a style sheet that overrides the page's (line height 1.5 times the font size, letter spacing 0.12 times, word spacing 0.16 times, and 2 times the font size after paragraphs), and text that is cut off is reported.
+
+Limits: text that overlaps other text without being cut off is not found.
+
+### orientation-locked
+
+Success criterion 1.3.4 (WCAG 2.1). On mobile, the phone is turned to landscape and back. Reported when one orientation shows a message asking to turn the device (in English, Portuguese, French, German, Italian or Spanish) that the other does not, rotates the page with a CSS transform, or shows less than a fifth of the text of the other.
+
+Limits: the page sees the new viewport size and the `orientation` media query, but `screen.orientation` does not change, so pages that check it are not tested.

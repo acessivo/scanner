@@ -100,6 +100,51 @@ export const OWN_RULES: readonly OwnRule[] = [
       'Reports elements with a pointer cursor that cannot take keyboard focus and hold nothing that can, which often means a control made for the mouse only.',
     helpUrl: `${DOCS}/checks.md#pointer-only`,
   },
+  {
+    id: 'reflow-scroll',
+    criteria: ['1.4.10'],
+    impact: 'serious',
+    help: 'Content must reflow at 320 CSS pixels wide without scrolling sideways',
+    description:
+      'Sets the window to 320 by 256 CSS pixels (1280 by 1024 at 400 percent zoom) and checks whether the page scrolls sideways, naming the elements where the overflow starts. A failure, unless every such element may need two-dimensional layout (tables, images, code), which needs review.',
+    helpUrl: `${DOCS}/checks.md#reflow-scroll`,
+  },
+  {
+    id: 'reflow-clipped',
+    criteria: ['1.4.10'],
+    impact: 'serious',
+    help: 'Check that no text is cut off at 320 CSS pixels wide',
+    description:
+      'At 320 CSS pixels wide, reports elements whose text is larger than the element and hidden, which were not cut off at the desktop size.',
+    helpUrl: `${DOCS}/checks.md#reflow-clipped`,
+  },
+  {
+    id: 'resize-text-clipped',
+    criteria: ['1.4.4'],
+    impact: 'serious',
+    help: 'Check that no text is cut off at 200 percent zoom',
+    description:
+      'Halves the window size in CSS pixels, as browser zoom at 200 percent does, and reports elements whose text becomes cut off.',
+    helpUrl: `${DOCS}/checks.md#resize-text-clipped`,
+  },
+  {
+    id: 'text-spacing-clipped',
+    criteria: ['1.4.12'],
+    impact: 'serious',
+    help: 'Check that no text is cut off with increased text spacing',
+    description:
+      'Applies the WCAG 1.4.12 text spacing (line height 1.5, letter spacing 0.12em, word spacing 0.16em, paragraph spacing 2em) and reports elements whose text becomes cut off.',
+    helpUrl: `${DOCS}/checks.md#text-spacing-clipped`,
+  },
+  {
+    id: 'orientation-locked',
+    criteria: ['1.3.4'],
+    impact: 'serious',
+    help: 'Check that the page works in both portrait and landscape',
+    description:
+      'Turns the phone to landscape and back, and reports a message asking to rotate the device, a page rotated with a transform, or most of the text disappearing in one orientation.',
+    helpUrl: `${DOCS}/checks.md#orientation-locked`,
+  },
 ];
 
 export function ownRule(id: string): OwnRule | undefined {

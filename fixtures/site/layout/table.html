@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wide table: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      table {
+        min-width: 600px;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        border: 1px solid #333;
+        padding: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>Wide table</h1>
+      <!-- Known issue: reflow-scroll as needing review (1.4.10), a data table wider than 320 pixels, which WCAG allows to scroll. -->
+      <table>
+        <caption>
+          Opening hours
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Day</th>
+            <th scope="col">Morning</th>
+            <th scope="col">Afternoon</th>
+            <th scope="col">Evening</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Monday</th>
+            <td>9:00 to 12:00</td>
+            <td>13:00 to 17:00</td>
+            <td>Closed</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

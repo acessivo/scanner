@@ -2,7 +2,7 @@
 
 A command line tool and Node.js library that scans websites for accessibility issues against WCAG 2.2, 2.1 and 2.0, and maps the results to EN 301 549, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations, the Equality Act 2010, Section 508 and the ADA. Each scan writes an automated audit report (HTML, Markdown, JSON, CSV and SARIF) and manual audit guidelines to a folder.
 
-Status: early development. Version 0.x finds pages on a site, chooses a sample, scans it with axe-core and walks each page with the keyboard (see [the scanner's own checks](docs/checks.md)); more checks and the standards and laws mappings follow (see the [changelog](CHANGELOG.md)).
+Status: early development. Version 0.x finds pages on a site, chooses a sample, scans it with axe-core and walks and resizes each page to check keyboard use, reflow, zoom, text spacing and orientation (see [the scanner's own checks](docs/checks.md)); more checks and the standards and laws mappings follow (see the [changelog](CHANGELOG.md)).
 
 ## Quick start
 

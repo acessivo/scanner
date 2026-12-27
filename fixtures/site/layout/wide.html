@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wide layout: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .fixed-width {
+        width: 600px;
+        border: 1px solid #333;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>Wide layout</h1>
+      <!-- Known issue: reflow-scroll (1.4.10), a box 600 pixels wide that makes the page scroll sideways at 320 pixels. -->
+      <div class="fixed-width">This box keeps its width of 600 pixels on any screen.</div>
+    </main>
+  </body>
+</html>
