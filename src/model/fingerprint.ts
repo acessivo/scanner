@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { sha256Hex } from './sha256.js';
 
 /**
  * Removes the parts of a selector that change between builds of the same
@@ -24,7 +24,7 @@ export function urlPath(url: string): string {
 }
 
 function hash(parts: string[]): string {
-  return createHash('sha256').update(parts.join('\u0000')).digest('hex').slice(0, 16);
+  return sha256Hex(parts.join('\u0000')).slice(0, 16);
 }
 
 /**
