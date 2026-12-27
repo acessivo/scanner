@@ -5,7 +5,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.9';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.10';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -212,6 +212,22 @@ export interface CoveredMarker {
   screenshot?: string;
 }
 
+/** The focus order the keyboard walk recorded on a page (SCANNER.md section 6). */
+export interface FocusOrder {
+  /** Focus stops recorded. */
+  stops: number;
+  /** Focus went through the whole page and back to the start. */
+  complete: boolean;
+  /** Focus was trapped: it stopped moving, or went round a few elements. */
+  trapped?: boolean;
+  /** Why the walk stopped early, when it did. */
+  note?: string;
+  /** Path of a full page screenshot with the focus stops numbered. */
+  screenshot?: string;
+  /** The focus stops in order; excluded stops are in a part left out of the checks (a cookie banner left showing). */
+  sequence: { selector: string; label: string; excluded?: boolean }[];
+}
+
 /** The result of loading and checking a page in one state. */
 export interface PageStateResult {
   state: StateName;
@@ -227,6 +243,8 @@ export interface PageStateResult {
   gate?: GateKind;
   /** Set when a pop-up covered most of the screen or held focus during the audit. */
   covered?: CoveredMarker;
+  /** The focus order from the keyboard walk, on desktop. */
+  focusOrder?: FocusOrder;
   /** The URL after redirects. */
   finalUrl?: string;
   httpStatus?: number;

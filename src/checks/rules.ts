@@ -55,6 +55,51 @@ export const OWN_RULES: readonly OwnRule[] = [
       'When a banner blocks the page, the content behind it should be hidden from assistive technologies, with aria-modal, a modal dialog element or the inert attribute.',
     helpUrl: `${DOCS}/consent.md#consent-background-hidden`,
   },
+  {
+    id: 'keyboard-trap',
+    criteria: ['2.1.2'],
+    impact: 'critical',
+    help: 'Check that keyboard focus can move away from this part of the page',
+    description:
+      'Presses Tab through the page and reports focus that stops moving, or that goes round a few elements without reaching the rest of the page.',
+    helpUrl: `${DOCS}/checks.md#keyboard-trap`,
+  },
+  {
+    id: 'focus-not-visible',
+    criteria: ['2.4.7'],
+    impact: 'serious',
+    help: 'Check that keyboard focus is visible on this element',
+    description:
+      'Compares how each element in the focus order looks with and without focus (outline, shadow, border, colours, underline), on the element, its parent and its first descendants.',
+    helpUrl: `${DOCS}/checks.md#focus-not-visible`,
+  },
+  {
+    id: 'focus-hidden-element',
+    criteria: ['2.4.7', '2.4.3'],
+    impact: 'serious',
+    help: 'Check why keyboard focus moves to an element that cannot be seen',
+    description:
+      'Reports elements in the focus order that have no size, are off screen, transparent or hidden when they have focus, such as links of a closed menu.',
+    helpUrl: `${DOCS}/checks.md#focus-hidden-element`,
+  },
+  {
+    id: 'focus-obscured',
+    criteria: ['2.4.11'],
+    impact: 'serious',
+    help: 'Check that the focused element is not hidden by fixed or sticky content',
+    description:
+      'With each element in the focus order focused, checks whether fixed or sticky content, such as a header, footer or chat button, covers all of it.',
+    helpUrl: `${DOCS}/checks.md#focus-obscured`,
+  },
+  {
+    id: 'pointer-only',
+    criteria: ['2.1.1'],
+    impact: 'serious',
+    help: 'Check that this clickable-looking element works with the keyboard',
+    description:
+      'Reports elements with a pointer cursor that cannot take keyboard focus and hold nothing that can, which often means a control made for the mouse only.',
+    helpUrl: `${DOCS}/checks.md#pointer-only`,
+  },
 ];
 
 export function ownRule(id: string): OwnRule | undefined {

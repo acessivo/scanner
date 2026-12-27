@@ -53,6 +53,8 @@ describe('site-wide issues', () => {
     expect(logo[0]?.nodes[0]?.selector).toBe('img');
     expect(logo[0]?.nodes[0]?.pages).toEqual([1, 2, 3]);
     expect(after.summary.failures.total).toBe(3);
+    // The empty link is also reported by the keyboard walk, as needing review.
+    expect(after.issues.filter((i) => i.ruleId === 'focus-hidden-element')).toHaveLength(1);
   });
 
   it('keeps issues of one page on that page', () => {
@@ -89,7 +91,7 @@ describe('--baseline', () => {
     expect(c?.pages).toEqual({ compared: 2, onlyInBaseline: [], onlyInCurrent: [page('three')] });
     expect(c?.counts).toEqual({
       new: 0,
-      existing: 3,
+      existing: 4,
       notCompared: 0,
       fixed: 0,
       newFailureElements: 0,
@@ -156,7 +158,7 @@ describe('acessivo-scanner --baseline and compare', () => {
     expect(second.err).toEqual([]);
     expect(second.out).toContain('Compared with the baseline scan:');
     expect(second.out).toContain('Pages compared: 1 scanned in both');
-    expect(second.out).toContain('Issues not compared: 2, on pages only in this scan');
+    expect(second.out).toContain('Issues not compared: 3, on pages only in this scan');
     expect(second.out).toContain(
       'Result: new failures at or above the "serious" impact were found.',
     );
@@ -190,7 +192,7 @@ describe('acessivo-scanner --baseline and compare', () => {
       counts: { notCompared: number };
     };
     expect(json.exitCode).toBe(0);
-    expect(json.counts.notCompared).toBe(2);
+    expect(json.counts.notCompared).toBe(3);
   });
 
   it('refuses a file that is not scanner results', async () => {

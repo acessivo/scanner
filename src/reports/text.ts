@@ -6,6 +6,7 @@ import type {
   IssueBaseline,
   CoveredMarker,
   CriterionStatus,
+  FocusOrder,
   Impact,
   Issue,
   PageResult,
@@ -259,7 +260,20 @@ export function stateResultText(r: PageStateResult): string {
   if (r.status === 'gated') return `behind a gate: ${r.error ?? 'unknown reason'}`;
   if (r.status === 'failed') return `could not be scanned: ${r.error ?? 'unknown error'}`;
   const counts = `${plural(r.failures, 'failure')}, ${String(r.needsReview)} needing review`;
-  return r.covered ? `${counts}; covered by a pop-up: ${coveredText(r.covered)}` : counts;
+  const parts = [counts];
+  if (r.covered) parts.push(`covered by a pop-up: ${coveredText(r.covered)}`);
+  if (r.focusOrder) parts.push(focusOrderText(r.focusOrder));
+  return parts.join('; ');
+}
+
+/** "focus order: 12 stops, through the whole page". */
+export function focusOrderText(f: FocusOrder): string {
+  const how = f.trapped
+    ? 'focus was trapped'
+    : f.complete
+      ? 'through the whole page'
+      : (f.note ?? 'the walk stopped early');
+  return `focus order: ${plural(f.stops, 'stop')}, ${how.replace(/\.$/, '')}`;
 }
 
 /** The result of a page that was not audited in any state, or undefined. */

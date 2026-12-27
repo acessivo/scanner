@@ -268,6 +268,9 @@ export function renderMarkdown(results: ScanResults): string {
         (r.screenshot ? `. ${mdFile(`${label} screenshot`, r.screenshot)}` : '') +
         (r.covered?.screenshot
           ? `. ${mdFile(`${label} pop-up screenshot`, r.covered.screenshot)}`
+          : '') +
+        (r.focusOrder?.screenshot
+          ? `. ${mdFile('Focus order screenshot', r.focusOrder.screenshot)}`
           : '');
       out.push(`${indent}- ${label}: ${mdText(stateResultText(r))}${shot}`);
     }

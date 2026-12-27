@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keyboard trap: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>Keyboard trap</h1>
+      <p><a href="/">Home</a></p>
+      <!-- Known issue: keyboard-trap (2.1.2), Tab does nothing in this field. -->
+      <label for="code">Code</label>
+      <input id="code" type="text" />
+      <p><a href="/images.html">Never reached</a></p>
+    </main>
+    <script>
+      document.getElementById('code').addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') e.preventDefault();
+      });
+    </script>
+  </body>
+</html>
