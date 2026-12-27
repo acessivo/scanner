@@ -1,8 +1,8 @@
 export { version } from './version.js';
 export { scan, DEFAULTS, userAgentSuffix } from './scan.js';
 export type { ScanOptions } from './scan.js';
-export { writeReports, REPORT_FORMATS, REPORT_FILES } from './reports/index.js';
-export type { ReportFormat } from './reports/index.js';
+export { writeReports, renderReports, REPORT_FORMATS, REPORT_FILES } from './reports/index.js';
+export type { RenderedReport, ReportFormat } from './reports/index.js';
 export { createOutputDir, useOutputDir, DEFAULT_OUTPUT_BASE } from './output.js';
 export { exitCodeFor, EXIT_CODES } from './exit-codes.js';
 export { UsageError, ScanError } from './errors.js';

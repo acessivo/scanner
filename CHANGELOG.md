@@ -23,6 +23,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - `--stealth` loads playwright-extra with puppeteer-extra-plugin-stealth, both optional peer dependencies, to remove the remaining signs of automation on sites you own or may test; the scanner keeps its own user agent and languages. `--browser-plugin` loads other playwright-extra plugins; CAPTCHA solving plugins are refused. Both ask for confirmation, and only tested versions are accepted. In the library, `launch` starts your own browser. See `docs/browser.md`.
 - Blocked pages: a page that answers 403 or 429, or that looks like a bot challenge, is marked blocked with the reason and a screenshot, and is not audited. Reports and the terminal summary list blocked pages with advice.
 - States: each page is scanned on desktop and, by default, as an Android phone (Pixel 7 viewport, touch and mobile user agent). `--states` adds the dark colour scheme (`dark`), reduced motion (`reduced-motion`) and forced colours (`forced-colors`), or `all`, or `none` for desktop only. An issue found in several states is reported once with the states it was found in, and each page has a result and a screenshot per state. See `docs/states.md`.
+- `@acessivo/scanner/core`: the WCAG data, the results model, fingerprints, redaction, axe-core result normalization and the report writers, with no Node.js or Playwright imports, for use in browsers and browser extensions. Data files are given with `provideData`, and are published as `@acessivo/scanner/data/*`, with the schema as `@acessivo/scanner/schema/*`. See `docs/core.md`.
+- `renderReports` returns the contents of each report file instead of writing it; `writeReports` uses it.
 
 ### Changed
 

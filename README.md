@@ -49,6 +49,8 @@ const results = await scan({ urls: ['https://example.com/'], outDir });
 await writeReports(results, outDir);
 ```
 
+To use the WCAG data, the results model and the report writers in a browser, for example in a browser extension, import `@acessivo/scanner/core` instead: see [using the scanner in a browser](docs/core.md).
+
 ## What automated testing can and cannot find
 
 Automated tools find only part of the accessibility issues on a page. A scan with this tool never shows that a site conforms to WCAG or complies with any standard or law: every report lists what automation found, what needs a person to review, and what automation did not test at all. Use the manual audit guidelines it writes to cover the rest. Nothing in the reports is legal advice.
