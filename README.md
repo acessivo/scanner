@@ -30,6 +30,7 @@ Useful options:
 - `--include '/blog/*'` and `--exclude '/shop/*'`: keep the scan to, or away from, some addresses.
 - `--urls-file pages.txt`: scan the URLs in a file, one per line, as a list.
 - `--states mobile,dark`: the states to scan each page in besides desktop: `mobile`, `dark`, `reduced-motion`, `forced-colors`, `all` or `none` (default `mobile`).
+- `--consent reject`: what to do with cookie banners after auditing them: `reject` (default), `accept`, `hide` or `leave` (see [cookie banners](docs/consent.md)).
 - `--locale pt-PT`: the language the browser asks for (default `en-GB`); `--timezone Europe/Lisbon` sets the time zone.
 - `--fail-on serious`: exit with code 1 when a failure is serious or critical, to fail a build.
 - `--json`: print a summary as JSON.

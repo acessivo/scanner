@@ -1,21 +1,16 @@
 import { randomInt } from 'node:crypto';
-import { setTimeout as sleep } from 'node:timers/promises';
-
 import { chromium } from 'playwright';
-import type { Browser, BrowserContext, Page } from 'playwright';
+import type { Browser, BrowserContext } from 'playwright';
 
 import { axeRule, selectAxeRules } from './data/axe-rules.js';
 import { isWcagLevel, isWcagVersion } from './data/wcag.js';
 import type { WcagLevel, WcagVersion } from './data/wcag.js';
-import { AXE_ENGINE, axeVersion, placeIssues, runAxe } from './engines/axe.js';
+import { AXE_ENGINE, axeVersion, placeIssues } from './engines/axe.js';
 import type { PageIssue } from './engines/axe.js';
-import { elementScreenshot, pageScreenshot } from './browser/evidence.js';
-import {
-  BlockedError,
-  blockedStatusReason,
-  challengeReason,
-  scrollThrough,
-} from './browser/load.js';
+import { CONSENT_MODES, consentData } from './browser/consent.js';
+import { OWN_ENGINE, OWN_RULES, ownRule } from './checks/rules.js';
+import { FirstPageGate, scanPageInState } from './page-scan.js';
+import type { PageScanEnv, StateSession } from './page-scan.js';
 import {
   contextOptions,
   DEFAULT_STATES,
@@ -34,6 +29,8 @@ import { mergeStates } from './model/merge.js';
 import { criteriaResults, orderIssues, summarize } from './model/summary.js';
 import { RESULTS_SCHEMA_VERSION } from './model/types.js';
 import type {
+  ConsentMode,
+  ConsentRecord,
   Issue,
   PageResult,
   PageStateResult,
@@ -101,6 +98,17 @@ export interface ScanOptions {
   headed?: boolean;
   /** Scroll through each page after it loads, to load lazy content. Default true. */
   scroll?: boolean;
+  /**
+   * Cookie banners: "reject" (default) answers as a visitor who declines,
+   * "accept" accepts all, "hide" removes the banner without answering, and
+   * "leave" audits every page with it showing. The banner itself is audited
+   * once per state, on the first page.
+   */
+  consent?: ConsentMode;
+  /** The control to activate to answer the banner, for banners the scanner does not know. */
+  consentSelector?: string;
+  /** Close controls of other pop-ups (newsletter, survey) to close after auditing them. */
+  dismiss?: string[];
   /**
    * Extra states to scan each page in, besides desktop: "mobile" (an Android
    * phone), "dark" (dark colour scheme), "reduced-motion" and
@@ -244,6 +252,11 @@ function settingsFrom(
     locale: options.locale ?? DEFAULTS.locale,
     timezone: options.timezone ?? systemTimezone(),
     scroll: options.scroll ?? true,
+    consent: {
+      mode: options.consent ?? 'reject',
+      ...(options.consentSelector ? { selector: options.consentSelector } : {}),
+      dismiss: options.dismiss ?? [],
+    },
     states: statesToScan(options.states ?? DEFAULT_STATES).map((name) =>
       stateInfo(name, { viewport, userAgent }, mobile),
     ),
@@ -259,6 +272,11 @@ function settingsFrom(
   if (!isWcagVersion(s.wcagVersion))
     throw new UsageError(`Unknown WCAG version: ${String(s.wcagVersion)}`);
   if (!isWcagLevel(s.level)) throw new UsageError(`Unknown WCAG level: ${String(s.level)}`);
+  if (!CONSENT_MODES.includes(s.consent.mode)) {
+    throw new UsageError(
+      `Unknown consent mode: ${s.consent.mode}. Use ${CONSENT_MODES.join(', ')}.`,
+    );
+  }
   try {
     s.locale = Intl.getCanonicalLocales(s.locale)[0] ?? s.locale;
   } catch {
@@ -371,52 +389,6 @@ export function pageFromStates(
   };
 }
 
-async function loadAndCheck(
-  page: Page,
-  url: string,
-  settings: ScanSettings,
-  rules: string[],
-): Promise<{
-  finalUrl: string;
-  httpStatus?: number;
-  title: string;
-  issues: PageIssue[];
-  applied: string[];
-}> {
-  const response = await page.goto(url, { waitUntil: 'load', timeout: settings.timeoutMs });
-  const httpStatus = response?.status();
-  const refused = blockedStatusReason(httpStatus);
-  if (refused) throw new BlockedError(refused);
-  if (httpStatus !== undefined && httpStatus >= 400) {
-    throw new Error(`the server answered with HTTP status ${String(httpStatus)}`);
-  }
-  const type = (await response?.headerValue('content-type')) ?? '';
-  if (type !== '' && !/html|xml/i.test(type)) {
-    throw new Error(`not an HTML page (content type ${type})`);
-  }
-  const settleMs = Math.min(5_000, settings.timeoutMs);
-  await page.waitForLoadState('networkidle', { timeout: settleMs }).catch(() => undefined);
-  const challenge = await challengeReason(page);
-  if (challenge) throw new BlockedError(challenge);
-  if (settings.scroll) await scrollThrough(page, settleMs);
-  if (settings.waitAfterLoadMs > 0) await sleep(settings.waitAfterLoadMs);
-  const title = await page.title();
-  const { issues, applied } = await runAxe(page, rules);
-  return {
-    finalUrl: page.url(),
-    ...(httpStatus === undefined ? {} : { httpStatus }),
-    title,
-    issues,
-    applied,
-  };
-}
-
-function errorMessage(err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err);
-  // Playwright messages carry a call log after the first line.
-  return (message.split('\n')[0] ?? message).replace(/^page\.goto: /, '');
-}
-
 /**
  * Checks the browser options (locale, time zone, channel) without starting
  * anything, so a command line can reject them before creating folders.
@@ -507,87 +479,30 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
     const results: PageScan[] = new Array<PageScan>(urls.length);
     let nextIndex = 0;
 
-    /** Loads and checks one page in one state. */
-    const scanState = async (
-      url: string,
-      name: string,
-      state: StateInfo,
-      shot: Map<string, Set<string>>,
-    ): Promise<{ result: PageStateResult; issues: PageIssue[]; applied: string[] }> => {
-      await starter.waitTurn();
-      const context = await newContext(state);
-      const page = await context.newPage();
-      const scannedAt = new Date().toISOString();
-      const prefix = `${name}-${state.name}`;
-      try {
-        const loaded = await loadAndCheck(page, url, settings, rules);
-        const screenshot =
-          options.screenshots === false
-            ? undefined
-            : await pageScreenshot(page, options.outDir, prefix).catch(() => undefined);
-        for (const issue of loaded.issues) {
-          // Elements already shown in an earlier state are not taken again.
-          const key = `${issue.ruleId}\u0000${issue.outcome}`;
-          const done = shot.get(key) ?? new Set<string>();
-          shot.set(key, done);
-          const tag = issue.outcome === 'fail' ? '' : '-review';
-          let n = 0;
-          for (const node of issue.nodes) {
-            if (done.has(node.selector)) continue;
-            if (n >= settings.maxScreenshotsPerIssue) break;
-            n += 1;
-            const file = await elementScreenshot(
-              page,
-              node.selector,
-              options.outDir,
-              `${prefix}-${issue.ruleId}${tag}-${String(n)}`,
-            );
-            if (file) {
-              node.screenshot = file;
-              done.add(node.selector);
-            }
-          }
-        }
-        const wcag = loaded.issues.filter((i) => !i.bestPractice);
-        return {
-          result: {
-            state: state.name,
-            status: 'scanned',
-            finalUrl: loaded.finalUrl,
-            ...(loaded.httpStatus === undefined ? {} : { httpStatus: loaded.httpStatus }),
-            title: loaded.title,
-            ...(screenshot ? { screenshot } : {}),
-            scannedAt,
-            failures: wcag.filter((i) => i.outcome === 'fail').length,
-            needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
-          },
-          issues: loaded.issues,
-          applied: loaded.applied,
-        };
-      } catch (err) {
-        // A blocked page is kept with a screenshot of what the site showed.
-        const blocked = err instanceof BlockedError;
-        const screenshot =
-          blocked && options.screenshots !== false
-            ? await pageScreenshot(page, options.outDir, `${prefix}-blocked`).catch(() => undefined)
-            : undefined;
-        return {
-          result: {
-            state: state.name,
-            status: blocked ? 'blocked' : 'failed',
-            error: errorMessage(err),
-            ...(screenshot ? { screenshot } : {}),
-            scannedAt,
-            failures: 0,
-            needsReview: 0,
-          },
-          issues: [],
-          applied: [],
-        };
-      } finally {
-        await context.close().catch(() => undefined);
-      }
+    const env: PageScanEnv = {
+      settings,
+      rules,
+      outDir: options.outDir,
+      screenshots: options.screenshots !== false,
+      waitTurn: starter.waitTurn,
+      consentData: consentData(),
     };
+    // One browser context per state for the whole scan, created when first used.
+    const sessions = new Map<StateName, Promise<StateSession>>();
+    const sessionFor = (state: StateInfo): Promise<StateSession> => {
+      let session = sessions.get(state.name);
+      if (!session) {
+        session = newContext(state).then((context) => ({
+          state,
+          context,
+          gate: new FirstPageGate(),
+          bannerSeen: false,
+        }));
+        sessions.set(state.name, session);
+      }
+      return session;
+    };
+    const consentRecords: ConsentRecord[] = [];
 
     /** Scans one page in every state, one state after the other. */
     const scanOne = async (index: number): Promise<PageScan> => {
@@ -598,9 +513,10 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       const done: { state: StateName; result: PageStateResult; issues: PageIssue[] }[] = [];
       const applied = new Set<string>();
       for (const state of settings.states) {
-        const r = await scanState(url, name, state, shot);
+        const r = await scanPageInState(env, await sessionFor(state), url, number, name, shot);
         done.push({ state: state.name, result: r.result, issues: r.issues });
         for (const rule of r.applied) applied.add(rule);
+        if (r.consent) consentRecords.push(r.consent);
       }
       const issues = placeIssues(mergeStates(done), number, url);
       return {
@@ -633,8 +549,9 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
     // to test on at least one page.
     const applied = new Set(results.flatMap((r) => r.applied));
     const rulesByCriterion = new Map<string, string[]>();
-    for (const rule of rules.filter((r) => applied.has(r))) {
-      for (const c of axeRule(rule)?.criteria ?? []) {
+    const ownApplied = OWN_RULES.filter((r) => applied.has(r.id)).map((r) => r.id);
+    for (const rule of [...rules.filter((r) => applied.has(r)), ...ownApplied]) {
+      for (const c of axeRule(rule)?.criteria ?? ownRule(rule)?.criteria ?? []) {
         rulesByCriterion.set(c, [...(rulesByCriterion.get(c) ?? []), rule]);
       }
     }
@@ -647,7 +564,12 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
     return {
       schemaVersion: RESULTS_SCHEMA_VERSION,
       tool: { name: '@acessivo/scanner', version, homepage: HOMEPAGE, repository: REPOSITORY },
-      engines: [{ name: AXE_ENGINE, version: axeVersion(), rulesRun: rules.length }],
+      engines: [
+        { name: AXE_ENGINE, version: axeVersion(), rulesRun: rules.length },
+        ...(ownApplied.length > 0
+          ? [{ name: OWN_ENGINE, version, rulesRun: ownApplied.length }]
+          : []),
+      ],
       browser: {
         name: BROWSER_NAMES[channel],
         channel,
@@ -657,6 +579,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       },
       settings,
       discovery: discovery.info,
+      consent: settings.states.flatMap((st) => consentRecords.filter((c) => c.state === st.name)),
       startedAt,
       finishedAt: new Date().toISOString(),
       disclaimer: DISCLAIMER,

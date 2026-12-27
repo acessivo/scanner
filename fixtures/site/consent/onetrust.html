@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OneTrust-like banner: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      #onetrust-banner-sdk {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        background: #ffffff;
+        border-top: 2px solid #1a1a1a;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>A page with a banner like OneTrust's</h1>
+      <p><a href="/">Home</a></p>
+    </main>
+    <div id="onetrust-consent-sdk">
+      <div id="onetrust-banner-sdk" role="region" aria-label="Cookie banner" data-fixture-banner>
+        <!-- Known issue in the banner: image-alt (1.1.1), the banner logo has no text alternative. -->
+        <img id="banner-logo" src="/pixel.svg" width="24" height="24" />
+        <p>We use cookies to improve your experience.</p>
+        <button id="onetrust-accept-btn-handler" type="button" data-fixture-choice="accept">
+          Accept all
+        </button>
+        <button id="onetrust-reject-all-handler" type="button" data-fixture-choice="reject">
+          Reject all
+        </button>
+      </div>
+    </div>
+    <script src="/consent/consent.js"></script>
+  </body>
+</html>

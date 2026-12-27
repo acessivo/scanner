@@ -27,6 +27,9 @@ export interface Io {
   confirm?: (question: string) => Promise<boolean>;
 }
 
+const ACCEPT_QUESTION =
+  'You asked to accept cookie banners. The scanner will give consent on your behalf on every site scanned, and trackers will load. Continue? Type yes or no:';
+
 const IGNORE_ROBOTS_QUESTION =
   'You asked to ignore robots.txt. Do this only for sites you own or are allowed to test. Continue? Type yes or no:';
 
@@ -94,13 +97,22 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
     ...(cmd.timezone === undefined ? {} : { timezone: cmd.timezone }),
     ...(cmd.browserChannel === undefined ? {} : { browserChannel: cmd.browserChannel }),
   });
-  if (cmd.ignoreRobots && !cmd.yes) {
-    if (!io.confirm) {
-      throw new UsageError(
-        '--ignore-robots needs confirmation. Add --yes to confirm that you own the site or are allowed to test it.',
-      );
-    }
-    if (!(await io.confirm(IGNORE_ROBOTS_QUESTION))) {
+  const confirmations: [boolean, string, string][] = [
+    [
+      cmd.ignoreRobots,
+      '--ignore-robots needs confirmation. Add --yes to confirm that you own the site or are allowed to test it.',
+      IGNORE_ROBOTS_QUESTION,
+    ],
+    [
+      cmd.consent === 'accept',
+      '--consent accept needs confirmation. Add --yes to confirm that the scanner may accept cookies on your behalf.',
+      ACCEPT_QUESTION,
+    ],
+  ];
+  for (const [needed, refusal, question] of confirmations) {
+    if (!needed || cmd.yes) continue;
+    if (!io.confirm) throw new UsageError(refusal);
+    if (!(await io.confirm(question))) {
       io.stderr('Scan cancelled.');
       return EXIT_CODES.usage;
     }
@@ -181,6 +193,9 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   if (cmd.browserChannel !== undefined) options.browserChannel = cmd.browserChannel;
   options.headed = cmd.headed;
   options.scroll = cmd.scroll;
+  options.consent = cmd.consent;
+  options.dismiss = cmd.dismiss;
+  if (cmd.consentSelector !== undefined) options.consentSelector = cmd.consentSelector;
   if (cmd.depth !== undefined) options.depth = cmd.depth;
   if (cmd.maxPages !== undefined) options.maxPages = cmd.maxPages;
   if (cmd.seed !== undefined) options.seed = cmd.seed;

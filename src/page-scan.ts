@@ -1,0 +1,386 @@
+// Loads and checks one page in one state (SCANNER.md section 5, "Per page").
+
+import { setTimeout as sleep } from 'node:timers/promises';
+
+import type { BrowserContext, Page } from 'playwright';
+
+import {
+  bannerContext,
+  bannerHtml,
+  bannerSelectorText,
+  checkBanner,
+  closePopup,
+  detectBanner,
+  dismissBanner,
+  keyboardDismissIssue,
+} from './browser/consent.js';
+import type { Banner, ConsentData } from './browser/consent.js';
+import { POPUP_CONTAINER, runInPage } from './browser/consent-page.js';
+import { elementScreenshot, pageScreenshot, viewportScreenshot } from './browser/evidence.js';
+import {
+  BlockedError,
+  blockedStatusReason,
+  challengeReason,
+  scrollThrough,
+} from './browser/load.js';
+import { runAxe } from './engines/axe.js';
+import type { AxeTarget, PageIssue } from './engines/axe.js';
+import type { ConsentRecord, PageStateResult, ScanSettings, StateInfo } from './model/types.js';
+
+/** How long to look for a cookie banner on the first page of a state. */
+const BANNER_WAIT_MS = 3_000;
+
+/** A place in the gate: whether this page is the first, and how to let the next one through. */
+export interface GateTicket {
+  first: boolean;
+  /** Lets the next page through; settled when this page dealt with the cookie banner. */
+  done: (settled: boolean) => void;
+}
+
+/**
+ * Lets only one page at a time through until a page of the state has
+ * loaded and dealt with the cookie banner, so the first page meets the
+ * banner and answers it before other pages of the same state load. The
+ * rest of each page's audit runs outside the gate.
+ */
+export class FirstPageGate {
+  private settled = false;
+  private chain: Promise<void> = Promise.resolve();
+
+  private isSettled(): boolean {
+    return this.settled;
+  }
+
+  async enter(): Promise<GateTicket> {
+    const pass: GateTicket = { first: false, done: () => undefined };
+    if (this.isSettled()) return pass;
+    const previous = this.chain;
+    let release = (): void => undefined;
+    this.chain = new Promise((resolve) => {
+      release = resolve;
+    });
+    await previous;
+    // Another page may have settled the gate while this one waited.
+    if (this.isSettled()) {
+      release();
+      return pass;
+    }
+    let open = true;
+    return {
+      first: true,
+      done: (settled) => {
+        if (!open) return;
+        open = false;
+        if (settled) this.settled = true;
+        release();
+      },
+    };
+  }
+}
+
+/** One browser context per state for the whole scan, so a consent choice carries to later pages. */
+export interface StateSession {
+  state: StateInfo;
+  context: BrowserContext;
+  gate: FirstPageGate;
+  /** A cookie banner was found on the first page of the state. */
+  bannerSeen: boolean;
+}
+
+export interface PageScanEnv {
+  settings: ScanSettings;
+  rules: string[];
+  outDir: string;
+  screenshots: boolean;
+  waitTurn: () => Promise<void>;
+  consentData: ConsentData;
+}
+
+export interface StateScan {
+  result: PageStateResult;
+  issues: PageIssue[];
+  applied: string[];
+  /** What happened with the cookie banner, on the first page of the state. */
+  consent?: ConsentRecord;
+}
+
+export function errorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  // Playwright messages carry a call log after the first line.
+  return (message.split('\n')[0] ?? message).replace(/^page\.goto: /, '');
+}
+
+async function load(page: Page, url: string, settings: ScanSettings): Promise<number | undefined> {
+  const response = await page.goto(url, { waitUntil: 'load', timeout: settings.timeoutMs });
+  const httpStatus = response?.status();
+  const refused = blockedStatusReason(httpStatus);
+  if (refused) throw new BlockedError(refused);
+  if (httpStatus !== undefined && httpStatus >= 400) {
+    throw new Error(`the server answered with HTTP status ${String(httpStatus)}`);
+  }
+  const type = (await response?.headerValue('content-type')) ?? '';
+  if (type !== '' && !/html|xml/i.test(type)) {
+    throw new Error(`not an HTML page (content type ${type})`);
+  }
+  await page
+    .waitForLoadState('networkidle', { timeout: Math.min(5_000, settings.timeoutMs) })
+    .catch(() => undefined);
+  const challenge = await challengeReason(page);
+  if (challenge) throw new BlockedError(challenge);
+  return httpStatus;
+}
+
+function tag(issues: PageIssue[], component: 'consent banner' | 'pop-up'): PageIssue[] {
+  return issues.map((i) => ({ ...i, component }));
+}
+
+/**
+ * Takes element screenshots for the issues, skipping elements already shown
+ * in an earlier state (shot holds them, by rule and outcome).
+ */
+async function captureElements(
+  page: Page,
+  issues: PageIssue[],
+  env: PageScanEnv,
+  prefix: string,
+  shot: Map<string, Set<string>>,
+): Promise<void> {
+  if (!env.screenshots) return;
+  for (const issue of issues) {
+    const key = [issue.ruleId, issue.outcome, issue.component ?? ''].join('\u0000');
+    const done = shot.get(key) ?? new Set<string>();
+    shot.set(key, done);
+    const kind = issue.outcome === 'fail' ? '' : '-review';
+    const part =
+      issue.component === 'consent banner' ? '-consent' : issue.component ? '-popup' : '';
+    let n = 0;
+    for (const node of issue.nodes) {
+      if (done.has(node.selector)) continue;
+      if (n >= env.settings.maxScreenshotsPerIssue) break;
+      n += 1;
+      const file = await elementScreenshot(
+        page,
+        node.selector,
+        env.outDir,
+        `${prefix}${part}-${issue.ruleId}${kind}-${String(n)}`,
+      );
+      if (file) {
+        node.screenshot = file;
+        done.add(node.selector);
+      }
+    }
+  }
+}
+
+/**
+ * The first page of a state: audits the cookie banner with it showing, then
+ * deals with it as the consent mode says, then audits and closes the
+ * pop-ups named with --dismiss.
+ */
+async function firstPageConsent(
+  page: Page,
+  env: PageScanEnv,
+  session: StateSession,
+  number: number,
+  prefix: string,
+  shot: Map<string, Set<string>>,
+): Promise<{
+  issues: PageIssue[];
+  applied: string[];
+  exclude: AxeTarget[];
+  record: ConsentRecord;
+}> {
+  const { consent } = env.settings;
+  const issues: PageIssue[] = [];
+  const applied: string[] = [];
+  const exclude: AxeTarget[] = [];
+  const banner = await detectBanner(page, env.consentData, BANNER_WAIT_MS);
+  const record: ConsentRecord = {
+    state: session.state.name,
+    page: number,
+    found: banner !== undefined,
+    dismissedBy: 'none',
+    popups: [],
+  };
+  if (banner) {
+    session.bannerSeen = true;
+    Object.assign(record, {
+      ...(banner.platform ? { platform: banner.platform.name } : {}),
+      how: banner.how,
+      tcf: banner.tcf,
+      selector: bannerSelectorText(banner),
+    });
+    if (env.screenshots) {
+      const file = await viewportScreenshot(page, env.outDir, `${prefix}-consent`).catch(
+        () => undefined,
+      );
+      if (file) record.screenshot = file;
+    }
+    const audit = await runAxe(page, env.rules, { include: bannerContext(banner) }).catch(() => ({
+      issues: [],
+      applied: [],
+    }));
+    const checks = await checkBanner(page, banner);
+    const found = tag([...audit.issues, ...checks.issues], 'consent banner');
+    await captureElements(page, found, env, prefix, shot);
+    issues.push(...found);
+    applied.push(...audit.applied, ...checks.applied, 'consent-keyboard-dismiss');
+    record.modal = checks.modal;
+    record.tabStops = checks.tabStops;
+
+    const html = await bannerHtml(banner);
+    const d = await dismissBanner(page, banner, consent.mode, env.consentData, consent.selector);
+    record.dismissedBy = d.dismissedBy;
+    if (d.control) record.control = d.control;
+    if (d.note) record.note = d.note;
+    if (d.keyboardFailed) {
+      issues.push(...tag([keyboardDismissIssue(banner, html, d.control)], 'consent banner'));
+    }
+    if (d.dismissedBy === 'left') exclude.push(bannerContext(banner));
+  }
+  for (const selector of consent.dismiss) {
+    const container = await runInPage<string | null>(
+      page.mainFrame(),
+      POPUP_CONTAINER,
+      selector,
+    ).catch(() => null);
+    if (container) {
+      const audit = await runAxe(page, env.rules, { include: container }).catch(() => ({
+        issues: [],
+        applied: [],
+      }));
+      const found = tag(audit.issues, 'pop-up');
+      await captureElements(page, found, env, prefix, shot);
+      issues.push(...found);
+      applied.push(...audit.applied);
+    }
+    const closedBy = await closePopup(page, selector);
+    if (closedBy) record.popups.push({ selector, closedBy });
+  }
+  return { issues, applied, exclude, record };
+}
+
+/** Later pages: the choice is normally stored; answer a banner that shows again, silently. */
+async function laterPageConsent(
+  page: Page,
+  env: PageScanEnv,
+  session: StateSession,
+): Promise<AxeTarget[]> {
+  const { consent } = env.settings;
+  const exclude: AxeTarget[] = [];
+  // Hidden or left banners come back on every page; answered ones should not.
+  const wait =
+    session.bannerSeen && (consent.mode === 'hide' || consent.mode === 'leave')
+      ? BANNER_WAIT_MS
+      : 0;
+  const banner: Banner | undefined = await detectBanner(page, env.consentData, wait);
+  if (banner) {
+    const d = await dismissBanner(page, banner, consent.mode, env.consentData, consent.selector);
+    if (d.dismissedBy === 'left') exclude.push(bannerContext(banner));
+  }
+  for (const selector of consent.dismiss) await closePopup(page, selector);
+  return exclude;
+}
+
+/** Loads one page in one state and runs every check on it. */
+export async function scanPageInState(
+  env: PageScanEnv,
+  session: StateSession,
+  url: string,
+  number: number,
+  name: string,
+  shot: Map<string, Set<string>>,
+): Promise<StateScan> {
+  const { settings } = env;
+  const state = session.state;
+  const prefix = `${name}-${state.name}`;
+  const ticket = await session.gate.enter();
+  const first = ticket.first;
+  let page: Page;
+  try {
+    await env.waitTurn();
+    page = await session.context.newPage();
+  } catch (err) {
+    ticket.done(false);
+    throw err;
+  }
+  const scannedAt = new Date().toISOString();
+  try {
+    let httpStatus = await load(page, url, settings);
+    const loadedUrl = page.url();
+    const issues: PageIssue[] = [];
+    const applied = new Set<string>();
+    let exclude: AxeTarget[];
+    let consent: ConsentRecord | undefined;
+    if (first) {
+      const c = await firstPageConsent(page, env, session, number, prefix, shot);
+      issues.push(...c.issues);
+      for (const r of c.applied) applied.add(r);
+      exclude = c.exclude;
+      consent = c.record;
+    } else {
+      exclude = await laterPageConsent(page, env, session);
+    }
+    ticket.done(true);
+    // Some banners reload or leave the page when answered.
+    await page.waitForLoadState('load', { timeout: 5_000 }).catch(() => undefined);
+    if (page.url() !== loadedUrl) {
+      await env.waitTurn();
+      httpStatus = await load(page, url, settings);
+    }
+    if (settings.scroll) {
+      await scrollThrough(page, Math.min(5_000, settings.timeoutMs));
+    }
+    if (settings.waitAfterLoadMs > 0) await sleep(settings.waitAfterLoadMs);
+    const title = await page.title();
+    const main = await runAxe(page, env.rules, { exclude });
+    for (const r of main.applied) applied.add(r);
+    const screenshot = env.screenshots
+      ? await pageScreenshot(page, env.outDir, prefix).catch(() => undefined)
+      : undefined;
+    await captureElements(page, main.issues, env, prefix, shot);
+    issues.push(...main.issues);
+    const wcag = issues.filter((i) => !i.bestPractice);
+    return {
+      result: {
+        state: state.name,
+        status: 'scanned',
+        finalUrl: page.url(),
+        ...(httpStatus === undefined ? {} : { httpStatus }),
+        title,
+        ...(screenshot ? { screenshot } : {}),
+        scannedAt,
+        failures: wcag.filter((i) => i.outcome === 'fail').length,
+        needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
+      },
+      issues,
+      applied: [...applied],
+      ...(consent ? { consent } : {}),
+    };
+  } catch (err) {
+    // Not settled: the next page of the state meets the banner instead.
+    ticket.done(false);
+    // A blocked page is kept with a screenshot of what the site showed.
+    const blocked = err instanceof BlockedError;
+    const screenshot =
+      blocked && env.screenshots
+        ? await pageScreenshot(page, env.outDir, `${prefix}-blocked`).catch(() => undefined)
+        : undefined;
+    return {
+      result: {
+        state: state.name,
+        status: blocked ? 'blocked' : 'failed',
+        error: errorMessage(err),
+        ...(screenshot ? { screenshot } : {}),
+        scannedAt,
+        failures: 0,
+        needsReview: 0,
+      },
+      issues: [],
+      applied: [],
+    };
+  } finally {
+    ticket.done(false);
+    await page.close().catch(() => undefined);
+  }
+}

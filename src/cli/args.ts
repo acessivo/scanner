@@ -1,13 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
+import { CONSENT_MODES } from '../browser/consent.js';
 import { EXTRA_STATES, isExtraState } from '../browser/states.js';
 import type { ExtraState } from '../browser/states.js';
 import { isWcagLevel, isWcagVersion } from '../data/wcag.js';
 import type { WcagLevel, WcagVersion } from '../data/wcag.js';
 import { UsageError } from '../errors.js';
 import { IMPACTS } from '../model/types.js';
-import type { Impact, Viewport } from '../model/types.js';
+import type { ConsentMode, Impact, Viewport } from '../model/types.js';
 import { REPORT_FORMATS } from '../reports/index.js';
 import type { ReportFormat } from '../reports/index.js';
 
@@ -43,6 +44,9 @@ export interface ScanCommand {
   browserChannel?: string;
   headed: boolean;
   scroll: boolean;
+  consent: ConsentMode;
+  consentSelector?: string;
+  dismiss: string[];
   screenshots: boolean;
   json: boolean;
   quiet: boolean;
@@ -81,6 +85,9 @@ const SCAN_OPTIONS = {
   'browser-channel': { type: 'string' },
   headed: { type: 'boolean', default: false },
   'no-scroll': { type: 'boolean', default: false },
+  consent: { type: 'string', default: 'reject' },
+  'consent-selector': { type: 'string' },
+  dismiss: { type: 'string', multiple: true },
   'no-screenshots': { type: 'boolean', default: false },
   json: { type: 'boolean', default: false },
   quiet: { type: 'boolean', default: false },
@@ -220,6 +227,13 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     }
   }
 
+  const consent = CONSENT_MODES.find((m) => m === v.consent.toLowerCase());
+  if (!consent) {
+    throw new UsageError(
+      `--consent must be one of ${CONSENT_MODES.join(', ')}, not "${v.consent}".`,
+    );
+  }
+
   if (v.out !== undefined && v['out-base'] !== undefined) {
     throw new UsageError('Use either --out or --out-base, not both.');
   }
@@ -247,6 +261,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     locale: v.locale,
     timezone: v.timezone,
     browserChannel: v['browser-channel'],
+    consentSelector: v['consent-selector'],
   };
   return {
     command: 'scan',
@@ -264,6 +279,8 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     screenshots: !v['no-screenshots'],
     headed: v.headed,
     scroll: !v['no-scroll'],
+    consent,
+    dismiss: v.dismiss ?? [],
     json: v.json,
     quiet: v.quiet,
     ...(Object.fromEntries(

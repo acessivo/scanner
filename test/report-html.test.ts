@@ -27,7 +27,12 @@ beforeAll(async () => {
     // Crawl the whole fixture site, so the report shows every section:
     // templates, pages left out and a page that could not be scanned.
     const results = await scan({
-      urls: [`${server.origin}/`, `${server.origin}/missing.html`],
+      // A banner page, so the report shows cookie banner issues and facts.
+      urls: [
+        `${server.origin}/`,
+        `${server.origin}/missing.html`,
+        `${server.origin}/consent/custom-modal.html`,
+      ],
       outDir,
       delayMs: 0,
       waitAfterLoadMs: 0,
@@ -111,12 +116,14 @@ describe('renderHtml', () => {
         locale: 'en-GB',
         timezone: 'UTC',
         scroll: true,
+        consent: { mode: 'reject', dismiss: [] },
         timeoutMs: 1,
         waitAfterLoadMs: 0,
         delayMs: 0,
         concurrency: 1,
         maxScreenshotsPerIssue: 0,
       },
+      consent: [],
       discovery: {
         mode: 'crawl',
         startUrls: [hostile],

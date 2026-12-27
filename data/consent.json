@@ -1,0 +1,629 @@
+{
+  "title": "Cookie banners and consent management platforms",
+  "description": "How the scanner recognises cookie banners and answers them (SCANNER.md section 5). Selectors and functions come from vendor documentation where it exists, and otherwise from the DuckDuckGo autoconsent and Consent-O-Matic rule sets; each platform lists its sources. Word lists are lower case and matched against button labels; the Portuguese lists should be checked by a native speaker.",
+  "lastReviewed": "2026-12-27",
+  "sources": [
+    "https://github.com/duckduckgo/autoconsent",
+    "https://github.com/cavi-au/Consent-O-Matic",
+    "https://github.com/InteractiveAdvertisingBureau/GDPR-Transparency-and-Consent-Framework/blob/master/TCFv2/IAB%20Tech%20Lab%20-%20CMP%20API%20v2.md"
+  ],
+  "payWords": [
+    "€",
+    "$",
+    "£",
+    "subscribe",
+    "subscription",
+    "abonnement",
+    "abonnieren",
+    "assinar",
+    "assinatura",
+    "suscribir",
+    "suscripción",
+    "abbonati",
+    "abbonamento",
+    "abonneren"
+  ],
+  "platforms": [
+    {
+      "id": "onetrust",
+      "name": "OneTrust",
+      "banner": "#onetrust-banner-sdk",
+      "reject": ["#onetrust-reject-all-handler"],
+      "accept": ["#onetrust-accept-btn-handler"],
+      "rejectCalls": [
+        {
+          "function": "OneTrust.RejectAll"
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "OneTrust.AllowAll"
+        }
+      ],
+      "sources": [
+        "https://developer.onetrust.com/onetrust/docs/javascript-api",
+        "https://developer.onetrust.com/onetrust/docs/common-custom-css",
+        "https://github.com/duckduckgo/autoconsent/blob/main/lib/cmps/onetrust.ts"
+      ],
+      "note": "The reject button on the first layer is optional; many banners have none."
+    },
+    {
+      "id": "cookiebot",
+      "name": "Cookiebot",
+      "banner": "#CybotCookiebotDialog",
+      "reject": [
+        "#CybotCookiebotDialogBodyButtonDecline",
+        "#CybotCookiebotDialogBodyLevelButtonLevelOptinDeclineAll"
+      ],
+      "accept": [
+        "#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll",
+        "#CybotCookiebotDialogBodyButtonAccept",
+        "#CybotCookiebotDialogBodyLevelButtonAccept"
+      ],
+      "rejectCalls": [
+        {
+          "function": "Cookiebot.submitCustomConsent",
+          "args": [false, false, false]
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "Cookiebot.submitCustomConsent",
+          "args": [true, true, true]
+        }
+      ],
+      "sources": [
+        "https://www.cookiebot.com/en/developer/",
+        "https://support.cookiebot.com/hc/en-us/articles/360003921454",
+        "https://github.com/duckduckgo/autoconsent/blob/main/lib/cmps/cookiebot.ts",
+        "https://github.com/cavi-au/Consent-O-Matic/blob/master/rules/cookiebot.json"
+      ],
+      "note": "There is no Cookiebot.decline(); submitCustomConsent(false, false, false) is the documented way to decline."
+    },
+    {
+      "id": "didomi",
+      "name": "Didomi",
+      "banner": "#didomi-notice, #didomi-popup",
+      "reject": ["#didomi-notice-disagree-button", ".didomi-continue-without-agreeing"],
+      "accept": ["#didomi-notice-agree-button"],
+      "rejectCalls": [
+        {
+          "function": "Didomi.setUserDisagreeToAll"
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "Didomi.setUserAgreeToAll"
+        }
+      ],
+      "sources": [
+        "https://developers.didomi.io/cmp/web-sdk/reference/api",
+        "https://developers.didomi.io/cmp/web-sdk/consent-notice/notice/look-and-feel",
+        "https://github.com/duckduckgo/autoconsent/blob/main/rules/autoconsent/didomi.json"
+      ],
+      "note": "The disagree button can be a \"consent or pay\" choice; the scanner does not activate a control whose label mentions a price or a subscription."
+    },
+    {
+      "id": "usercentrics",
+      "name": "Usercentrics",
+      "banner": "#usercentrics-cmp-ui",
+      "visible": "#usercentrics-cmp-ui #uc-main-dialog",
+      "reject": ["#usercentrics-cmp-ui #deny", "#usercentrics-cmp-ui [data-action-type=deny]"],
+      "accept": ["#usercentrics-cmp-ui #accept", "#usercentrics-cmp-ui [data-action-type=accept]"],
+      "rejectCalls": [
+        {
+          "function": "__ucCmp.denyAllConsents"
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "__ucCmp.acceptAllConsents"
+        }
+      ],
+      "sources": [
+        "https://usercentrics.com/docs/web/features/api/control-functionality/",
+        "https://usercentrics.com/docs/custom-css-usage",
+        "https://github.com/duckduckgo/autoconsent/blob/main/rules/autoconsent/usercentrics-api.json"
+      ],
+      "note": "Web CMP version 3; the banner is in an open shadow root."
+    },
+    {
+      "id": "usercentrics-v2",
+      "name": "Usercentrics (version 2)",
+      "banner": "#usercentrics-root",
+      "visible": "#usercentrics-root [data-testid=uc-container]",
+      "reject": ["#usercentrics-root [data-testid=uc-deny-all-button]"],
+      "accept": ["#usercentrics-root [data-testid=uc-accept-all-button]"],
+      "rejectCalls": [
+        {
+          "function": "UC_UI.denyAllConsents"
+        },
+        {
+          "function": "UC_UI.closeCMP"
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "UC_UI.acceptAllConsents"
+        },
+        {
+          "function": "UC_UI.closeCMP"
+        }
+      ],
+      "sources": [
+        "https://usercentrics.com/docs/web/migration/migration-from-v2/",
+        "https://github.com/duckduckgo/autoconsent/blob/main/lib/eval-snippets.ts"
+      ],
+      "note": "Browser CMP version 2, being replaced by version 3; the banner is in an open shadow root."
+    },
+    {
+      "id": "quantcast",
+      "name": "InMobi Choice (formerly Quantcast Choice)",
+      "banner": "#qc-cmp2-ui",
+      "reject": ["#disagree-btn"],
+      "accept": [".qc-cmp2-summary-buttons button[mode=primary]"],
+      "sources": [
+        "https://support.inmobi.com/choice/implementing-cmp-via-code/web-sdk/basic-implementation",
+        "https://github.com/duckduckgo/autoconsent/blob/main/rules/autoconsent/quantcast.json"
+      ],
+      "note": "No documented function to accept or reject; often no reject button on the first layer."
+    },
+    {
+      "id": "trustarc",
+      "name": "TrustArc",
+      "banner": "#truste-consent-track",
+      "reject": ["#truste-consent-required"],
+      "accept": ["#truste-consent-button"],
+      "sources": [
+        "https://support.google.com/tagmanager/answer/14713828",
+        "https://github.com/duckduckgo/autoconsent/blob/main/lib/cmps/trustarc-top.ts",
+        "https://github.com/cavi-au/Consent-O-Matic/blob/master/rules/trustarc_bar.json"
+      ],
+      "note": "Selectors come from community rule sets only; most TrustArc documentation needs a customer login."
+    },
+    {
+      "id": "cookieyes",
+      "name": "CookieYes",
+      "banner": ".cky-consent-container, #cky-consent",
+      "reject": ["[data-cky-tag=reject-button]", "#cky-btn-reject"],
+      "accept": ["[data-cky-tag=accept-button]", "#cky-btn-accept"],
+      "rejectCalls": [
+        {
+          "function": "performBannerAction",
+          "args": ["reject"]
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "performBannerAction",
+          "args": ["accept_all"]
+        }
+      ],
+      "sources": [
+        "https://www.cookieyes.com/documentation/consent-banner-action-api/",
+        "https://github.com/duckduckgo/autoconsent/blob/main/rules/autoconsent/cookieyes.json"
+      ]
+    },
+    {
+      "id": "osano",
+      "name": "Osano",
+      "banner": ".osano-cm-dialog",
+      "reject": [".osano-cm-denyAll", ".osano-cm-deny"],
+      "accept": [".osano-cm-accept-all", ".osano-cm-accept"],
+      "sources": [
+        "https://developers.osano.com/cmp/javascript-api/developer-documentation-consent-javascript-api",
+        "https://github.com/duckduckgo/autoconsent/blob/main/rules/autoconsent/osano.json"
+      ],
+      "note": "No documented function to accept or reject."
+    },
+    {
+      "id": "complianz",
+      "name": "Complianz",
+      "banner": ".cmplz-cookiebanner",
+      "reject": [".cmplz-cookiebanner .cmplz-deny"],
+      "accept": [".cmplz-cookiebanner .cmplz-accept"],
+      "rejectCalls": [
+        {
+          "function": "cmplz_set_banner_status",
+          "args": ["dismissed"]
+        },
+        {
+          "function": "cmplz_deny_all"
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "cmplz_accept_all"
+        },
+        {
+          "function": "cmplz_set_banner_status",
+          "args": ["dismissed"]
+        }
+      ],
+      "sources": [
+        "https://github.com/Really-Simple-Plugins/complianz-gdpr/blob/master/cookiebanner/js/complianz.js",
+        "https://github.com/Really-Simple-Plugins/complianz-gdpr/blob/master/cookiebanner/templates/cookiebanner.php"
+      ],
+      "note": "The functions are globals in the plugin source but not in its public developer guide."
+    },
+    {
+      "id": "iubenda",
+      "name": "iubenda",
+      "banner": "#iubenda-cs-banner",
+      "reject": [".iubenda-cs-reject-btn"],
+      "accept": [".iubenda-cs-accept-btn"],
+      "rejectCalls": [
+        {
+          "function": "_iub.cs.api.rejectAll"
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "_iub.cs.api.acceptAll"
+        }
+      ],
+      "sources": [
+        "https://www.iubenda.com/en/help/1205-banner-and-prior-consent-setup-and-customization",
+        "https://github.com/duckduckgo/autoconsent/blob/main/rules/autoconsent/iubenda.json"
+      ]
+    },
+    {
+      "id": "iubenda-ui",
+      "name": "iubenda (new banner)",
+      "banner": "tb-banner-wrapper",
+      "reject": ["tb-banner-wrapper button.reject-button"],
+      "accept": ["tb-banner-wrapper button.accept-button"],
+      "rejectCalls": [
+        {
+          "function": "_iub.cs.api.rejectAll"
+        }
+      ],
+      "acceptCalls": [
+        {
+          "function": "_iub.cs.api.acceptAll"
+        }
+      ],
+      "sources": [
+        "https://www.iubenda.com/en/help/1970-cookie-solution-changelog",
+        "https://github.com/duckduckgo/autoconsent/blob/main/rules/autoconsent/iubenda-ui-v2.json"
+      ],
+      "note": "Structure from community rule sets; uncertain."
+    },
+    {
+      "id": "termly",
+      "name": "Termly",
+      "banner": "#termly-code-snippet-support [data-termly-part=consent-banner]",
+      "reject": ["[data-tid=banner-decline]"],
+      "accept": ["[data-tid=banner-accept]"],
+      "sources": [
+        "https://support.termly.io/hc/en-us/articles/30710442081553",
+        "https://github.com/duckduckgo/autoconsent/blob/main/rules/autoconsent/termly.json"
+      ],
+      "note": "No documented function to accept or reject."
+    },
+    {
+      "id": "sourcepoint",
+      "name": "Sourcepoint",
+      "frame": "div[id^=sp_message_container_] iframe",
+      "banner": "body",
+      "reject": [".sp_choice_type_13"],
+      "accept": [".sp_choice_type_11"],
+      "payWall": [".sp_choice_type_9"],
+      "sources": [
+        "https://docs.sourcepoint.com/hc/en-us/articles/23972617137427-GDPR-TCF-and-U-S-Multi-State-Privacy-GPP-implementation-guide-web",
+        "https://github.com/duckduckgo/autoconsent/blob/main/lib/cmps/sourcepoint-frame.ts",
+        "https://github.com/cavi-au/Consent-O-Matic/blob/master/rules/sourcepoint_frame_2022.json"
+      ],
+      "note": "The banner is in an iframe. No documented function to accept or reject. Choice type 9 is a paid alternative to consent, never answered."
+    }
+  ],
+  "words": {
+    "en": {
+      "banner": [
+        "cookie",
+        "cookies",
+        "consent",
+        "we use cookies",
+        "this website uses cookies",
+        "cookie settings",
+        "cookie preferences",
+        "store and/or access information on a device",
+        "legitimate interest",
+        "gdpr"
+      ],
+      "reject": [
+        "reject all",
+        "reject all cookies",
+        "reject non-essential",
+        "reject",
+        "decline all",
+        "decline",
+        "deny all",
+        "deny",
+        "refuse all",
+        "only necessary",
+        "necessary cookies only",
+        "only essential cookies",
+        "use necessary cookies only",
+        "accept only essential",
+        "continue without accepting",
+        "do not accept",
+        "i disagree",
+        "no, thanks"
+      ],
+      "accept": [
+        "accept all",
+        "accept all cookies",
+        "accept cookies",
+        "accept",
+        "allow all",
+        "allow all cookies",
+        "allow cookies",
+        "i accept",
+        "i agree",
+        "agree",
+        "agree and close",
+        "accept and continue",
+        "yes, i agree",
+        "got it"
+      ]
+    },
+    "pt": {
+      "banner": [
+        "cookie",
+        "cookies",
+        "consentimento",
+        "utilizamos cookies",
+        "este site utiliza cookies",
+        "definições de cookies",
+        "preferências de cookies",
+        "armazenar e/ou aceder a informações num dispositivo",
+        "rgpd"
+      ],
+      "reject": [
+        "rejeitar todos",
+        "rejeitar tudo",
+        "rejeitar cookies",
+        "rejeitar",
+        "recusar todos",
+        "recusar tudo",
+        "recusar",
+        "apenas necessários",
+        "apenas cookies necessários",
+        "aceitar apenas necessários",
+        "aceitar apenas cookies essenciais",
+        "só necessários",
+        "continuar sem aceitar",
+        "não aceito",
+        "não concordo"
+      ],
+      "accept": [
+        "aceitar todos",
+        "aceitar tudo",
+        "aceitar todos os cookies",
+        "aceitar cookies",
+        "aceitar",
+        "permitir todos",
+        "permitir todos os cookies",
+        "concordo",
+        "aceito",
+        "aceitar e fechar",
+        "aceitar e continuar"
+      ]
+    },
+    "es": {
+      "banner": [
+        "cookie",
+        "cookies",
+        "consentimiento",
+        "utilizamos cookies",
+        "usamos cookies",
+        "este sitio web utiliza cookies",
+        "configuración de cookies",
+        "preferencias de cookies",
+        "almacenar o acceder a información en un dispositivo",
+        "rgpd"
+      ],
+      "reject": [
+        "rechazar todo",
+        "rechazar todas",
+        "rechazar cookies",
+        "rechazar",
+        "denegar todo",
+        "denegar",
+        "no aceptar",
+        "solo necesarias",
+        "aceptar solo necesarias",
+        "solo las necesarias",
+        "solo cookies técnicas",
+        "continuar sin aceptar",
+        "no, gracias",
+        "no estoy de acuerdo"
+      ],
+      "accept": [
+        "aceptar todo",
+        "aceptar todas",
+        "aceptar todas las cookies",
+        "aceptar cookies",
+        "aceptar",
+        "permitir todas",
+        "acepto",
+        "estoy de acuerdo",
+        "de acuerdo",
+        "aceptar y cerrar",
+        "aceptar y continuar",
+        "entendido"
+      ]
+    },
+    "fr": {
+      "banner": [
+        "cookie",
+        "cookies",
+        "témoins",
+        "consentement",
+        "nous utilisons des cookies",
+        "ce site utilise des cookies",
+        "paramètres des cookies",
+        "stocker et/ou accéder à des informations sur un appareil",
+        "rgpd"
+      ],
+      "reject": [
+        "tout refuser",
+        "refuser tout",
+        "refuser les cookies",
+        "refuser",
+        "tout rejeter",
+        "rejeter",
+        "continuer sans accepter",
+        "uniquement les cookies nécessaires",
+        "seulement les cookies essentiels",
+        "cookies strictement nécessaires uniquement",
+        "je refuse",
+        "non merci",
+        "interdire"
+      ],
+      "accept": [
+        "tout accepter",
+        "accepter tout",
+        "accepter les cookies",
+        "accepter",
+        "accepter et fermer",
+        "accepter et continuer",
+        "j'accepte",
+        "autoriser tous les cookies",
+        "tout autoriser",
+        "oui, j'accepte",
+        "j'ai compris"
+      ]
+    },
+    "de": {
+      "banner": [
+        "cookie",
+        "cookies",
+        "einwilligung",
+        "zustimmung",
+        "wir verwenden cookies",
+        "diese website verwendet cookies",
+        "cookie-einstellungen",
+        "informationen auf einem gerät speichern und/oder abrufen",
+        "dsgvo",
+        "berechtigtes interesse"
+      ],
+      "reject": [
+        "alle ablehnen",
+        "cookies ablehnen",
+        "ablehnen",
+        "nur notwendige",
+        "nur notwendige cookies",
+        "nur essenzielle cookies",
+        "nur erforderliche cookies",
+        "nur technisch notwendige",
+        "notwendige cookies akzeptieren",
+        "weiter ohne einwilligung",
+        "ohne zustimmung fortfahren",
+        "verweigern",
+        "nicht zustimmen",
+        "ich lehne ab",
+        "nein, danke"
+      ],
+      "accept": [
+        "alle akzeptieren",
+        "alle cookies akzeptieren",
+        "akzeptieren",
+        "alle annehmen",
+        "annehmen",
+        "alle zulassen",
+        "alle erlauben",
+        "allen zustimmen",
+        "zustimmen",
+        "einverstanden",
+        "ich stimme zu",
+        "akzeptieren und schließen"
+      ]
+    },
+    "it": {
+      "banner": [
+        "cookie",
+        "consenso",
+        "utilizziamo i cookie",
+        "questo sito utilizza cookie",
+        "uso dei cookie",
+        "impostazioni dei cookie",
+        "preferenze cookie",
+        "archiviare e/o accedere a informazioni su un dispositivo",
+        "gdpr"
+      ],
+      "reject": [
+        "rifiuta tutto",
+        "rifiuta tutti",
+        "rifiuta i cookie",
+        "rifiuta",
+        "nega",
+        "solo necessari",
+        "accetta solo necessari",
+        "solo cookie tecnici",
+        "solo cookie necessari",
+        "continua senza accettare",
+        "chiudi e prosegui solo con i necessari",
+        "non accetto",
+        "no, grazie"
+      ],
+      "accept": [
+        "accetta tutto",
+        "accetta tutti",
+        "accetta tutti i cookie",
+        "accetta",
+        "accetto",
+        "acconsento",
+        "consenti tutti",
+        "accetta e chiudi",
+        "accetta e continua",
+        "ho capito"
+      ]
+    },
+    "nl": {
+      "banner": [
+        "cookie",
+        "cookies",
+        "toestemming",
+        "wij gebruiken cookies",
+        "we gebruiken cookies",
+        "deze website gebruikt cookies",
+        "gebruik van cookies",
+        "cookie-instellingen",
+        "informatie op een apparaat opslaan en/of openen",
+        "avg"
+      ],
+      "reject": [
+        "alles weigeren",
+        "alle weigeren",
+        "cookies weigeren",
+        "weigeren",
+        "alles afwijzen",
+        "afwijzen",
+        "alleen noodzakelijke",
+        "alleen noodzakelijke cookies",
+        "alleen functionele cookies",
+        "noodzakelijke cookies accepteren",
+        "doorgaan zonder accepteren",
+        "niet akkoord",
+        "nee, bedankt",
+        "liever niet"
+      ],
+      "accept": [
+        "alles accepteren",
+        "alle cookies accepteren",
+        "accepteren",
+        "accepteer",
+        "alles toestaan",
+        "alle toestaan",
+        "toestaan",
+        "akkoord",
+        "ik ga akkoord",
+        "ja, ik ga akkoord",
+        "accepteren en sluiten",
+        "aanvaarden"
+      ]
+    }
+  }
+}

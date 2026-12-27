@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cookiebot-like dialog: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      #backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgb(0 0 0 / 50%);
+      }
+      #CybotCookiebotDialog {
+        position: fixed;
+        top: 20%;
+        left: 10%;
+        right: 10%;
+        padding: 1rem;
+        background: #ffffff;
+      }
+    </style>
+  </head>
+  <body style="overflow: hidden">
+    <main id="main" aria-hidden="true" data-fixture-hidden>
+      <h1>A page with an accessible modal consent dialog</h1>
+      <p><a href="/">Home</a></p>
+    </main>
+    <div id="backdrop" data-fixture-backdrop></div>
+    <div
+      id="CybotCookiebotDialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cb-title"
+      data-fixture-banner
+    >
+      <h2 id="cb-title">This website uses cookies</h2>
+      <button id="CybotCookiebotDialogBodyButtonDecline" type="button" data-fixture-choice="reject">
+        Deny
+      </button>
+      <button
+        id="CybotCookiebotDialogBodyLevelButtonLevelOptinAllowAll"
+        type="button"
+        data-fixture-choice="accept"
+      >
+        Allow all
+      </button>
+    </div>
+    <script src="/consent/consent.js"></script>
+  </body>
+</html>

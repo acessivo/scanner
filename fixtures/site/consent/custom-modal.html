@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Unknown modal banner: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgb(0 0 0 / 60%);
+      }
+      .box {
+        background: #ffffff;
+        padding: 1rem;
+        max-width: 30rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>A page with a modal banner no platform list knows</h1>
+      <p><a href="/">Home</a></p>
+    </main>
+    <!-- Known issues for the banner checks: consent-dialog-role and consent-background-hidden (4.1.2): it covers the page but is not a dialog, and the page behind is not hidden. -->
+    <div class="overlay" data-fixture-banner>
+      <div class="box">
+        <p>We use cookies and similar technologies. Choose what to allow.</p>
+        <button type="button" data-fixture-choice="accept">Accept all</button>
+        <button type="button" data-fixture-choice="reject">Reject all</button>
+      </div>
+    </div>
+    <script src="/consent/consent.js"></script>
+  </body>
+</html>
