@@ -31,6 +31,8 @@ A page is marked blocked, and not audited, when:
 
 A blocked page is kept in the reports with the reason and a screenshot of what the site showed, but has no issues and is left out of the counts. When every page is blocked, the scan exits with code 3. The scanner never tries to solve a challenge.
 
+Pages behind an age gate, a paywall or a sign-in wall are handled the same way, marked "behind a gate"; see [cookie banners and pop-ups](consent.md#pages-behind-a-gate).
+
 To scan a site that blocks the scanner, ask its owner to allow the `AcessivoScanner` user agent. For a site you own or are allowed to test, `--headed` or `--browser-channel chrome` sometimes helps.
 
 ## What the reports record

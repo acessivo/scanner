@@ -8,7 +8,14 @@ import { EXIT_CODES, exitCodeFor } from '../exit-codes.js';
 import type { PageResult, ScanResults } from '../model/types.js';
 import { createOutputDir, DEFAULT_OUTPUT_BASE, useOutputDir } from '../output.js';
 import { REPORT_FILES, writeReports } from '../reports/index.js';
-import { BLOCKED_ADVICE, STATE_LABELS, statesText } from '../reports/text.js';
+import {
+  BLOCKED_ADVICE,
+  COVERED_ADVICE,
+  coveredText,
+  GATED_ADVICE,
+  STATE_LABELS,
+  statesText,
+} from '../reports/text.js';
 import { plural } from '../reports/text.js';
 import { DEFAULT_STATES, statesToScan } from '../browser/states.js';
 import { checkBrowserOptions, DEFAULTS, scan, validateUrls } from '../scan.js';
@@ -52,14 +59,29 @@ export function pageLine(page: PageResult, total: number): string {
   if (page.status === 'blocked') {
     return `${head}: blocked, ${page.error ?? 'unknown reason'}. ${page.url}`;
   }
+  if (page.status === 'gated') {
+    return `${head}: behind a gate, ${page.error ?? 'unknown reason'}. ${page.url}`;
+  }
+  const notScanned: Record<string, string> = {
+    blocked: 'blocked',
+    gated: 'behind a gate',
+    failed: 'could not be scanned',
+  };
   const failed = page.states
     .filter((s) => s.status !== 'scanned')
     .map(
       (s) =>
-        `; ${STATE_LABELS[s.state].toLowerCase()} ${s.status === 'blocked' ? 'blocked' : 'could not be scanned'}, ${s.error ?? 'unknown error'}`,
+        `; ${STATE_LABELS[s.state].toLowerCase()} ${notScanned[s.status] ?? s.status}, ${s.error ?? 'unknown error'}`,
     )
     .join('');
-  return `${head}: scanned, ${plural(page.failures, 'issue')}, ${String(page.needsReview)} needing review${failed}. ${page.url}`;
+  const covered = page.states
+    .filter((s) => s.covered)
+    .map(
+      (s) =>
+        `; ${STATE_LABELS[s.state].toLowerCase()} covered: ${s.covered ? coveredText(s.covered) : ''}`,
+    )
+    .join('');
+  return `${head}: scanned, ${plural(page.failures, 'issue')}, ${String(page.needsReview)} needing review${failed}${covered}. ${page.url}`;
 }
 
 export function summaryLines(results: ScanResults, outDir: string, files: string[]): string[] {
@@ -77,6 +99,12 @@ export function summaryLines(results: ScanResults, outDir: string, files: string
   }
   if (s.pagesBlocked > 0) {
     lines.push(`Pages blocked by the site: ${String(s.pagesBlocked)}. ${BLOCKED_ADVICE}`);
+  }
+  if (s.pagesGated > 0) {
+    lines.push(`Pages behind a gate: ${String(s.pagesGated)}. ${GATED_ADVICE}`);
+  }
+  if (s.pagesCovered > 0) {
+    lines.push(`Pages covered by a pop-up: ${String(s.pagesCovered)}. ${COVERED_ADVICE}`);
   }
   lines.push(`Output folder: ${shown(outDir)}`);
   const report =
@@ -212,6 +240,9 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
     await logLine(
       `Pages blocked by the site: ${String(results.summary.pagesBlocked)}. ${BLOCKED_ADVICE}`,
     );
+  }
+  if (results.summary.pagesGated > 0) {
+    await logLine(`Pages behind a gate: ${String(results.summary.pagesGated)}. ${GATED_ADVICE}`);
   }
   await logLine(`Finished. Exit code ${String(code)}.`);
 

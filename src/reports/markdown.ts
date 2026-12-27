@@ -4,6 +4,8 @@ import {
   criterionLabel,
   discoveryFacts,
   BLOCKED_ADVICE,
+  COVERED_ADVICE,
+  GATED_ADVICE,
   componentLabel,
   consentFacts,
   browserText,
@@ -13,6 +15,7 @@ import {
   impactLabel,
   outcomeLabel,
   plural,
+  pageNotAuditedText,
   reasonsText,
   scopeLabel,
   siteLabel,
@@ -129,6 +132,12 @@ export function renderMarkdown(results: ScanResults): string {
   if (summary.pagesBlocked > 0) {
     out.push(`- Pages blocked by the site: ${String(summary.pagesBlocked)}. ${BLOCKED_ADVICE}`);
   }
+  if (summary.pagesGated > 0) {
+    out.push(`- Pages behind a gate: ${String(summary.pagesGated)}. ${GATED_ADVICE}`);
+  }
+  if (summary.pagesCovered > 0) {
+    out.push(`- Pages covered by a pop-up: ${String(summary.pagesCovered)}. ${COVERED_ADVICE}`);
+  }
   out.push(`- States: ${statesText(results.settings.states.map((s) => s.name))}`);
   if (summary.statesFailed > 0) {
     out.push(
@@ -193,10 +202,9 @@ export function renderMarkdown(results: ScanResults): string {
     const parts = [`${String(page.number)}. ${mdLink(page.url, page.url)}`];
     if (page.title) parts.push(`. Title: ${mdText(page.title)}`);
     parts.push(`. Why: ${mdText(reasonsText(page))}`);
-    if (page.status === 'failed') {
-      parts.push(`. Result: could not be scanned: ${mdText(page.error ?? 'unknown error')}`);
-    } else if (page.status === 'blocked') {
-      parts.push(`. Result: blocked: ${mdText(page.error ?? 'unknown reason')}`);
+    const notAudited = pageNotAuditedText(page);
+    if (notAudited) {
+      parts.push(`. Result: ${mdText(notAudited)}`);
     } else {
       parts.push(
         `. Result: ${plural(page.failures, 'failure')}, ${String(page.needsReview)} needing review`,
@@ -207,7 +215,11 @@ export function renderMarkdown(results: ScanResults): string {
     const indent = ' '.repeat(`${String(page.number)}. `.length);
     for (const r of page.states) {
       const label = STATE_LABELS[r.state];
-      const shot = r.screenshot ? `. ${mdFile(`${label} screenshot`, r.screenshot)}` : '';
+      const shot =
+        (r.screenshot ? `. ${mdFile(`${label} screenshot`, r.screenshot)}` : '') +
+        (r.covered?.screenshot
+          ? `. ${mdFile(`${label} pop-up screenshot`, r.covered.screenshot)}`
+          : '');
       out.push(`${indent}- ${label}: ${mdText(stateResultText(r))}${shot}`);
     }
   }

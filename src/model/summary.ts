@@ -78,6 +78,10 @@ export function summarize(
     pagesScanned: pages.filter((p) => p.status === 'scanned').length,
     pagesFailed: pages.filter((p) => p.status === 'failed').length,
     pagesBlocked: pages.filter((p) => p.status === 'blocked').length,
+    pagesGated: pages.filter((p) => p.status === 'gated').length,
+    pagesCovered: pages.filter(
+      (p) => p.status === 'scanned' && p.states.some((s) => s.covered !== undefined),
+    ).length,
     statesFailed: pages
       .filter((p) => p.status === 'scanned')
       .reduce((n, p) => n + p.states.filter((s) => s.status !== 'scanned').length, 0),

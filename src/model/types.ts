@@ -5,7 +5,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.5';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.6';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -167,16 +167,38 @@ export interface Issue {
   nodes: IssueNode[];
 }
 
+/** The kind of gate a page is behind (SCANNER.md section 5). */
+export type GateKind = 'age' | 'paywall' | 'sign-in';
+
+/** A pop-up that covered most of the screen or held focus when the page was audited. */
+export interface CoveredMarker {
+  /** The pop-up's selector. */
+  selector: string;
+  /** Its accessible name, heading or first words, when it has any. */
+  label?: string;
+  /** The share of the viewport it covers, in percent. */
+  share: number;
+  /** It is a modal dialog, which holds focus. */
+  modal: boolean;
+  /** Path of a screenshot of the viewport with the pop-up showing. */
+  screenshot?: string;
+}
+
 /** The result of loading and checking a page in one state. */
 export interface PageStateResult {
   state: StateName;
   /**
    * "blocked" when the site refused the scanner (HTTP 403 or 429) or showed
-   * a bot challenge; blocked pages are not audited.
+   * a bot challenge; "gated" when it is behind an age gate, a paywall or a
+   * sign-in wall. Neither is audited.
    */
-  status: 'scanned' | 'failed' | 'blocked';
-  /** Why the page could not be scanned, or why it looks blocked. */
+  status: 'scanned' | 'failed' | 'blocked' | 'gated';
+  /** Why the page could not be scanned, or why it looks blocked or gated. */
   error?: string;
+  /** The kind of gate, when status is "gated". */
+  gate?: GateKind;
+  /** Set when a pop-up covered most of the screen or held focus during the audit. */
+  covered?: CoveredMarker;
   /** The URL after redirects. */
   finalUrl?: string;
   httpStatus?: number;
@@ -203,10 +225,11 @@ export interface PageResult {
   title?: string;
   /**
    * "scanned" when at least one state was scanned; otherwise "blocked" when
-   * a state was blocked, and "failed" when none was.
+   * a state was blocked, "gated" when a state was behind a gate, and
+   * "failed" when none was.
    */
-  status: 'scanned' | 'failed' | 'blocked';
-  /** Why the page could not be scanned or looks blocked, when no state was scanned. */
+  status: 'scanned' | 'failed' | 'blocked' | 'gated';
+  /** Why the page could not be scanned or looks blocked or gated, when no state was scanned. */
   error?: string;
   /** One result per state, in the order of settings.states. */
   states: PageStateResult[];
@@ -245,6 +268,10 @@ export interface Summary {
   pagesFailed: number;
   /** Pages blocked by the site in every state (not counted in pagesFailed). */
   pagesBlocked: number;
+  /** Pages behind an age gate, a paywall or a sign-in wall in every state (not counted in pagesFailed). */
+  pagesGated: number;
+  /** Scanned pages that a pop-up covered in at least one state; they are still counted as scanned. */
+  pagesCovered: number;
   /** States that could not be scanned or were blocked, on pages scanned in other states. */
   statesFailed: number;
   /** WCAG issues with outcome "fail", by impact. */

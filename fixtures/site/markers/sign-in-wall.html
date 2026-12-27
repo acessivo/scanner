@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign-in wall: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .wall {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgb(255 255 255 / 95%);
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>Members' area</h1>
+    </main>
+    <div class="wall">
+      <form action="/markers/plain.html">
+        <h2>Sign in to see this page</h2>
+        <label for="wall-email">Email</label>
+        <input type="email" id="wall-email" autocomplete="email" />
+        <label for="wall-password">Password</label>
+        <input type="password" id="wall-password" autocomplete="current-password" />
+        <button type="submit">Sign in</button>
+      </form>
+    </div>
+  </body>
+</html>

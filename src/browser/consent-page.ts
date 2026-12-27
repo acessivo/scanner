@@ -7,7 +7,7 @@
 import type { Frame } from 'playwright';
 
 /** Shared helpers, placed at the start of every script. */
-const HELPERS = String.raw`
+export const HELPERS = String.raw`
   const visible = (el) => {
     if (!el || !el.getClientRects || el.getClientRects().length === 0) return false;
     const s = getComputedStyle(el);

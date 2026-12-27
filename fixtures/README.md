@@ -19,6 +19,8 @@ Pages:
 - `lazy.html`: not linked. An image without a text alternative that a script adds only when its section is scrolled into view.
 - `blocked/challenge.html`: not linked, and left out of `expected.json`. Looks like a bot challenge page ("Just a moment..."); the scanner must mark it blocked.
 - The fixture server also answers `/blocked` with HTTP 403, and `/echo/headers` with a page whose title shows the request headers.
+- `consent/`: not linked, and left out of `expected.json`. Cookie banners for the consent tests (`test/consent.test.ts`): OneTrust and Cookiebot look-alikes, a custom modal banner, a banner that cannot be answered with the keyboard, a banner in an iframe, a "consent or pay" banner, a newsletter pop-up, and `after.html`, which shows the stored choice in its title.
+- `markers/`: not linked, and left out of `expected.json`. Pages for the "covered by a pop-up" and "behind a gate" markers (`test/markers.test.ts`): a newsletter pop-up covering most of the screen, a small modal dialog, an age gate, a paywall, a sign-in wall, a sign-in page, and `plain.html`, which has a sticky header, a chat button and a fixed container holding the page, none of which is a pop-up. The fixture server also answers `/markers/members` with an HTTP authentication prompt (401), `/markers/expired` with a plain 401, and redirects `/markers/orders` and `/markers/account` to the sign-in page.
 - `states.html`: not linked from other pages. An image without a text alternative in every state, a button without a name shown only in the mobile state, and text with too little contrast only in the dark colour scheme.
 
 To look at the site in a browser, run `npm run fixtures` and open the address it prints.

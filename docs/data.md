@@ -22,6 +22,16 @@ When you change it:
 2. Update `lastReviewed`.
 3. Run `npm test`: the tests check that every platform has a banner, sources and choices, and that every language has its three word lists.
 
+## Age gates, paywalls and sign-in walls
+
+`data/gates.json` holds what the scanner uses to recognise pages behind a gate: phrases of age gates and paywalls in seven languages, the path segments of sign-in pages (such as `login` or `entrar`), and the hosts of identity providers. Phrases are whole sentences, since a single word such as "subscribers" also appears in teasers and badges on ordinary pages.
+
+When you change it:
+
+1. Prefer phrases seen on real gates over guesses, keep them lower case, and avoid anything an ordinary page could say next to a link or button.
+2. Update `lastReviewed`.
+3. Run `npm test`: the tests check that every language has both lists, and the fixture pages check what is and is not a gate.
+
 ## axe-core rule mapping
 
 `data/axe-rules.json` maps each axe-core rule to the success criteria it tests. It is generated from the tags of the installed axe-core version; do not edit it by hand.

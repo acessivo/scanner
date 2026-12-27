@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Modal dialog: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>A page with a small modal dialog</h1>
+    </main>
+    <dialog id="country" aria-labelledby="country-title">
+      <h2 id="country-title">Choose your country</h2>
+      <button type="button">United Kingdom</button>
+      <button type="button">Portugal</button>
+    </dialog>
+    <script>
+      document.getElementById('country').showModal();
+    </script>
+  </body>
+</html>

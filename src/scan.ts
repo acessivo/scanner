@@ -374,15 +374,17 @@ export function pageFromStates(
   issues: Omit<Issue, 'id'>[],
 ): PageResult {
   const first = states.find((s) => s.status === 'scanned');
-  const blocked = states.find((s) => s.status === 'blocked');
+  // Blocked comes before gated: a site that refuses the scanner says more.
+  const notAudited =
+    states.find((s) => s.status === 'blocked') ?? states.find((s) => s.status === 'gated');
   const wcag = issues.filter((i) => !i.bestPractice);
   return {
     ...base,
     ...(first?.finalUrl === undefined ? {} : { finalUrl: first.finalUrl }),
     ...(first?.httpStatus === undefined ? {} : { httpStatus: first.httpStatus }),
     ...(first?.title === undefined ? {} : { title: first.title }),
-    status: first ? 'scanned' : blocked ? 'blocked' : 'failed',
-    ...(first ? {} : { error: (blocked ?? states[0])?.error ?? 'unknown error' }),
+    status: first ? 'scanned' : (notAudited?.status ?? 'failed'),
+    ...(first ? {} : { error: (notAudited ?? states[0])?.error ?? 'unknown error' }),
     states,
     failures: wcag.filter((i) => i.outcome === 'fail').length,
     needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
@@ -513,7 +515,15 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       const done: { state: StateName; result: PageStateResult; issues: PageIssue[] }[] = [];
       const applied = new Set<string>();
       for (const state of settings.states) {
-        const r = await scanPageInState(env, await sessionFor(state), url, number, name, shot);
+        const r = await scanPageInState(
+          env,
+          await sessionFor(state),
+          url,
+          number,
+          name,
+          shot,
+          (reasons[index] ?? []).includes('sign-in page'),
+        );
         done.push({ state: state.name, result: r.result, issues: r.issues });
         for (const rule of r.applied) applied.add(rule);
         if (r.consent) consentRecords.push(r.consent);
