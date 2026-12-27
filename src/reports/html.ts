@@ -6,8 +6,13 @@ import {
   BLOCKED_ADVICE,
   COVERED_ADVICE,
   GATED_ADVICE,
+  baselineText,
+  comparisonFacts,
   componentLabel,
   consentFacts,
+  fixedText,
+  pagesText,
+  SITE_WIDE_INTRO,
   browserText,
   environmentFacts,
   footerText,
@@ -180,7 +185,7 @@ function criterionRow(c: CriterionResult, results: ScanResults): string[] {
   ];
 }
 
-function issueHtml(issue: Issue, results: ScanResults): string {
+function issueHtml(issue: Issue, results: ScanResults, level = 4): string {
   const criteria =
     issue.criteria.length > 0
       ? issue.criteria
@@ -203,6 +208,9 @@ function issueHtml(issue: Issue, results: ScanResults): string {
           ...(node.states.length < issue.states.length
             ? ([['Found in', esc(`${statesText(node.states)} only`)]] as [string, string][])
             : []),
+          ...(node.pages && issue.pages && node.pages.length < issue.pages.length
+            ? ([['On', esc(pagesText(node.pages))]] as [string, string][])
+            : []),
         ]),
         `<p>HTML:</p><pre><code>${esc(node.html)}</code></pre>`,
       ];
@@ -220,10 +228,21 @@ function issueHtml(issue: Issue, results: ScanResults): string {
     .join('\n');
   const foundIn = foundInText(issue, results);
   return `<section aria-labelledby="issue-${String(issue.id)}">
-<h4 id="issue-${String(issue.id)}">Issue ${String(issue.id)}: ${esc(issue.help)}</h4>
+<h${String(level)} id="issue-${String(issue.id)}">Issue ${String(issue.id)}: ${esc(issue.help)}</h${String(level)}>
 ${facts([
   ['Outcome', `<span class="status-${issue.outcome}">${esc(outcomeLabel(issue.outcome))}</span>`],
   ['Impact', esc(impactLabel(issue.impact))],
+  ...(issue.pages
+    ? ([
+        [
+          'Pages',
+          `${esc(issue.pages.length)} (${issue.pages.map((n) => `<a href="#page-${String(n)}">page ${String(n)}</a>`).join(', ')})`,
+        ],
+      ] as [string, string][])
+    : []),
+  ...(issue.baseline
+    ? ([['Compared with the baseline', esc(baselineText(issue.baseline))]] as [string, string][])
+    : []),
   ...(foundIn ? ([['Found in', esc(foundIn)]] as [string, string][]) : []),
   ...(issue.component
     ? ([['Part of', esc(componentLabel(issue.component))]] as [string, string][])
@@ -333,6 +352,14 @@ export function renderHtml(results: ScanResults): string {
         `${plural(s.needsReview.total, 'issue')} on ${plural(s.needsReview.elements, 'element')}`,
       ),
     ],
+    ...(results.issues.some((i) => i.pages)
+      ? ([
+          [
+            'Site-wide issues (on more than one page)',
+            esc(results.issues.filter((i) => i.pages).length),
+          ],
+        ] as [string, string][])
+      : []),
     ...(results.settings.bestPractices
       ? ([
           ['Best practices (not WCAG requirements)', esc(plural(s.bestPractices.total, 'issue'))],
@@ -377,18 +404,43 @@ export function renderHtml(results: ScanResults): string {
     results.criteria.map((c) => criterionRow(c, results)),
   );
 
+  const siteWide = results.issues.filter((i) => i.pages);
   const byPage = results.pages
     .map((page) => {
-      const issues = results.issues.filter((i) => i.page === page.number);
-      if (issues.length === 0) return '';
+      const issues = results.issues.filter((i) => !i.pages && i.page === page.number);
+      const shared = siteWide.filter((i) => i.pages?.includes(page.number));
+      if (issues.length === 0 && shared.length === 0) return '';
       const heading = page.title !== undefined && page.title !== '' ? page.title : page.url;
       return `<section aria-labelledby="page-${String(page.number)}">
 <h3 id="page-${String(page.number)}">Page ${String(page.number)}: ${esc(heading)}</h3>
 <p>Address: ${link(page.url, page.url)}</p>
+${shared.length > 0 ? `<p>Site-wide issues also on this page: ${issueRefs(shared.map((i) => i.id))}.</p>` : ''}
 ${issues.map((i) => issueHtml(i, results)).join('\n')}
 </section>`;
     })
     .join('\n');
+  const siteWideSection =
+    siteWide.length === 0
+      ? ''
+      : `<section aria-labelledby="site-wide">
+<h2 id="site-wide">Site-wide issues</h2>
+<p>${esc(SITE_WIDE_INTRO)}</p>
+${siteWide.map((i) => issueHtml(i, results, 3)).join('\n')}
+</section>`;
+  const cmp = results.comparison;
+  const comparisonSection = !cmp
+    ? ''
+    : `<section aria-labelledby="comparison">
+<h2 id="comparison">Compared with the baseline scan</h2>
+${facts(comparisonFacts(cmp).map(([label, text]) => [label, esc(text)] as [string, string]))}
+${
+  cmp.fixed.length === 0
+    ? ''
+    : `<h3 id="fixed">Fixed issues</h3>
+<p>Issues of the baseline scan not reported any more on the pages both scans covered.</p>
+<ul>${cmp.fixed.map((f) => `<li>${link(fixedText(f), f.helpUrl)}</li>`).join('')}</ul>`
+}
+</section>`;
 
   const pagesTable = table(
     'pages-caption',
@@ -478,8 +530,8 @@ ${issues.map((i) => issueHtml(i, results)).join('\n')}
 <h2 id="contents">Contents</h2>
 <ul>
 <li><a href="#summary">Summary</a></li>
-<li><a href="#criteria">Success criteria</a></li>
-<li><a href="#issues">Issues by page</a></li>
+${cmp ? '<li><a href="#comparison">Compared with the baseline scan</a></li>\n' : ''}<li><a href="#criteria">Success criteria</a></li>
+${siteWide.length > 0 ? '<li><a href="#site-wide">Site-wide issues</a></li>\n' : ''}<li><a href="#issues">Issues by page</a></li>
 <li><a href="#pages">Pages in the sample and why</a></li>
 <li><a href="#method">Method and environment</a></li>
 </ul>
@@ -490,11 +542,13 @@ ${summary}
 ${impactTable}
 ${statusTable}
 </section>
+${comparisonSection}
 <section aria-labelledby="criteria">
 <h2 id="criteria">Success criteria</h2>
 <p>Every success criterion in scope, with what automation found. "No failures found by automation" is not a pass: the rules cover only part of each criterion, and every criterion needs manual testing.</p>
 ${criteriaTable}
 </section>
+${siteWideSection}
 <section aria-labelledby="issues">
 <h2 id="issues">Issues by page</h2>
 ${results.issues.length === 0 ? '<p>No issues found by automation.</p>' : byPage}

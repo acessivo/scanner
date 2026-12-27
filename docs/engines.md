@@ -8,7 +8,7 @@ The scanner checks pages with rule engines: libraries that test the page's code 
 
 ## IBM Equal Access
 
-`--engines axe,ibm` (or `engines: ['axe', 'ibm']` in the library) also runs the [IBM Equal Access Accessibility Checker engine](https://github.com/IBMa/equal-access/tree/master/accessibility-checker-engine) (`accessibility-checker-engine`, Apache 2.0). It is off by default for now.
+`--engines axe,ibm` (or `engines: ['axe', 'ibm']` in the library) also runs the [IBM Equal Access Accessibility Checker engine](https://github.com/IBMa/equal-access/tree/master/accessibility-checker-engine) (`accessibility-checker-engine`, Apache 2.0). It is off by default: scans took 30 to 65 percent longer with it in the tests made before deciding, and most of what it adds needs review or, on layout tables, is likely to be a false positive.
 
 - Rules: the engine's guideline for the WCAG version of the scan (`WCAG_2_0`, `WCAG_2_1` or `WCAG_2_2`), which covers levels A and AA. For level A scans, only rules mapped to level A criteria count; for level AAA scans, the AA rules run, since the engine has no AAA guideline.
 - Outcomes: violations are failures; potential violations and manual checks are "needs review"; recommendations are best practices, reported only with `--best-practices`.

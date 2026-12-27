@@ -31,6 +31,8 @@ export interface ScanCommand {
   outBase?: string;
   formats: ReportFormat[];
   failOn?: Impact;
+  /** Path of an earlier results.json to compare with. */
+  baseline?: string;
   concurrency?: number;
   delayMs?: number;
   timeoutMs?: number;
@@ -56,8 +58,21 @@ export interface ScanCommand {
   quiet: boolean;
 }
 
+export interface CompareCommand {
+  command: 'compare';
+  /** Path of the earlier results.json. */
+  baseline: string;
+  /** Path of the later results.json. */
+  current: string;
+  failOn?: Impact;
+  json: boolean;
+}
+
 export type Command =
-  ScanCommand | { command: 'help'; topic?: string } | { command: 'version'; json: boolean };
+  | ScanCommand
+  | CompareCommand
+  | { command: 'help'; topic?: string }
+  | { command: 'version'; json: boolean };
 
 const SCAN_OPTIONS = {
   wcag: { type: 'string', default: '2.2' },
@@ -77,6 +92,7 @@ const SCAN_OPTIONS = {
   'out-base': { type: 'string' },
   formats: { type: 'string' },
   'fail-on': { type: 'string' },
+  baseline: { type: 'string' },
   concurrency: { type: 'string' },
   delay: { type: 'string' },
   timeout: { type: 'string' },
@@ -141,6 +157,40 @@ function parseError(err: unknown): never {
   throw new UsageError(message.replace(/\. To specify a positional argument.*$/s, '.'));
 }
 
+function parseFailOn(value: string | undefined): Impact | undefined {
+  if (value === undefined) return undefined;
+  const failOn = IMPACTS.find((i) => i === value.toLowerCase());
+  if (!failOn) {
+    throw new UsageError(`--fail-on must be one of ${IMPACTS.join(', ')}, not "${value}".`);
+  }
+  return failOn;
+}
+
+const COMPARE_OPTIONS = {
+  'fail-on': { type: 'string' },
+  json: { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+} as const;
+
+function parseCompare(args: string[]): Command {
+  let parsed;
+  try {
+    parsed = parseArgs({ args, options: COMPARE_OPTIONS, allowPositionals: true, strict: true });
+  } catch (err) {
+    parseError(err);
+  }
+  const v = parsed.values;
+  if (v.help) return { command: 'help', topic: 'compare' };
+  const [baseline, current, ...extra] = parsed.positionals;
+  if (baseline === undefined || current === undefined || extra.length > 0) {
+    throw new UsageError(
+      'compare takes two results.json files: the earlier scan, then the later one.',
+    );
+  }
+  const failOn = parseFailOn(v['fail-on']);
+  return { command: 'compare', baseline, current, json: v.json, ...(failOn ? { failOn } : {}) };
+}
+
 export async function parseCommand(argv: string[]): Promise<Command> {
   const [first, ...rest] = argv;
   if (first === undefined || first === '--help' || first === '-h' || first === 'help') {
@@ -149,6 +199,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
   if (first === '--version' || first === '-v' || first === 'version') {
     return { command: 'version', json: rest.includes('--json') };
   }
+  if (first === 'compare') return parseCompare(rest);
   if (first !== 'scan') {
     throw new UsageError(
       `Unknown command: ${first}. Run acessivo-scanner --help for the list of commands.`,
@@ -194,15 +245,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     formats = REPORT_FORMATS.filter((f) => asked.includes(f));
   }
 
-  let failOn: Impact | undefined;
-  if (v['fail-on'] !== undefined) {
-    const value = v['fail-on'].toLowerCase();
-    failOn = IMPACTS.find((i) => i === value);
-    if (!failOn)
-      throw new UsageError(
-        `--fail-on must be one of ${IMPACTS.join(', ')}, not "${v['fail-on']}".`,
-      );
-  }
+  const failOn = parseFailOn(v['fail-on']);
 
   let viewport: Viewport | undefined;
   if (v.viewport !== undefined) {
@@ -258,6 +301,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     out: v.out,
     outBase: v['out-base'],
     failOn,
+    baseline: v.baseline,
     concurrency: wholeNumber('concurrency', v.concurrency, 1),
     delayMs: seconds('delay', v.delay, 0),
     timeoutMs: seconds('timeout', v.timeout, 1),

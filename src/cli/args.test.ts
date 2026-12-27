@@ -160,7 +160,29 @@ describe('parseCommand', () => {
     [['scan', 'https://a.example/', '--unknown']],
     [['scan', 'https://a.example/', '--out', 'a', '--out-base', 'b']],
     [['crawl', 'https://a.example/']],
+    [['compare', 'a.json']],
+    [['compare', 'a.json', 'b.json', 'c.json']],
+    [['compare', 'a.json', 'b.json', '--fail-on', 'high']],
   ])('rejects invalid usage: %j', async (argv) => {
     await expect(parseCommand(argv)).rejects.toBeInstanceOf(UsageError);
+  });
+
+  it('parses --baseline and the compare command', async () => {
+    expect(
+      await parseCommand(['scan', 'https://a.example/', '--baseline', 'old.json']),
+    ).toMatchObject({ command: 'scan', baseline: 'old.json' });
+    expect(
+      await parseCommand(['compare', 'old.json', 'new.json', '--fail-on', 'Serious', '--json']),
+    ).toEqual({
+      command: 'compare',
+      baseline: 'old.json',
+      current: 'new.json',
+      failOn: 'serious',
+      json: true,
+    });
+    expect(await parseCommand(['compare', '--help'])).toEqual({
+      command: 'help',
+      topic: 'compare',
+    });
   });
 });

@@ -92,13 +92,17 @@ export function summarize(
   };
 }
 
-/** Orders issues by first criterion, then page, then rule; numbers them from 1. */
+/**
+ * Orders issues: WCAG before best practices, site-wide before page issues,
+ * then by first criterion, page and rule; numbers them from 1.
+ */
 export function orderIssues(issues: Omit<Issue, 'id'>[]): Issue[] {
   const key = (i: Omit<Issue, 'id'>): string => i.criteria[0] ?? '9.9.9';
   return [...issues]
     .sort(
       (a, b) =>
         Number(a.bestPractice) - Number(b.bestPractice) ||
+        Number(b.pages !== undefined) - Number(a.pages !== undefined) ||
         compareCriteria(key(a), key(b)) ||
         a.page - b.page ||
         a.ruleId.localeCompare(b.ruleId) ||

@@ -10,6 +10,7 @@ It holds:
 - Turning an axe-core run into issues: `toPageIssues` (from the object `axe.run()` resolves with), `mergeStates`, and `placeIssues`, which adds the page and the fingerprints.
 - Fingerprints and redaction: `issueFingerprint`, `nodeFingerprint`, `normalizeSelector`, `redactHtml`. Fingerprints are the same as the scanner's, so results from both can be compared.
 - Summaries: `criteriaResults`, `summarize`, `orderIssues`.
+- Site-wide issues and comparing scans: `groupSiteWide`, `compare`, `withComparison` and `asComparableResults` (see [site-wide issues and comparing scans](compare.md)).
 - The report writers, which return the contents of each file instead of writing it: `renderReports` (all formats or the ones chosen, as `{ format, file, content }`), and `renderHtml`, `renderMarkdown`, `renderCsv`, `renderJson`, `renderSarif`.
 
 ## Data files

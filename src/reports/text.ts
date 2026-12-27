@@ -1,6 +1,9 @@
 import { criterion, criterionName } from '../data/wcag.js';
 import type {
+  Comparison,
   ConsentRecord,
+  FixedIssue,
+  IssueBaseline,
   CoveredMarker,
   CriterionStatus,
   Impact,
@@ -63,11 +66,72 @@ export function statesText(states: StateName[]): string {
  * of them, otherwise the states it was found in.
  */
 export function foundInText(issue: Issue, results: ScanResults): string | undefined {
-  const page = results.pages.find((p) => p.number === issue.page);
-  const scanned = (page?.states ?? []).filter((s) => s.status === 'scanned').map((s) => s.state);
-  if (scanned.length <= 1) return undefined;
-  if (scanned.every((s) => issue.states.includes(s))) return 'every state scanned';
+  const numbers = issue.pages ?? [issue.page];
+  const scanned = new Set(
+    results.pages
+      .filter((p) => numbers.includes(p.number))
+      .flatMap((p) => p.states.filter((s) => s.status === 'scanned').map((s) => s.state)),
+  );
+  if (scanned.size <= 1) return undefined;
+  if ([...scanned].every((s) => issue.states.includes(s))) return 'every state scanned';
   return statesText(issue.states);
+}
+
+/** "page 3", "pages 1, 3 and 5". */
+export function pagesText(numbers: number[]): string {
+  const n = numbers.map(String);
+  if (n.length <= 1) return `page ${n.join('')}`;
+  return `pages ${n.slice(0, -1).join(', ')} and ${n[n.length - 1] ?? ''}`;
+}
+
+/** What the site-wide issues are, for the reports. */
+export const SITE_WIDE_INTRO =
+  'Elements reported on more than one page (the same selector and HTML), such as a header logo or a footer link, are grouped here once, with the pages they are on. Fixing the shared template fixes them on every page.';
+
+/** How an issue compares with the baseline, as one sentence. */
+export function baselineText(b: IssueBaseline): string {
+  if (b.status === 'new') return 'New since the baseline scan';
+  if (b.status === 'not-compared') {
+    return 'Not compared: only on pages the baseline scan did not cover';
+  }
+  return b.newElements > 0
+    ? `Found in the baseline scan, with ${plural(b.newElements, 'new element')}`
+    : 'Found in the baseline scan';
+}
+
+/** Facts about the comparison with a baseline, for the reports. */
+export function comparisonFacts(c: Comparison): [string, string][] {
+  const facts: [string, string][] = [
+    ['Baseline scan', `${utc(c.baseline.startedAt)}, Acessivo Scanner ${c.baseline.toolVersion}`],
+    ['Pages compared', `${String(c.pages.compared)} scanned in both`],
+    ['New issues', String(c.counts.new)],
+    [
+      'Issues found before',
+      `${String(c.counts.existing)}${c.counts.newFailureElements > 0 ? `; failures have ${plural(c.counts.newFailureElements, 'new element')} in all` : ''}`,
+    ],
+    ['Fixed issues', String(c.counts.fixed)],
+  ];
+  if (c.counts.notCompared > 0) {
+    facts.push([
+      'Issues not compared',
+      `${String(c.counts.notCompared)}, on pages only in this scan`,
+    ]);
+  }
+  if (c.pages.onlyInBaseline.length > 0) {
+    facts.push(['Pages only in the baseline scan', String(c.pages.onlyInBaseline.length)]);
+  }
+  if (c.pages.onlyInCurrent.length > 0) {
+    facts.push(['Pages only in this scan', String(c.pages.onlyInCurrent.length)]);
+  }
+  for (const note of c.notes) facts.push(['Note', note]);
+  return facts;
+}
+
+/** A fixed issue, as one line. */
+export function fixedText(f: FixedIssue): string {
+  const pages =
+    f.pageUrls.length === 1 ? (f.pageUrls[0] ?? '') : `${String(f.pageUrls.length)} pages`;
+  return `${outcomeLabel(f.outcome)}: ${f.help} (${f.engine} ${f.ruleId}${f.criteria.length > 0 ? `, ${f.criteria.join(', ')}` : ', best practice'}), ${plural(f.elements, 'element')} on ${pages}`;
 }
 
 /** The browser, as one line: "Chromium 161.0.8219.4, new headless mode". */
