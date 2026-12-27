@@ -2,13 +2,16 @@ import { criterion } from '../data/wcag.js';
 import type { CriterionResult, Issue, PageResult, ScanResults } from '../model/types.js';
 import {
   criterionLabel,
+  discoveryFacts,
   footerText,
   impactLabel,
   outcomeLabel,
   plural,
+  reasonsText,
   scopeLabel,
   siteLabel,
   STATUS_LABELS,
+  templateText,
   utc,
 } from './text.js';
 
@@ -96,7 +99,8 @@ h4 { margin-top: 1.5rem; }
 }
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
 dl.facts dt { font-weight: 600; }
-dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+dl.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+li { overflow-wrap: anywhere; }
 @media (max-width: 40rem) {
   dl.facts { grid-template-columns: 1fr; }
   dl.facts dd { margin-bottom: 0.5rem; }
@@ -223,6 +227,7 @@ function pageRow(page: PageResult): string[] {
     esc(page.number),
     link(page.url, page.url),
     esc(page.title ?? ''),
+    esc(reasonsText(page)),
     result,
     page.screenshot
       ? `<a href="${fileHref(page.screenshot)}">Screenshot of page ${esc(page.number)}</a>`
@@ -310,10 +315,36 @@ ${issues.map((i) => issueHtml(i, results)).join('\n')}
 
   const pagesTable = table(
     'pages-caption',
-    'Pages in this scan',
-    ['Page', 'Address', 'Title', 'Result', 'Screenshot'],
+    'Pages in the sample',
+    ['Page', 'Address', 'Title', 'Why it was chosen', 'Result', 'Screenshot'],
     results.pages.map(pageRow),
   );
+
+  const d = results.discovery;
+  const found = facts(
+    discoveryFacts(results).map((f) => [
+      f.label,
+      f.urls
+        ? `<ul>${f.urls.map((u) => `<li>${link(u, u)}</li>`).join('')}</ul>`
+        : esc(f.text ?? ''),
+    ]),
+  );
+  const templates =
+    d.templates.length === 0
+      ? ''
+      : `<h3 id="templates">Templates found</h3>
+<p>Pages were grouped into probable templates by address and page structure, so the sample includes one page of each.</p>
+<ul>${d.templates.map((t) => `<li>${esc(templateText(t))}</li>`).join('')}</ul>`;
+  const skippedList =
+    d.skippedTotal === 0
+      ? ''
+      : `<h3 id="skipped">Pages left out</h3>
+<p>${esc(
+          d.skippedTotal > d.skipped.length
+            ? `${plural(d.skippedTotal, 'page')} left out; the first ${String(d.skipped.length)} are listed. scan.log lists all of them.`
+            : `${plural(d.skippedTotal, 'page')} left out.`,
+        )}</p>
+<ul>${d.skipped.map((s) => `<li>${link(s.url, s.url)}: ${esc(s.reason)}</li>`).join('')}</ul>`;
 
   const environment = facts([
     ['Tool', esc(`Acessivo Scanner ${results.tool.version}`)],
@@ -357,7 +388,7 @@ ${issues.map((i) => issueHtml(i, results)).join('\n')}
 <li><a href="#summary">Summary</a></li>
 <li><a href="#criteria">Success criteria</a></li>
 <li><a href="#issues">Issues by page</a></li>
-<li><a href="#pages">Pages</a></li>
+<li><a href="#pages">Pages in the sample and why</a></li>
 <li><a href="#method">Method and environment</a></li>
 </ul>
 </nav>
@@ -377,8 +408,11 @@ ${criteriaTable}
 ${results.issues.length === 0 ? '<p>No issues found by automation.</p>' : byPage}
 </section>
 <section aria-labelledby="pages">
-<h2 id="pages">Pages</h2>
+<h2 id="pages">Pages in the sample and why</h2>
+${found}
 ${pagesTable}
+${templates}
+${skippedList}
 </section>
 <section aria-labelledby="method">
 <h2 id="method">Method and environment</h2>

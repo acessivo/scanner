@@ -21,18 +21,23 @@ afterAll(async () => {
   rmSync(base, { recursive: true, force: true });
 });
 
-async function cli(argv: string[]): Promise<{ code: number; out: string[]; err: string[] }> {
+async function cli(
+  argv: string[],
+  confirm?: (question: string) => Promise<boolean>,
+): Promise<{ code: number; out: string[]; err: string[] }> {
   const out: string[] = [];
   const err: string[] = [];
   const code = await run(argv, {
     stdout: (t) => out.push(t),
     stderr: (t) => err.push(t),
     now: () => new Date('2026-12-22T12:00:00Z'),
+    ...(confirm ? { confirm } : {}),
   });
   return { code, out, err };
 }
 
 const fast = ['--delay', '0', '--wait', '0'];
+const list = [...fast, '--depth', '0'];
 
 describe('acessivo-scanner scan', () => {
   it('scans, writes the output folder and prints screen reader friendly lines', async () => {
@@ -42,11 +47,12 @@ describe('acessivo-scanner scan', () => {
       `${server.origin}/images.html`,
       '--out-base',
       base,
-      ...fast,
+      ...list,
     ]);
     expect(err).toEqual([]);
     expect(code).toBe(0);
-    expect(out[0]).toBe('Scanning 2 pages against WCAG 2.2 level AA.');
+    expect(out[0]).toMatch(/^Output folder: /);
+    expect(out[1]).toBe('Scanning 2 pages against WCAG 2.2 level AA.');
     expect(out).toContain(`Page 1 of 2: scanned, 0 issues, 0 needing review. ${server.origin}/`);
     expect(out).toContain(
       `Page 2 of 2: scanned, 2 issues, 0 needing review. ${server.origin}/images.html`,
@@ -68,7 +74,9 @@ describe('acessivo-scanner scan', () => {
     ]) {
       expect(existsSync(join(dir, file)), file).toBe(true);
     }
-    expect(readFileSync(join(dir, 'scan.log'), 'utf8')).toContain('Requested: ');
+    const log = readFileSync(join(dir, 'scan.log'), 'utf8');
+    expect(log).toContain(`Start page: ${server.origin}/`);
+    expect(log).toContain(`Sample page 2: ${server.origin}/images.html (listed to scan)`);
   });
 
   it('exits with 1 when failures reach --fail-on, and prints JSON with --json', async () => {
@@ -84,7 +92,7 @@ describe('acessivo-scanner scan', () => {
       '--formats',
       'json',
       '--no-screenshots',
-      ...fast,
+      ...list,
     ]);
     expect(result.code).toBe(1);
     const json = JSON.parse(result.out.join('\n')) as { exitCode: number; files: string[] };
@@ -100,10 +108,65 @@ describe('acessivo-scanner scan', () => {
       `${server.origin}/missing.html`,
       '--out',
       join(base, 'missing'),
-      ...fast,
+      ...list,
     ]);
     expect(code).toBe(3);
     expect(err.join('\n')).toMatch(/no page could be scanned/);
+  });
+
+  it('follows links from a start page and says why each page was chosen', async () => {
+    const out = join(base, 'crawl');
+    const result = await cli([
+      'scan',
+      `${server.origin}/`,
+      '--out',
+      out,
+      '--max-pages',
+      '4',
+      '--exclude',
+      '/forms.html',
+      '--formats',
+      'md',
+      '--no-screenshots',
+      ...fast,
+    ]);
+    expect(result.err).toEqual([]);
+    expect(result.out[0]).toBe('Finding pages from 1 start page.');
+    expect(result.out).toContain('Scanning 4 pages against WCAG 2.2 level AA.');
+    expect(result.out.some((l) => /^Found \d+ pages; the sample has 4\.$/.test(l))).toBe(true);
+    const md = readFileSync(join(out, 'report.md'), 'utf8');
+    expect(md).toContain('## Pages in the sample and why');
+    expect(md).toContain('Why: Start page; home page');
+    expect(md).toContain('Why: Accessibility statement');
+    expect(md).toContain('matched by --exclude');
+    const log = readFileSync(join(out, 'scan.log'), 'utf8');
+    expect(log).toMatch(/Skipped: .*\/private\/secret\.html \(disallowed by robots\.txt\)/);
+    expect(log).toMatch(/Sample seed: \d+/);
+  });
+
+  it('asks before ignoring robots.txt, and needs --yes without a terminal', async () => {
+    const args = ['scan', `${server.origin}/`, '--ignore-robots', ...list];
+    const none = await cli([...args, '--out', join(base, 'robots-1')]);
+    expect(none.code).toBe(2);
+    expect(none.err[0]).toMatch(/--ignore-robots needs confirmation\. Add --yes/);
+    const questions: string[] = [];
+    const declined = await cli([...args, '--out', join(base, 'robots-2')], (q) => {
+      questions.push(q);
+      return Promise.resolve(false);
+    });
+    expect(declined.code).toBe(2);
+    expect(questions[0]).toMatch(/only for sites you own or are allowed to test/);
+    expect(existsSync(join(base, 'robots-2'))).toBe(false);
+    const yes = await cli([
+      ...args,
+      '--yes',
+      '--out',
+      join(base, 'robots-3'),
+      '--formats',
+      'json',
+      '--no-screenshots',
+    ]);
+    expect(yes.code).toBe(0);
   });
 
   it('exits with 2 on invalid usage, before creating any folder', async () => {

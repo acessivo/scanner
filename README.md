@@ -2,7 +2,7 @@
 
 A command line tool and Node.js library that scans websites for accessibility issues against WCAG 2.2, 2.1 and 2.0, and maps the results to EN 301 549, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations, the Equality Act 2010, Section 508 and the ADA. Each scan writes an automated audit report (HTML, Markdown, JSON, CSV and SARIF) and manual audit guidelines to a folder.
 
-Status: early development. Version 0.x scans a list of pages with axe-core; crawling, more checks and the standards and laws mappings follow (see the [changelog](CHANGELOG.md)).
+Status: early development. Version 0.x finds pages on a site, chooses a sample and scans it with axe-core; more checks and the standards and laws mappings follow (see the [changelog](CHANGELOG.md)).
 
 ## Quick start
 
@@ -10,22 +10,25 @@ You need Node.js 24 or later.
 
 ```sh
 npx playwright install chromium
-npx @acessivo/scanner scan https://example.com/ https://example.com/contact
+npx @acessivo/scanner scan https://example.com/
 ```
 
-The first command downloads the Chromium build the scanner uses; you need it once. The scan writes a new folder in `accessibility-reports/` with:
+The first command downloads the Chromium build the scanner uses; you need it once. The scan follows links from the start page and reads the sitemap (respecting `robots.txt`), chooses up to 25 pages following [W3C WCAG-EM](https://www.w3.org/TR/WCAG-EM/) and says why each was chosen (see [how pages are found](docs/discovery.md)). It writes a new folder in `accessibility-reports/` with:
 
 - `report.html`: the report, to read in a browser.
 - `report.md`: the same report in Markdown, for issue trackers and pull requests.
 - `results.json`: every result, following [the results JSON Schema](schema/results.v1.json).
 - `issues.csv`: one row per issue and element, for spreadsheets.
 - `evidence/`: screenshots of each page and of each element with an issue.
-- `scan.log`: what was requested and what happened to each page.
+- `scan.log`: what was read, skipped and why, and what happened to each page.
 
 Useful options:
 
 - `--wcag 2.1 --level AA`: the WCAG version (2.0, 2.1 or 2.2, default 2.2) and level (A, AA or AAA, default AA).
-- `--urls-file pages.txt`: scan the URLs in a file, one per line.
+- `--max-pages 50`: scan more pages (default 25).
+- `--depth 0`: scan only the URLs given, without following links.
+- `--include '/blog/*'` and `--exclude '/shop/*'`: keep the scan to, or away from, some addresses.
+- `--urls-file pages.txt`: scan the URLs in a file, one per line, as a list.
 - `--fail-on serious`: exit with code 1 when a failure is serious or critical, to fail a build.
 - `--json`: print a summary as JSON.
 

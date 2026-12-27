@@ -1,4 +1,5 @@
 import { DEFAULT_OUTPUT_BASE } from '../output.js';
+import { DEFAULTS, PAGE_CAP } from '../scan.js';
 
 export const MAIN_HELP = `Acessivo Scanner: scan websites for accessibility issues and write audit reports.
 
@@ -22,12 +23,34 @@ https://github.com/acessivo/scanner/blob/main/RESPONSIBLE_USE.md
 
 export const SCAN_HELP = `Usage: acessivo-scanner scan <url...> [options]
 
-Scans each URL (no crawling) in headless Chromium with axe-core, and writes
-reports, screenshots and a log to a new folder.
+Finds pages by following links from the start URLs and reading the
+sitemap, chooses a sample following W3C WCAG-EM (home page, common pages,
+one page per template, navigation and footer links, then random pages),
+scans it in headless Chromium with axe-core, and writes reports,
+screenshots and a log to a new folder.
 
 What to scan:
   --urls-file <path>      Also scan the URLs in this file, one per line.
                           Blank lines and lines starting with # are skipped.
+                          With no URL on the command line, the file is
+                          scanned as a list, without following links.
+  --depth <n>             Links to follow from the start pages; 0 scans only
+                          the URLs given. Default: ${String(DEFAULTS.depth)}.
+  --max-pages <n>         Most pages to scan, start pages included (they are
+                          always scanned). Default: ${String(DEFAULTS.maxPages)}.
+  --allow-many-pages      Allow --max-pages above ${String(PAGE_CAP)}.
+  --include <pattern>     Scan only matching URLs. * matches anything.
+                          /blog/* matches paths on the start sites; a full
+                          URL pattern such as https://docs.example.com/*
+                          can name another site. Repeat for more patterns.
+  --exclude <pattern>     Never scan matching URLs. Repeat for more.
+  --sitemap <url>         Also read this sitemap. Repeat for more. By default
+                          the sitemaps in robots.txt, or /sitemap.xml.
+  --ignore-robots         Do not follow robots.txt. Only for sites you own or
+                          may test: asks for confirmation.
+  --yes, -y               Confirm --ignore-robots without asking.
+  --seed <n>              Repeat the random part of an earlier sample: the
+                          seed is in the report and scan.log.
   --wcag <version>        WCAG version: 2.0, 2.1 or 2.2. Default: 2.2.
   --level <level>         WCAG level: A, AA or AAA. Default: AA.
   --best-practices        Also run best-practice rules, reported apart
@@ -62,8 +85,13 @@ Exit codes:
   2  Invalid command or options.
   3  The scan could not complete, for example no page could be loaded.
 
-Example:
-  acessivo-scanner scan https://example.com/ https://example.com/contact --fail-on serious
+Links that look like actions (log out, delete, unsubscribe) and files
+(PDF, images) are never loaded as pages. Forms are never submitted.
+
+Examples:
+  acessivo-scanner scan https://example.com/ --fail-on serious
+  acessivo-scanner scan https://example.com/ --max-pages 50 --exclude '/shop/*'
+  acessivo-scanner scan https://example.com/a https://example.com/b --depth 0
 `;
 
 export function helpFor(topic?: string): string {

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Script page: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main"></main>
+    <!-- Its only link is added by this script, to test reading links after scripts run. -->
+    <script>
+      document.getElementById('main').innerHTML =
+        '<h1>Script page</h1><p><a href="/spa-child.html">Script child page</a></p>';
+    </script>
+  </body>
+</html>

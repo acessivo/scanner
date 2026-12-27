@@ -1,0 +1,9 @@
+# Every other crawler is kept out; the scanner's own group wins over "*".
+User-agent: *
+Disallow: /
+
+User-agent: AcessivoScanner
+Disallow: /private/
+Allow: /
+
+Sitemap: {{origin}}/sitemap.xml

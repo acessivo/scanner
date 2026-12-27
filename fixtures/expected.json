@@ -5,5 +5,12 @@
   "/contrast.html": ["color-contrast"],
   "/forms.html": ["autocomplete-valid", "label", "select-name"],
   "/links.html": ["button-name", "link-name"],
-  "/no-title-no-lang.html": ["document-title", "html-has-lang"]
+  "/no-title-no-lang.html": ["document-title", "html-has-lang"],
+  "/blog/": [],
+  "/blog/post-1.html": [],
+  "/blog/post-2.html": [],
+  "/blog/post-3.html": [],
+  "/orphan.html": [],
+  "/spa.html": [],
+  "/spa-child.html": []
 }

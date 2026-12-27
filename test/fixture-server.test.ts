@@ -30,6 +30,13 @@ describe('fixture server', () => {
     expect(svg.headers.get('content-type')).toBe('image/svg+xml');
   });
 
+  it('names its own origin in robots.txt and the sitemap', async () => {
+    const robots = await (await fetch(`${server.origin}/robots.txt`)).text();
+    expect(robots).toContain(`Sitemap: ${server.origin}/sitemap.xml`);
+    const sitemap = await (await fetch(`${server.origin}/sitemap.xml`)).text();
+    expect(sitemap).toContain(`<loc>${server.origin}/orphan.html</loc>`);
+  });
+
   it('answers 404 for a missing page', async () => {
     const res = await fetch(`${server.origin}/missing.html`);
     expect(res.status).toBe(404);
@@ -48,10 +55,11 @@ describe('expected results', () => {
     readFileSync(new URL('../fixtures/expected.json', import.meta.url), 'utf8'),
   ) as Record<string, string[]>;
 
-  it('lists every page of the fixture site', () => {
-    const pages = readdirSync(fixtureRoot)
-      .filter((f) => f.endsWith('.html'))
-      .map((f) => (f === 'index.html' ? '/' : `/${f}`))
+  it('lists every page of the fixture site, except the ones robots.txt disallows', () => {
+    const pages = readdirSync(fixtureRoot, { recursive: true, encoding: 'utf8' })
+      .map((f) => f.replaceAll('\\', '/'))
+      .filter((f) => f.endsWith('.html') && !f.startsWith('private/'))
+      .map((f) => `/${f.replace(/(^|\/)index\.html$/, '$1')}`)
       .sort();
     expect(Object.keys(expected).sort()).toEqual(pages);
   });
