@@ -38,5 +38,10 @@ export default defineConfig(
     files: ['**/*.mjs', '**/*.js'],
     extends: [tseslint.configs.disableTypeChecked],
   },
+  {
+    // Scripts of the fixture site run in the browser.
+    files: ['fixtures/site/**/*.js'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
   prettier,
 );

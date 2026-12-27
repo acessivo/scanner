@@ -19,6 +19,18 @@ export async function pageScreenshot(page: Page, outDir: string, name: string): 
   return rel;
 }
 
+/** Writes a screenshot of what is on screen and returns its path relative to outDir. */
+export async function viewportScreenshot(
+  page: Page,
+  outDir: string,
+  name: string,
+): Promise<string> {
+  const rel = `evidence/${name}.png`;
+  await mkdir(join(outDir, 'evidence'), { recursive: true });
+  await page.screenshot({ path: join(outDir, rel), timeout: 15_000 });
+  return rel;
+}
+
 /**
  * Screenshots one element with a visible outline and some space around it.
  * Returns undefined when the element cannot be found or has no size, for

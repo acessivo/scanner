@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Banner without keyboard support: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        background: #ffffff;
+        border-top: 2px solid #1a1a1a;
+      }
+      .choice {
+        display: inline-block;
+        padding: 0.5rem;
+        border: 1px solid #1a1a1a;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>A page whose banner only works with a mouse</h1>
+      <p><a href="/">Home</a></p>
+    </main>
+    <!-- Known issues for the banner checks: consent-keyboard-reach and consent-keyboard-dismiss (2.1.1): the choices cannot be focused. -->
+    <div class="bar" data-fixture-banner>
+      <p>This website uses cookies.</p>
+      <span class="choice" role="button" data-fixture-choice="accept">Accept all</span>
+      <span class="choice" role="button" data-fixture-choice="reject">Reject all</span>
+    </div>
+    <script src="/consent/consent.js"></script>
+  </body>
+</html>

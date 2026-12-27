@@ -15,7 +15,7 @@ export type MergedIssue = Omit<StateIssue, 'nodes'> & {
 };
 
 function issueKey(i: StateIssue): string {
-  return [i.engine, i.ruleId, i.outcome].join('\u0000');
+  return [i.engine, i.ruleId, i.outcome, i.component ?? ''].join('\u0000');
 }
 
 /**

@@ -4,6 +4,8 @@ import {
   criterionLabel,
   discoveryFacts,
   BLOCKED_ADVICE,
+  componentLabel,
+  consentFacts,
   browserText,
   environmentFacts,
   footerText,
@@ -220,6 +222,9 @@ ${facts([
   ['Outcome', `<span class="status-${issue.outcome}">${esc(outcomeLabel(issue.outcome))}</span>`],
   ['Impact', esc(impactLabel(issue.impact))],
   ...(foundIn ? ([['Found in', esc(foundIn)]] as [string, string][]) : []),
+  ...(issue.component
+    ? ([['Part of', esc(componentLabel(issue.component))]] as [string, string][])
+    : []),
   ['Success criteria', criteria],
   ['Rule', link(`${issue.engine} ${issue.ruleId}`, issue.helpUrl)],
   ['What it checks', esc(issue.description)],
@@ -394,6 +399,16 @@ ${issues.map((i) => issueHtml(i, results)).join('\n')}
     ),
     ['Browser', esc(browserText(results))],
     ...environmentFacts(results).map(([label, text]) => [label, esc(text)] as [string, string]),
+    ...consentFacts(results).map(([label, text]) => [label, esc(text)] as [string, string]),
+    ...results.consent
+      .filter((c) => c.screenshot)
+      .map(
+        (c) =>
+          [
+            `Cookie banner screenshot, ${STATE_LABELS[c.state].toLowerCase()}`,
+            `<a href="${fileHref(c.screenshot ?? '')}">Screenshot of the page with the cookie banner showing</a>`,
+          ] as [string, string],
+      ),
     ['User agent', `<code>${esc(results.browser.userAgent)}</code>`],
     ...results.settings.states.map(
       (state) =>

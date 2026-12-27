@@ -4,6 +4,8 @@ import {
   criterionLabel,
   discoveryFacts,
   BLOCKED_ADVICE,
+  componentLabel,
+  consentFacts,
   browserText,
   environmentFacts,
   footerText,
@@ -81,6 +83,7 @@ function issueDetails(issue: Issue, results: ScanResults): string[] {
   lines.push(`- Impact: ${impactLabel(issue.impact)}`);
   const foundIn = foundInText(issue, results);
   if (foundIn) lines.push(`- Found in: ${foundIn}`);
+  if (issue.component) lines.push(`- Part of: ${componentLabel(issue.component)}`);
   if (issue.criteria.length > 0) {
     lines.push(
       `- Success criteria: ${issue.criteria
@@ -238,6 +241,12 @@ export function renderMarkdown(results: ScanResults): string {
   }
   out.push(`- Browser: ${mdText(browserText(results))}`);
   for (const [label, text] of environmentFacts(results)) out.push(`- ${label}: ${mdText(text)}`);
+  for (const [label, text] of consentFacts(results)) out.push(`- ${label}: ${mdText(text)}`);
+  for (const c of results.consent.filter((r) => r.screenshot)) {
+    out.push(
+      `- Screenshot of the cookie banner, ${STATE_LABELS[c.state].toLowerCase()}: ${mdFile(c.screenshot ?? '', c.screenshot ?? '')}`,
+    );
+  }
   out.push(`- User agent: ${mdCode(results.browser.userAgent)}`);
   for (const state of results.settings.states) {
     const ua =

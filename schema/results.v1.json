@@ -12,6 +12,7 @@
     "browser",
     "settings",
     "discovery",
+    "consent",
     "startedAt",
     "finishedAt",
     "disclaimer",
@@ -72,6 +73,7 @@
         "locale",
         "timezone",
         "scroll",
+        "consent",
         "timeoutMs",
         "waitAfterLoadMs",
         "delayMs",
@@ -96,6 +98,16 @@
         "locale": { "type": "string", "minLength": 1 },
         "timezone": { "type": "string", "minLength": 1 },
         "scroll": { "type": "boolean" },
+        "consent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "dismiss"],
+          "properties": {
+            "mode": { "enum": ["reject", "accept", "hide", "leave"] },
+            "selector": { "type": "string" },
+            "dismiss": { "type": "array", "items": { "type": "string" } }
+          }
+        },
         "timeoutMs": { "type": "integer", "minimum": 1 },
         "waitAfterLoadMs": { "type": "integer", "minimum": 0 },
         "delayMs": { "type": "integer", "minimum": 0 },
@@ -104,6 +116,7 @@
       }
     },
     "discovery": { "$ref": "#/$defs/discovery" },
+    "consent": { "type": "array", "items": { "$ref": "#/$defs/consentRecord" } },
     "startedAt": { "type": "string", "format": "date-time" },
     "finishedAt": { "type": "string", "format": "date-time" },
     "disclaimer": { "type": "string", "minLength": 1 },
@@ -206,6 +219,39 @@
         "states": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/pageState" } },
         "failures": { "type": "integer", "minimum": 0 },
         "needsReview": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "consentRecord": {
+      "description": "The cookie banner found in one state, and how it was dealt with.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "page", "found", "dismissedBy", "popups"],
+      "properties": {
+        "state": { "$ref": "#/$defs/stateName" },
+        "page": { "type": "integer", "minimum": 1 },
+        "found": { "type": "boolean" },
+        "platform": { "type": "string" },
+        "how": { "enum": ["platform", "heuristic"] },
+        "tcf": { "type": "boolean" },
+        "selector": { "type": "string" },
+        "screenshot": { "$ref": "#/$defs/relativePath" },
+        "modal": { "type": "boolean" },
+        "tabStops": { "type": ["integer", "null"], "minimum": 1 },
+        "dismissedBy": { "enum": ["keyboard", "click", "function", "hidden", "left", "none"] },
+        "control": { "type": "string" },
+        "note": { "type": "string" },
+        "popups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "closedBy"],
+            "properties": {
+              "selector": { "type": "string" },
+              "closedBy": { "enum": ["keyboard", "click", "still open"] }
+            }
+          }
+        }
       }
     },
     "stateName": { "enum": ["desktop", "mobile", "dark", "reduced-motion", "forced-colors"] },
@@ -325,6 +371,7 @@
         "page": { "type": "integer", "minimum": 1 },
         "pageUrl": { "type": "string" },
         "states": { "$ref": "#/$defs/stateNames" },
+        "component": { "enum": ["consent banner", "pop-up"] },
         "description": { "type": "string" },
         "help": { "type": "string" },
         "helpUrl": { "type": "string" },

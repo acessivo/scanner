@@ -88,6 +88,30 @@ describe('parseCommand', () => {
     expect(await parseCommand(['scan', 'https://a.example/'])).not.toHaveProperty('states');
   });
 
+  it('reads the cookie banner options', async () => {
+    const cmd = await parseCommand([
+      'scan',
+      'https://a.example/',
+      '--consent',
+      'Hide',
+      '--consent-selector',
+      '#no-thanks',
+      '--dismiss',
+      '.close',
+      '--dismiss',
+      '#x',
+    ]);
+    expect(cmd).toMatchObject({
+      consent: 'hide',
+      consentSelector: '#no-thanks',
+      dismiss: ['.close', '#x'],
+    });
+    expect(await parseCommand(['scan', 'https://a.example/'])).toMatchObject({
+      consent: 'reject',
+      dismiss: [],
+    });
+  });
+
   it('reads a file of URLs', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'acessivo-args-'));
     try {
@@ -111,6 +135,7 @@ describe('parseCommand', () => {
     [['scan', 'https://a.example/', '--viewport', 'wide']],
     [['scan', 'https://a.example/', '--states', 'tablet']],
     [['scan', 'https://a.example/', '--states', ',']],
+    [['scan', 'https://a.example/', '--consent', 'ignore']],
     [['scan', 'https://a.example/', '--unknown']],
     [['scan', 'https://a.example/', '--out', 'a', '--out-base', 'b']],
     [['crawl', 'https://a.example/']],

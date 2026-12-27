@@ -12,6 +12,16 @@ When you change it:
 2. Update `lastReviewed`.
 3. Run `npm test`: the tests check the number of criteria per version and level against the published totals.
 
+## Cookie banners
+
+`data/consent.json` lists the consent management platforms the scanner recognises (banner, reject and accept controls, documented functions, paid alternatives to consent) and the words used to recognise banners and their choices in seven languages.
+
+When you change it:
+
+1. Cite the platform's own documentation where it exists, and otherwise a maintained rule set (DuckDuckGo autoconsent or Consent-O-Matic), in the platform's `sources`.
+2. Update `lastReviewed`.
+3. Run `npm test`: the tests check that every platform has a banner, sources and choices, and that every language has its three word lists.
+
 ## axe-core rule mapping
 
 `data/axe-rules.json` maps each axe-core rule to the success criteria it tests. It is generated from the tags of the installed axe-core version; do not edit it by hand.

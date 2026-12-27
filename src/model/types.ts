@@ -5,7 +5,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.4';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.5';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -55,6 +55,39 @@ export interface StateInfo {
   userAgent: string;
 }
 
+/** What to do with cookie banners (SCANNER.md section 5). */
+export type ConsentMode = 'reject' | 'accept' | 'hide' | 'leave';
+
+/** What happened with the cookie banner in one state. */
+export interface ConsentRecord {
+  state: StateName;
+  /** The page the banner was audited on: the first page scanned in the state. */
+  page: number;
+  found: boolean;
+  /** The consent management platform, when known. */
+  platform?: string;
+  /** How the banner was found: a known platform, or by its look. */
+  how?: 'platform' | 'heuristic';
+  /** The page has the IAB Transparency and Consent Framework API. */
+  tcf?: boolean;
+  /** The banner's selector; parts inside an iframe are joined with " >>> ". */
+  selector?: string;
+  /** Path of a screenshot of the page with the banner showing. */
+  screenshot?: string;
+  /** The banner covers or blocks the page. */
+  modal?: boolean;
+  /** Presses of Tab from the start of the page to reach the banner; null when it was not reached. */
+  tabStops?: number | null;
+  /** How the banner was dealt with. */
+  dismissedBy: 'keyboard' | 'click' | 'function' | 'hidden' | 'left' | 'none';
+  /** The label of the control used. */
+  control?: string;
+  /** Why the scanner fell back to hiding the banner, and other remarks. */
+  note?: string;
+  /** Pop-ups closed with --dismiss on this page, and how. */
+  popups: { selector: string; closedBy: 'keyboard' | 'click' | 'still open' }[];
+}
+
 export interface ScanSettings {
   wcagVersion: WcagVersion;
   level: WcagLevel;
@@ -70,6 +103,8 @@ export interface ScanSettings {
   timezone: string;
   /** Whether pages were scrolled through after loading, to load lazy content. */
   scroll: boolean;
+  /** Cookie banners: what to do with them, the control to use, and pop-up close controls. */
+  consent: { mode: ConsentMode; selector?: string; dismiss: string[] };
   timeoutMs: number;
   waitAfterLoadMs: number;
   delayMs: number;
@@ -124,6 +159,8 @@ export interface Issue {
   pageUrl: string;
   /** The states in which the issue was found: every state of its elements. */
   states: StateName[];
+  /** Set when the issue is in a cookie banner or a pop-up rather than the page itself. */
+  component?: 'consent banner' | 'pop-up';
   description: string;
   help: string;
   helpUrl: string;
@@ -228,6 +265,8 @@ export interface ScanResults {
   settings: ScanSettings;
   /** How the pages were found and chosen. */
   discovery: DiscoveryInfo;
+  /** The cookie banner found in each state, and how it was dealt with. */
+  consent: ConsentRecord[];
   startedAt: string;
   finishedAt: string;
   disclaimer: string;

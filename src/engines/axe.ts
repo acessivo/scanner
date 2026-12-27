@@ -74,10 +74,23 @@ export interface AxePageResult {
 }
 
 /** Runs the given axe-core rules on a loaded page. */
-export async function runAxe(page: Page, rules: string[]): Promise<AxePageResult> {
+/**
+ * Part of a page for axe-core: a selector, or a path of selectors through
+ * iframes (the iframe first).
+ */
+export type AxeTarget = string | string[];
+
+export async function runAxe(
+  page: Page,
+  rules: string[],
+  context: { include?: AxeTarget; exclude?: AxeTarget[] } = {},
+): Promise<AxePageResult> {
   // Options are set in one call: AxeBuilder.options() replaces what
   // withRules() would set, so runOnly goes here.
-  const results = await new AxeBuilder({ page })
+  const builder = new AxeBuilder({ page });
+  if (context.include) builder.include(context.include);
+  for (const target of context.exclude ?? []) builder.exclude(target);
+  const results = await builder
     .options({
       runOnly: { type: 'rule', values: rules },
       xpath: true,
@@ -107,6 +120,7 @@ export function placeIssues(
       issue.outcome,
       issue.criteria,
       pageUrl,
+      issue.component,
     );
     return {
       ...issue,

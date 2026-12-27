@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 import { describe, expect, it } from 'vitest';
 
+import { consentData } from '../browser/consent.js';
 import { axeRule, axeRulesData, selectAxeRules } from './axe-rules.js';
 import {
   compareCriteria,
@@ -115,6 +116,36 @@ describe('axe-core rule mapping', () => {
       const ids = selectAxeRules({ version: v, level: 'AAA', bestPractices: true });
       expect(ids).not.toContain('duplicate-id');
       expect(ids).not.toContain('p-as-heading');
+    }
+  });
+});
+
+describe('cookie banner data', () => {
+  const data = consentData();
+
+  it('has a review date and sources', () => {
+    expect(data.lastReviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(data.sources.length).toBeGreaterThan(0);
+  });
+
+  it('gives every platform a banner, choices and sources', () => {
+    const ids = data.platforms.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of data.platforms) {
+      expect(p.banner, p.id).not.toBe('');
+      expect(p.sources.length, p.id).toBeGreaterThan(0);
+      for (const url of p.sources) expect(url, p.id).toMatch(/^https:\/\//);
+      expect((p.reject ?? []).length + (p.accept ?? []).length, p.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('has the three word lists for every language, in lower case', () => {
+    expect(Object.keys(data.words).sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'nl', 'pt']);
+    for (const [lang, w] of Object.entries(data.words)) {
+      for (const list of [w.banner, w.reject, w.accept]) {
+        expect(list.length, lang).toBeGreaterThan(0);
+        for (const word of list) expect(word, lang).toBe(word.toLowerCase());
+      }
     }
   });
 });

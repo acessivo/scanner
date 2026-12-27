@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>After the banner: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>A later page</h1>
+      <p>
+        Writes the stored consent choice into the title, so the tests can check it carried over.
+      </p>
+    </main>
+    <script>
+      const stored = /(?:^|; )fixture_consent=([^;]*)/.exec(document.cookie);
+      document.title = 'fixture_consent=' + (stored ? stored[1] : 'none');
+    </script>
+  </body>
+</html>

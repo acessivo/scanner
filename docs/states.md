@@ -12,7 +12,7 @@ A page can look and behave differently on a phone, in a dark colour scheme, with
 
 Choose the extra states with `--states`, comma separated: `--states mobile,dark`, `--states all` for every state, or `--states none` for desktop only. In the library, use the `states` option, for example `states: ['mobile', 'dark']`; `states: []` scans desktop only.
 
-Every state uses the same locale and time zone (see [the browser](browser.md)). Each state is a new browser context with its own cookies and storage. Every state is one more load of each page, so a scan in three states makes three times as many requests and takes about three times as long. The delay between page loads (`--delay`) applies to every load.
+Every state uses the same locale and time zone (see [the browser](browser.md)). Each state has its own browser context, with its own cookies and storage, for the whole scan: its first page meets the cookie banner and answers it, and later pages of the state keep that choice (see [cookie banners](consent.md)). Every state is one more load of each page, so a scan in three states makes three times as many requests and takes about three times as long. The delay between page loads (`--delay`) applies to every load.
 
 ## How results are reported
 

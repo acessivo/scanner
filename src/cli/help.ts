@@ -49,7 +49,8 @@ What to scan:
                           the sitemaps in robots.txt, or /sitemap.xml.
   --ignore-robots         Do not follow robots.txt. Only for sites you own or
                           may test: asks for confirmation.
-  --yes, -y               Confirm --ignore-robots without asking.
+  --yes, -y               Confirm --ignore-robots or --consent accept without
+                          asking.
   --seed <n>              Repeat the random part of an earlier sample: the
                           seed is in the report and scan.log.
   --wcag <version>        WCAG version: 2.0, 2.1 or 2.2. Default: 2.2.
@@ -96,6 +97,18 @@ Browser and politeness:
                           differently. Needs a display (xvfb-run on servers).
   --no-scroll             Do not scroll through pages to load lazy content.
 
+Cookie banners and pop-ups:
+  --consent <mode>        What to do with cookie banners, after auditing the
+                          banner once per state: reject (answer as a visitor
+                          who declines), accept (asks for confirmation),
+                          hide (remove without answering) or leave (audit
+                          every page with it showing). Default: reject.
+  --consent-selector <css>
+                          The banner control to activate, for banners the
+                          scanner does not recognise.
+  --dismiss <css>         Close control of another pop-up (newsletter,
+                          survey) to close after auditing it. Repeat for more.
+
 Results:
   --fail-on <impact>      Exit with code 1 when a WCAG failure has this impact
                           or worse: critical, serious, moderate or minor.
@@ -107,7 +120,9 @@ Exit codes:
   3  The scan could not complete, for example no page could be loaded.
 
 Links that look like actions (log out, delete, unsubscribe) and files
-(PDF, images) are never loaded as pages. Forms are never submitted.
+(PDF, images) are never loaded as pages. Forms are never submitted, and
+no control is activated apart from the cookie banner choice and the
+--dismiss close controls.
 Pages that answer 403 or 429, or that show a bot challenge, are marked
 blocked and not audited; challenges are never solved.
 

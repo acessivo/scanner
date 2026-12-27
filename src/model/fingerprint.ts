@@ -38,8 +38,10 @@ export function issueFingerprint(
   outcome: string,
   criteria: string[],
   pageUrl: string,
+  component?: string,
 ): string {
-  return hash([engine, ruleId, outcome, criteria.join(','), urlPath(pageUrl)]);
+  const parts = [engine, ruleId, outcome, criteria.join(','), urlPath(pageUrl)];
+  return hash(component ? [...parts, component] : parts);
 }
 
 /** Stable identity of one element of an issue across scans. */

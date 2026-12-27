@@ -17,9 +17,10 @@ An accessibility report is only useful if it describes the page people actually 
 
 1. Load the page and wait for the load event, then for the network to go quiet (at most 5 seconds, since some pages never do).
 2. Check whether the page is blocked (see below).
-3. Scroll down one screen at a time to the end of the page (at most 40 screens, for endless lists), waiting for the page to render at each step, then back to the top, and wait for the network again. Lazily loaded images and sections are then in the page when it is checked. `--no-scroll` turns this off.
-4. Wait `--wait` seconds (default 0.5) for scripts to finish.
-5. Run the rule engine.
+3. On the first page of each state, audit and answer the cookie banner; on other pages, answer it again if it shows (see [cookie banners](consent.md)).
+4. Scroll down one screen at a time to the end of the page (at most 40 screens, for endless lists), waiting for the page to render at each step, then back to the top, and wait for the network again. Lazily loaded images and sections are then in the page when it is checked. `--no-scroll` turns this off.
+5. Wait `--wait` seconds (default 0.5) for scripts to finish.
+6. Run the rule engine.
 
 ## Blocked pages
 

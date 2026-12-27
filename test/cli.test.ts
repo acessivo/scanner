@@ -170,6 +170,21 @@ describe('acessivo-scanner scan', () => {
     expect(yes.code).toBe(0);
   });
 
+  it('asks before accepting cookie banners, and needs --yes without a terminal', async () => {
+    const args = ['scan', `${server.origin}/consent/after.html`, '--consent', 'accept', ...list];
+    const none = await cli([...args, '--out', join(base, 'accept-1')]);
+    expect(none.code).toBe(2);
+    expect(none.err[0]).toMatch(/--consent accept needs confirmation\. Add --yes/);
+    expect(existsSync(join(base, 'accept-1'))).toBe(false);
+    const questions: string[] = [];
+    const declined = await cli([...args, '--out', join(base, 'accept-2')], (q) => {
+      questions.push(q);
+      return Promise.resolve(false);
+    });
+    expect(declined.code).toBe(2);
+    expect(questions[0]).toMatch(/give consent on your behalf/);
+  });
+
   it.each([
     ['--locale', 'not a tag'],
     ['--timezone', 'Mars/Olympus'],

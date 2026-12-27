@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Consent or pay banner: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      #didomi-notice {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 1rem;
+        background: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="main">
+      <h1>A page whose banner asks visitors to accept or pay</h1>
+    </main>
+    <div id="didomi-host">
+      <div id="didomi-notice" data-fixture-banner>
+        <p>Accept cookies, or subscribe to read without them.</p>
+        <button id="didomi-notice-agree-button" type="button" data-fixture-choice="accept">
+          Accept
+        </button>
+        <button id="didomi-notice-disagree-button" type="button" data-fixture-choice="paid">
+          Subscribe for €2 a month
+        </button>
+      </div>
+    </div>
+    <script src="/consent/consent.js"></script>
+  </body>
+</html>

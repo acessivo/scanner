@@ -1,5 +1,6 @@
 import { criterion, criterionName } from '../data/wcag.js';
 import type {
+  ConsentRecord,
   CriterionStatus,
   Impact,
   Issue,
@@ -71,6 +72,65 @@ export function environmentFacts(results: ScanResults): [string, string][] {
         : 'Off (--no-scroll): lazy content below the first screen may be missing.',
     ],
   ];
+}
+
+const CONSENT_MODE_TEXT = {
+  reject: 'Answered as a visitor who declines would (--consent reject).',
+  accept:
+    'Accepted on behalf of the person running the scan (--consent accept), so content that needs consent was loaded.',
+  hide: 'Hidden without being answered (--consent hide). Pages were checked with the banner removed, which only approximates what visitors get.',
+  leave:
+    'Left in place on every page (--consent leave). The banner was audited once per state and left out of the page audits.',
+} as const;
+
+const DISMISSED_TEXT: Record<ConsentRecord['dismissedBy'], string> = {
+  keyboard: 'answered with the keyboard',
+  click: 'answered with a click, after focusing the choice and pressing Enter did not work',
+  function: "answered through the platform's own function",
+  hidden: 'hidden without being answered',
+  left: 'left in place',
+  none: 'not touched',
+};
+
+/** What happened with the cookie banner in one state, as one sentence. */
+export function consentRecordText(c: ConsentRecord): string {
+  if (!c.found) return `No cookie banner found on page ${String(c.page)}.`;
+  const who = c.platform
+    ? `${c.platform} banner`
+    : `Cookie banner found by its look${c.tcf ? ' (the page has the IAB TCF API)' : ''}`;
+  const parts = [`${who} on page ${String(c.page)} (${c.selector ?? 'unknown element'})`];
+  parts.push(`${DISMISSED_TEXT[c.dismissedBy]}${c.control ? ` ("${c.control}")` : ''}`);
+  if (c.tabStops !== undefined) {
+    parts.push(
+      c.tabStops === null
+        ? 'not reached with the Tab key'
+        : `reached with ${plural(c.tabStops, 'press', 'presses')} of Tab`,
+    );
+  }
+  if (c.modal) parts.push('it covers or blocks the page');
+  return `${parts.join('; ')}.${c.note ? ` Note: ${c.note}.` : ''}`;
+}
+
+/** The cookie banner facts for the "Method and environment" section. */
+export function consentFacts(results: ScanResults): [string, string][] {
+  const { consent } = results.settings;
+  const facts: [string, string][] = [['Cookie banners', CONSENT_MODE_TEXT[consent.mode]]];
+  if (consent.selector) facts.push(['Banner control given', consent.selector]);
+  for (const c of results.consent) {
+    facts.push([`Cookie banner, ${STATE_LABELS[c.state].toLowerCase()}`, consentRecordText(c)]);
+    for (const p of c.popups) {
+      facts.push([
+        `Pop-up, ${STATE_LABELS[c.state].toLowerCase()}`,
+        `${p.selector}: ${p.closedBy === 'still open' ? 'could not be closed' : `closed with ${p.closedBy === 'keyboard' ? 'the keyboard' : 'a click'}`}.`,
+      ]);
+    }
+  }
+  return facts;
+}
+
+/** "Cookie banner" or "Pop-up", for issues that are not in the page itself. */
+export function componentLabel(component: 'consent banner' | 'pop-up'): string {
+  return component === 'consent banner' ? 'Cookie banner (audited once per state)' : 'Pop-up';
 }
 
 /** How the browser was set up for a state, as one sentence fragment. */
