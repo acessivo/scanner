@@ -95,6 +95,15 @@ Browser and politeness:
   --headed                Show the browser window instead of running
                           headless, for sites that treat headless browsers
                           differently. Needs a display (xvfb-run on servers).
+  --stealth               Remove the remaining signs of automation, through
+                          the optional playwright-extra and
+                          puppeteer-extra-plugin-stealth packages. Only for
+                          sites you own or may test whose bot protection
+                          blocks the scanner. Asks for confirmation. Keeps
+                          the AcessivoScanner user agent and robots.txt.
+  --browser-plugin <name> Load a playwright-extra plugin by package name
+                          (repeatable). Asks for confirmation. Plugins that
+                          solve CAPTCHAs are refused.
   --no-scroll             Do not scroll through pages to load lazy content.
 
 Cookie banners and pop-ups:

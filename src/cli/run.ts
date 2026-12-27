@@ -37,6 +37,8 @@ export interface Io {
 const ACCEPT_QUESTION =
   'You asked to accept cookie banners. The scanner will give consent on your behalf on every site scanned, and trackers will load. Continue? Type yes or no:';
 
+const STEALTH_QUESTION =
+  'You asked to hide signs of automation from the sites scanned (--stealth or --browser-plugin). Do this only for sites you own or are allowed to test, whose bot protection blocks the scanner. Continue? Type yes or no:';
 const IGNORE_ROBOTS_QUESTION =
   'You asked to ignore robots.txt. Do this only for sites you own or are allowed to test. Continue? Type yes or no:';
 
@@ -124,12 +126,18 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
     ...(cmd.locale === undefined ? {} : { locale: cmd.locale }),
     ...(cmd.timezone === undefined ? {} : { timezone: cmd.timezone }),
     ...(cmd.browserChannel === undefined ? {} : { browserChannel: cmd.browserChannel }),
+    browserPlugins: cmd.browserPlugins,
   });
   const confirmations: [boolean, string, string][] = [
     [
       cmd.ignoreRobots,
       '--ignore-robots needs confirmation. Add --yes to confirm that you own the site or are allowed to test it.',
       IGNORE_ROBOTS_QUESTION,
+    ],
+    [
+      cmd.stealth || cmd.browserPlugins.length > 0,
+      '--stealth and --browser-plugin need confirmation. Add --yes to confirm that you own the site or are allowed to test it.',
+      STEALTH_QUESTION,
     ],
     [
       cmd.consent === 'accept',
@@ -220,6 +228,8 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   if (cmd.timezone !== undefined) options.timezone = cmd.timezone;
   if (cmd.browserChannel !== undefined) options.browserChannel = cmd.browserChannel;
   options.headed = cmd.headed;
+  if (cmd.stealth) options.stealth = true;
+  if (cmd.browserPlugins.length > 0) options.browserPlugins = cmd.browserPlugins;
   options.scroll = cmd.scroll;
   options.consent = cmd.consent;
   options.dismiss = cmd.dismiss;

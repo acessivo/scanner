@@ -5,7 +5,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.6';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.7';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -114,12 +114,19 @@ export interface ScanSettings {
 
 export interface BrowserInfo {
   name: string;
-  /** Playwright channel: "chromium" (the bundled build), "chrome" or "msedge". */
+  /**
+   * Playwright channel: "chromium" (the bundled build), "chrome" or
+   * "msedge"; "custom" when a library user started the browser.
+   */
   channel: string;
   version: string;
   /** false when the browser ran in a visible window (--headed). */
   headless: boolean;
   userAgent: string;
+  /** The stealth plugin was loaded (--stealth). */
+  stealth: boolean;
+  /** playwright-extra and the plugins it loaded, with their versions; empty without plugins. */
+  plugins: { name: string; version: string }[];
 }
 
 export interface EngineInfo {

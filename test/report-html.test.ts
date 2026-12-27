@@ -105,6 +105,8 @@ describe('renderHtml', () => {
         version: '1',
         headless: true,
         userAgent: 'x',
+        stealth: false,
+        plugins: [],
       },
       settings: {
         wcagVersion: '2.2',

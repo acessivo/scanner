@@ -9,7 +9,9 @@ import { AXE_ENGINE, axeVersion, placeIssues } from './engines/axe.js';
 import type { PageIssue } from './engines/axe.js';
 import { CONSENT_MODES, consentData } from './browser/consent.js';
 import { OWN_ENGINE, OWN_RULES, ownRule } from './checks/rules.js';
-import { FirstPageGate, scanPageInState } from './page-scan.js';
+import { checkPluginNames, withPlugins } from './browser/plugins.js';
+import type { PluginInfo } from './browser/plugins.js';
+import { errorMessage, FirstPageGate, scanPageInState } from './page-scan.js';
 import type { PageScanEnv, StateSession } from './page-scan.js';
 import {
   contextOptions,
@@ -96,6 +98,24 @@ export interface ScanOptions {
   browserChannel?: string;
   /** Run the browser in a visible window instead of headless. Default false. */
   headed?: boolean;
+  /**
+   * Load playwright-extra with puppeteer-extra-plugin-stealth, both optional
+   * peer dependencies, to remove the remaining signs of automation. Only for
+   * sites you own or may test whose bot protection blocks the scanner. The
+   * scanner keeps its own user agent (with its name) and languages.
+   */
+  stealth?: boolean;
+  /**
+   * Other playwright-extra plugins to load, by package name. Plugins that
+   * solve CAPTCHAs are refused.
+   */
+  browserPlugins?: string[];
+  /**
+   * Starts the browser instead of the scanner, for example a remote browser
+   * or your own playwright-extra set-up. The scanner closes it at the end.
+   * Cannot be combined with browserChannel, headed, stealth or browserPlugins.
+   */
+  launch?: () => Promise<Browser>;
   /** Scroll through each page after it loads, to load lazy content. Default true. */
   scroll?: boolean;
   /**
@@ -322,17 +342,53 @@ function browserChannel(
 
 const BROWSER_NAMES = { chromium: 'Chromium', chrome: 'Google Chrome', msedge: 'Microsoft Edge' };
 
+/** Checks that a library launcher is not combined with the scanner's own browser options. */
+function checkLauncherOptions(options: ScanOptions): void {
+  checkPluginNames(options.browserPlugins ?? []);
+  if (!options.launch) return;
+  const mixed = (
+    [
+      ['browserChannel', options.browserChannel !== undefined],
+      ['headed', options.headed === true],
+      ['stealth', options.stealth === true],
+      ['browserPlugins', (options.browserPlugins ?? []).length > 0],
+    ] as const
+  ).filter(([, set]) => set);
+  if (mixed.length > 0) {
+    throw new UsageError(
+      `launch cannot be combined with ${mixed.map(([n]) => n).join(', ')}: set them up in your own launcher.`,
+    );
+  }
+}
+
+async function ownLauncher(start: () => Promise<Browser>): Promise<Browser> {
+  try {
+    return await start();
+  } catch (err) {
+    throw new ScanError(`Your browser launcher failed: ${errorMessage(err)}`);
+  }
+}
+
 /**
  * Starts the full browser. With the "chromium" channel Playwright runs the
  * new headless mode of the full Chromium build, not the headless shell.
+ * With stealth or plugins, the launcher is wrapped by playwright-extra.
  */
 async function launch(
   channel: (typeof BROWSER_CHANNELS)[number],
   headed: boolean,
-): Promise<Browser> {
+  extras: { stealth: boolean; plugins: string[] },
+): Promise<{ browser: Browser; plugins: PluginInfo[] }> {
   const name = BROWSER_NAMES[channel];
+  const wrapped =
+    extras.stealth || extras.plugins.length > 0
+      ? withPlugins(chromium, extras)
+      : { launcher: chromium, plugins: [] };
   try {
-    return await chromium.launch({ channel, headless: !headed });
+    return {
+      browser: await wrapped.launcher.launch({ channel, headless: !headed }),
+      plugins: wrapped.plugins,
+    };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     if (/Executable doesn't exist|install|is not found at/i.test(message)) {
@@ -396,10 +452,11 @@ export function pageFromStates(
  * anything, so a command line can reject them before creating folders.
  */
 export function checkBrowserOptions(
-  options: Pick<ScanOptions, 'locale' | 'timezone' | 'browserChannel'>,
+  options: Pick<ScanOptions, 'locale' | 'timezone' | 'browserChannel' | 'browserPlugins'>,
 ): void {
   settingsFrom({ ...options, urls: [], outDir: '' }, '', { userAgent: '' });
   browserChannel(options);
+  checkPluginNames(options.browserPlugins ?? []);
 }
 
 /**
@@ -414,8 +471,12 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
   const found = discoverySettingsFrom(options, startUrls);
   const channel = browserChannel(options);
   const headed = options.headed ?? false;
+  const extras = { stealth: options.stealth ?? false, plugins: options.browserPlugins ?? [] };
+  checkLauncherOptions(options);
   const startedAt = new Date().toISOString();
-  const browser = await launch(channel, headed);
+  const { browser, plugins } = options.launch
+    ? { browser: await ownLauncher(options.launch), plugins: [] }
+    : await launch(channel, headed, extras);
   try {
     const own = await browserUserAgent(browser);
     const userAgent = options.userAgent ?? desktopUserAgent(own, userAgentSuffix());
@@ -581,11 +642,13 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
           : []),
       ],
       browser: {
-        name: BROWSER_NAMES[channel],
-        channel,
+        name: options.launch ? browser.browserType().name() : BROWSER_NAMES[channel],
+        channel: options.launch ? 'custom' : channel,
         version: browser.version(),
         headless: !headed,
         userAgent: settings.userAgent,
+        stealth: extras.stealth,
+        plugins,
       },
       settings,
       discovery: discovery.info,

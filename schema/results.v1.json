@@ -51,12 +51,22 @@
     "browser": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "channel", "version", "headless", "userAgent"],
+      "required": ["name", "channel", "version", "headless", "userAgent", "stealth", "plugins"],
       "properties": {
         "name": { "type": "string" },
-        "channel": { "enum": ["chromium", "chrome", "msedge"] },
+        "channel": { "enum": ["chromium", "chrome", "msedge", "custom"] },
         "version": { "type": "string" },
         "headless": { "type": "boolean" },
+        "stealth": { "type": "boolean" },
+        "plugins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version"],
+            "properties": { "name": { "type": "string" }, "version": { "type": "string" } }
+          }
+        },
         "userAgent": { "type": "string" }
       }
     },
