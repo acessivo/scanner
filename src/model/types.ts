@@ -5,7 +5,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.3';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.4';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -44,6 +44,8 @@ export interface StateInfo {
   /** The device emulated, for the mobile state. */
   device?: string;
   viewport: Viewport;
+  /** The screen size the page sees, in CSS pixels. */
+  screen: Viewport;
   deviceScaleFactor: number;
   isMobile: boolean;
   hasTouch: boolean;
@@ -62,11 +64,27 @@ export interface ScanSettings {
   userAgent: string;
   /** Every state scanned, desktop first. */
   states: StateInfo[];
+  /** BCP 47 language tag the browser uses for its languages, Accept-Language and Intl. */
+  locale: string;
+  /** IANA time zone the browser uses. */
+  timezone: string;
+  /** Whether pages were scrolled through after loading, to load lazy content. */
+  scroll: boolean;
   timeoutMs: number;
   waitAfterLoadMs: number;
   delayMs: number;
   concurrency: number;
   maxScreenshotsPerIssue: number;
+}
+
+export interface BrowserInfo {
+  name: string;
+  /** Playwright channel: "chromium" (the bundled build), "chrome" or "msedge". */
+  channel: string;
+  version: string;
+  /** false when the browser ran in a visible window (--headed). */
+  headless: boolean;
+  userAgent: string;
 }
 
 export interface EngineInfo {
@@ -115,7 +133,12 @@ export interface Issue {
 /** The result of loading and checking a page in one state. */
 export interface PageStateResult {
   state: StateName;
-  status: 'scanned' | 'failed';
+  /**
+   * "blocked" when the site refused the scanner (HTTP 403 or 429) or showed
+   * a bot challenge; blocked pages are not audited.
+   */
+  status: 'scanned' | 'failed' | 'blocked';
+  /** Why the page could not be scanned, or why it looks blocked. */
   error?: string;
   /** The URL after redirects. */
   finalUrl?: string;
@@ -141,9 +164,12 @@ export interface PageResult {
   finalUrl?: string;
   httpStatus?: number;
   title?: string;
-  /** "scanned" when at least one state was scanned; "failed" when none was. */
-  status: 'scanned' | 'failed';
-  /** Why the page could not be scanned, when no state was. */
+  /**
+   * "scanned" when at least one state was scanned; otherwise "blocked" when
+   * a state was blocked, and "failed" when none was.
+   */
+  status: 'scanned' | 'failed' | 'blocked';
+  /** Why the page could not be scanned or looks blocked, when no state was scanned. */
   error?: string;
   /** One result per state, in the order of settings.states. */
   states: PageStateResult[];
@@ -180,7 +206,9 @@ export interface Summary {
   pagesRequested: number;
   pagesScanned: number;
   pagesFailed: number;
-  /** States that could not be scanned on pages scanned in other states. */
+  /** Pages blocked by the site in every state (not counted in pagesFailed). */
+  pagesBlocked: number;
+  /** States that could not be scanned or were blocked, on pages scanned in other states. */
   statesFailed: number;
   /** WCAG issues with outcome "fail", by impact. */
   failures: ImpactCounts & { total: number; elements: number };
@@ -196,7 +224,7 @@ export interface ScanResults {
   tool: { name: string; version: string; homepage: string; repository: string };
   engines: EngineInfo[];
   /** userAgent is the desktop user agent; each state's is in settings.states. */
-  browser: { name: string; version: string; userAgent: string };
+  browser: BrowserInfo;
   settings: ScanSettings;
   /** How the pages were found and chosen. */
   discovery: DiscoveryInfo;

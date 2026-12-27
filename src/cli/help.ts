@@ -79,10 +79,22 @@ Browser and politeness:
                           Default: mobile.
   --viewport <WxH>        Desktop viewport in CSS pixels, also used by the
                           dark, reduced-motion and forced-colors states.
-                          Default: 1280x800.
+                          Default: 1366x768.
   --user-agent <text>     Replace the user agent in every state. By default
                           the scanner adds AcessivoScanner and its version
                           to Chromium's, or to the phone's when mobile.
+  --locale <tag>          Language for the browser's languages,
+                          Accept-Language and formatting, as a BCP 47 tag
+                          such as pt-PT. Default: en-GB.
+  --timezone <zone>       IANA time zone such as Europe/Lisbon.
+                          Default: this computer's.
+  --browser-channel <name>
+                          chromium (the build Playwright installs), or an
+                          installed chrome or msedge. Default: chromium.
+  --headed                Show the browser window instead of running
+                          headless, for sites that treat headless browsers
+                          differently. Needs a display (xvfb-run on servers).
+  --no-scroll             Do not scroll through pages to load lazy content.
 
 Results:
   --fail-on <impact>      Exit with code 1 when a WCAG failure has this impact
@@ -96,6 +108,8 @@ Exit codes:
 
 Links that look like actions (log out, delete, unsubscribe) and files
 (PDF, images) are never loaded as pages. Forms are never submitted.
+Pages that answer 403 or 429, or that show a bot challenge, are marked
+blocked and not audited; challenges are never solved.
 
 Examples:
   acessivo-scanner scan https://example.com/ --fail-on serious

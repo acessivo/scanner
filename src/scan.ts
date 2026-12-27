@@ -11,8 +11,15 @@ import { AXE_ENGINE, axeVersion, placeIssues, runAxe } from './engines/axe.js';
 import type { PageIssue } from './engines/axe.js';
 import { elementScreenshot, pageScreenshot } from './browser/evidence.js';
 import {
+  BlockedError,
+  blockedStatusReason,
+  challengeReason,
+  scrollThrough,
+} from './browser/load.js';
+import {
   contextOptions,
   DEFAULT_STATES,
+  desktopUserAgent,
   mobileUserAgent,
   stateInfo,
   statesToScan,
@@ -73,8 +80,27 @@ export interface ScanOptions {
   level?: WcagLevel;
   /** Also run best-practice rules, reported apart from WCAG results. Default false. */
   bestPractices?: boolean;
-  /** The desktop viewport, also used by the dark, reduced motion and forced colours states. */
+  /**
+   * The desktop viewport, also used by the dark, reduced motion and forced
+   * colours states. Default 1366 by 768.
+   */
   viewport?: Viewport;
+  /**
+   * BCP 47 language tag for the browser's languages, Accept-Language and
+   * Intl formatting, for example "pt-PT". Default "en-GB".
+   */
+  locale?: string;
+  /** IANA time zone for the browser, for example "Europe/Lisbon". Default: the system's. */
+  timezone?: string;
+  /**
+   * Browser to use: "chromium" (the build Playwright installs, default),
+   * or an installed "chrome" or "msedge".
+   */
+  browserChannel?: string;
+  /** Run the browser in a visible window instead of headless. Default false. */
+  headed?: boolean;
+  /** Scroll through each page after it loads, to load lazy content. Default true. */
+  scroll?: boolean;
   /**
    * Extra states to scan each page in, besides desktop: "mobile" (an Android
    * phone), "dark" (dark colour scheme), "reduced-motion" and
@@ -119,13 +145,23 @@ export const DEFAULTS = {
   wcagVersion: '2.2',
   level: 'AA',
   bestPractices: false,
-  viewport: { width: 1280, height: 800 },
+  viewport: { width: 1366, height: 768 },
+  locale: 'en-GB',
+  browserChannel: 'chromium',
   timeoutMs: 30_000,
   waitAfterLoadMs: 500,
   delayMs: 1_000,
   concurrency: 2,
   maxScreenshotsPerIssue: 10,
 } as const;
+
+/** Browsers the scanner can run (SCANNER.md section 5, "Browser fidelity"). */
+export const BROWSER_CHANNELS = ['chromium', 'chrome', 'msedge'] as const;
+
+/** The system time zone. */
+export function systemTimezone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
 
 /** maxPages above this needs allowManyPages (SCANNER.md section 11). */
 export const PAGE_CAP = 500;
@@ -205,6 +241,9 @@ function settingsFrom(
     bestPractices: options.bestPractices ?? DEFAULTS.bestPractices,
     viewport,
     userAgent,
+    locale: options.locale ?? DEFAULTS.locale,
+    timezone: options.timezone ?? systemTimezone(),
+    scroll: options.scroll ?? true,
     states: statesToScan(options.states ?? DEFAULT_STATES).map((name) =>
       stateInfo(name, { viewport, userAgent }, mobile),
     ),
@@ -220,6 +259,20 @@ function settingsFrom(
   if (!isWcagVersion(s.wcagVersion))
     throw new UsageError(`Unknown WCAG version: ${String(s.wcagVersion)}`);
   if (!isWcagLevel(s.level)) throw new UsageError(`Unknown WCAG level: ${String(s.level)}`);
+  try {
+    s.locale = Intl.getCanonicalLocales(s.locale)[0] ?? s.locale;
+  } catch {
+    throw new UsageError(
+      `Not a valid language tag: ${s.locale}. Use a BCP 47 tag such as en-GB or pt-PT.`,
+    );
+  }
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: s.timezone });
+  } catch {
+    throw new UsageError(
+      `Unknown time zone: ${s.timezone}. Use an IANA time zone such as Europe/London.`,
+    );
+  }
   for (const [name, value, min] of [
     ['concurrency', s.concurrency, 1],
     ['timeout', s.timeoutMs, 1],
@@ -236,24 +289,55 @@ function settingsFrom(
   return s;
 }
 
-async function launch(): Promise<Browser> {
+function browserChannel(
+  options: Pick<ScanOptions, 'browserChannel'>,
+): (typeof BROWSER_CHANNELS)[number] {
+  const channel = options.browserChannel ?? DEFAULTS.browserChannel;
+  const known = BROWSER_CHANNELS.find((c) => c === channel);
+  if (!known) {
+    throw new UsageError(
+      `Unknown browser channel: ${channel}. Use ${BROWSER_CHANNELS.join(', ')}.`,
+    );
+  }
+  return known;
+}
+
+const BROWSER_NAMES = { chromium: 'Chromium', chrome: 'Google Chrome', msedge: 'Microsoft Edge' };
+
+/**
+ * Starts the full browser. With the "chromium" channel Playwright runs the
+ * new headless mode of the full Chromium build, not the headless shell.
+ */
+async function launch(
+  channel: (typeof BROWSER_CHANNELS)[number],
+  headed: boolean,
+): Promise<Browser> {
+  const name = BROWSER_NAMES[channel];
   try {
-    return await chromium.launch();
+    return await chromium.launch({ channel, headless: !headed });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    if (/Executable doesn't exist|install/i.test(message)) {
+    if (/Executable doesn't exist|install|is not found at/i.test(message)) {
       throw new ScanError(
-        'Chromium for Playwright is not installed. Install it with: npx playwright install chromium',
+        channel === 'chromium'
+          ? 'Chromium for Playwright is not installed. Install it with: npx playwright install chromium'
+          : `${name} is not installed. Install it, or run: npx playwright install ${channel}`,
       );
     }
-    throw new ScanError(`Could not start Chromium: ${message}`);
+    if (headed && /display|XServer|headed/i.test(message)) {
+      throw new ScanError(
+        `Could not open a browser window for --headed: ${message.split('\n')[0] ?? message}. On a server, run under Xvfb (xvfb-run).`,
+      );
+    }
+    throw new ScanError(`Could not start ${name}: ${message.split('\n')[0] ?? message}`);
   }
 }
 
-async function defaultUserAgent(browser: Browser): Promise<string> {
+/** The browser's own user agent, as a page sees it. */
+async function browserUserAgent(browser: Browser): Promise<string> {
   const page = await browser.newPage();
   try {
-    return `${await page.evaluate(() => navigator.userAgent)} ${userAgentSuffix()}`;
+    return await page.evaluate(() => navigator.userAgent);
   } finally {
     await page.close();
   }
@@ -272,14 +356,15 @@ export function pageFromStates(
   issues: Omit<Issue, 'id'>[],
 ): PageResult {
   const first = states.find((s) => s.status === 'scanned');
+  const blocked = states.find((s) => s.status === 'blocked');
   const wcag = issues.filter((i) => !i.bestPractice);
   return {
     ...base,
     ...(first?.finalUrl === undefined ? {} : { finalUrl: first.finalUrl }),
     ...(first?.httpStatus === undefined ? {} : { httpStatus: first.httpStatus }),
     ...(first?.title === undefined ? {} : { title: first.title }),
-    status: first ? 'scanned' : 'failed',
-    ...(first ? {} : { error: states[0]?.error ?? 'unknown error' }),
+    status: first ? 'scanned' : blocked ? 'blocked' : 'failed',
+    ...(first ? {} : { error: (blocked ?? states[0])?.error ?? 'unknown error' }),
     states,
     failures: wcag.filter((i) => i.outcome === 'fail').length,
     needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
@@ -300,6 +385,8 @@ async function loadAndCheck(
 }> {
   const response = await page.goto(url, { waitUntil: 'load', timeout: settings.timeoutMs });
   const httpStatus = response?.status();
+  const refused = blockedStatusReason(httpStatus);
+  if (refused) throw new BlockedError(refused);
   if (httpStatus !== undefined && httpStatus >= 400) {
     throw new Error(`the server answered with HTTP status ${String(httpStatus)}`);
   }
@@ -307,9 +394,11 @@ async function loadAndCheck(
   if (type !== '' && !/html|xml/i.test(type)) {
     throw new Error(`not an HTML page (content type ${type})`);
   }
-  await page
-    .waitForLoadState('networkidle', { timeout: Math.min(5_000, settings.timeoutMs) })
-    .catch(() => undefined);
+  const settleMs = Math.min(5_000, settings.timeoutMs);
+  await page.waitForLoadState('networkidle', { timeout: settleMs }).catch(() => undefined);
+  const challenge = await challengeReason(page);
+  if (challenge) throw new BlockedError(challenge);
+  if (settings.scroll) await scrollThrough(page, settleMs);
   if (settings.waitAfterLoadMs > 0) await sleep(settings.waitAfterLoadMs);
   const title = await page.title();
   const { issues, applied } = await runAxe(page, rules);
@@ -329,6 +418,17 @@ function errorMessage(err: unknown): string {
 }
 
 /**
+ * Checks the browser options (locale, time zone, channel) without starting
+ * anything, so a command line can reject them before creating folders.
+ */
+export function checkBrowserOptions(
+  options: Pick<ScanOptions, 'locale' | 'timezone' | 'browserChannel'>,
+): void {
+  settingsFrom({ ...options, urls: [], outDir: '' }, '', { userAgent: '' });
+  browserChannel(options);
+}
+
+/**
  * Scans the given pages with axe-core in headless Chromium and returns the
  * results. Writes screenshots into options.outDir; writes no reports (see
  * writeReports).
@@ -338,12 +438,15 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
   // Validate options before starting the browser.
   settingsFrom(options, '', { userAgent: '' });
   const found = discoverySettingsFrom(options, startUrls);
+  const channel = browserChannel(options);
+  const headed = options.headed ?? false;
   const startedAt = new Date().toISOString();
-  const browser = await launch();
+  const browser = await launch(channel, headed);
   try {
-    const userAgent = options.userAgent ?? (await defaultUserAgent(browser));
+    const own = await browserUserAgent(browser);
+    const userAgent = options.userAgent ?? desktopUserAgent(own, userAgentSuffix());
     const settings = settingsFrom(options, userAgent, {
-      userAgent: options.userAgent ?? mobileUserAgent(browser.version(), userAgentSuffix()),
+      userAgent: options.userAgent ?? mobileUserAgent(own, userAgentSuffix()),
     });
     // Discovery renders pages as on desktop.
     const desktop = stateInfo('desktop', settings, settings);
@@ -354,7 +457,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
     });
     const starter = politeStarter(settings.delayMs);
     const newContext = async (state: StateInfo): Promise<BrowserContext> => {
-      const context = await browser.newContext(contextOptions(state));
+      const context = await browser.newContext(contextOptions(state, settings));
       const filter = options.requestFilter;
       if (filter) {
         await context.route('**/*', (route) =>
@@ -368,6 +471,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       startUrls,
       ...found,
       userAgent: settings.userAgent,
+      acceptLanguage: settings.locale,
       timeoutMs: settings.timeoutMs,
       starter,
       concurrency: settings.concurrency,
@@ -461,11 +565,18 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
           applied: loaded.applied,
         };
       } catch (err) {
+        // A blocked page is kept with a screenshot of what the site showed.
+        const blocked = err instanceof BlockedError;
+        const screenshot =
+          blocked && options.screenshots !== false
+            ? await pageScreenshot(page, options.outDir, `${prefix}-blocked`).catch(() => undefined)
+            : undefined;
         return {
           result: {
             state: state.name,
-            status: 'failed',
+            status: blocked ? 'blocked' : 'failed',
             error: errorMessage(err),
+            ...(screenshot ? { screenshot } : {}),
             scannedAt,
             failures: 0,
             needsReview: 0,
@@ -537,7 +648,13 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       schemaVersion: RESULTS_SCHEMA_VERSION,
       tool: { name: '@acessivo/scanner', version, homepage: HOMEPAGE, repository: REPOSITORY },
       engines: [{ name: AXE_ENGINE, version: axeVersion(), rulesRun: rules.length }],
-      browser: { name: 'chromium', version: browser.version(), userAgent: settings.userAgent },
+      browser: {
+        name: BROWSER_NAMES[channel],
+        channel,
+        version: browser.version(),
+        headless: !headed,
+        userAgent: settings.userAgent,
+      },
       settings,
       discovery: discovery.info,
       startedAt,

@@ -50,10 +50,12 @@
     "browser": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "version", "userAgent"],
+      "required": ["name", "channel", "version", "headless", "userAgent"],
       "properties": {
         "name": { "type": "string" },
+        "channel": { "enum": ["chromium", "chrome", "msedge"] },
         "version": { "type": "string" },
+        "headless": { "type": "boolean" },
         "userAgent": { "type": "string" }
       }
     },
@@ -67,6 +69,9 @@
         "viewport",
         "userAgent",
         "states",
+        "locale",
+        "timezone",
+        "scroll",
         "timeoutMs",
         "waitAfterLoadMs",
         "delayMs",
@@ -88,6 +93,9 @@
         },
         "userAgent": { "type": "string" },
         "states": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/stateInfo" } },
+        "locale": { "type": "string", "minLength": 1 },
+        "timezone": { "type": "string", "minLength": 1 },
+        "scroll": { "type": "boolean" },
         "timeoutMs": { "type": "integer", "minimum": 1 },
         "waitAfterLoadMs": { "type": "integer", "minimum": 0 },
         "delayMs": { "type": "integer", "minimum": 0 },
@@ -193,7 +201,7 @@
         "finalUrl": { "type": "string" },
         "httpStatus": { "type": "integer" },
         "title": { "type": "string" },
-        "status": { "enum": ["scanned", "failed"] },
+        "status": { "enum": ["scanned", "failed", "blocked"] },
         "error": { "type": "string" },
         "states": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/pageState" } },
         "failures": { "type": "integer", "minimum": 0 },
@@ -214,6 +222,7 @@
       "required": [
         "name",
         "viewport",
+        "screen",
         "deviceScaleFactor",
         "isMobile",
         "hasTouch",
@@ -226,6 +235,15 @@
         "name": { "$ref": "#/$defs/stateName" },
         "device": { "type": "string" },
         "viewport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["width", "height"],
+          "properties": {
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "screen": {
           "type": "object",
           "additionalProperties": false,
           "required": ["width", "height"],
@@ -250,7 +268,7 @@
       "required": ["state", "status", "scannedAt", "failures", "needsReview"],
       "properties": {
         "state": { "$ref": "#/$defs/stateName" },
-        "status": { "enum": ["scanned", "failed"] },
+        "status": { "enum": ["scanned", "failed", "blocked"] },
         "error": { "type": "string" },
         "finalUrl": { "type": "string" },
         "httpStatus": { "type": "integer" },
@@ -348,6 +366,7 @@
         "pagesRequested",
         "pagesScanned",
         "pagesFailed",
+        "pagesBlocked",
         "statesFailed",
         "failures",
         "needsReview",
@@ -358,6 +377,7 @@
         "pagesRequested": { "$ref": "#/$defs/count" },
         "pagesScanned": { "$ref": "#/$defs/count" },
         "pagesFailed": { "$ref": "#/$defs/count" },
+        "pagesBlocked": { "$ref": "#/$defs/count" },
         "statesFailed": { "$ref": "#/$defs/count" },
         "failures": {
           "type": "object",

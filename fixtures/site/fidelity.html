@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Browser fidelity: fixture site</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main id="main">
+      <h1>What the page sees</h1>
+      <p>
+        The script below writes what the browser tells the page into the title, so the tests can
+        read it from the results.
+      </p>
+    </main>
+    <script>
+      const brands = (navigator.userAgentData?.brands ?? []).map((b) => b.brand).join(',');
+      document.title = [
+        'fidelity',
+        `headless=${/Headless/.test(navigator.userAgent) || /Headless/.test(brands) ? 'yes' : 'no'}`,
+        `brands=${brands}`,
+        `mobile=${String(navigator.userAgentData?.mobile)}`,
+        `language=${navigator.language}`,
+        `timezone=${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
+        `screen=${screen.width}x${screen.height}`,
+      ].join('; ');
+    </script>
+  </body>
+</html>

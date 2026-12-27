@@ -3,6 +3,9 @@ import type { CriterionResult, Issue, PageResult, ScanResults } from '../model/t
 import {
   criterionLabel,
   discoveryFacts,
+  BLOCKED_ADVICE,
+  browserText,
+  environmentFacts,
   footerText,
   foundInText,
   impactLabel,
@@ -232,7 +235,9 @@ function pageRow(page: PageResult): string[] {
   const total =
     page.status === 'failed'
       ? `Could not be scanned: ${esc(page.error ?? 'unknown error')}`
-      : `${esc(plural(page.failures, 'failure'))}, ${esc(page.needsReview)} needing review`;
+      : page.status === 'blocked'
+        ? `Blocked: ${esc(page.error ?? 'unknown reason')}`
+        : `${esc(plural(page.failures, 'failure'))}, ${esc(page.needsReview)} needing review`;
   const byState = page.states
     .map((r) => `<li>${esc(STATE_LABELS[r.state])}: ${esc(stateResultText(r))}</li>`)
     .join('');
@@ -264,6 +269,12 @@ export function renderHtml(results: ScanResults): string {
     ['Pages scanned', `${esc(s.pagesScanned)} of ${esc(s.pagesRequested)}`],
     ...(s.pagesFailed > 0
       ? ([['Pages that could not be scanned', esc(s.pagesFailed)]] as [string, string][])
+      : []),
+    ...(s.pagesBlocked > 0
+      ? ([['Pages blocked by the site', esc(`${String(s.pagesBlocked)}. ${BLOCKED_ADVICE}`)]] as [
+          string,
+          string,
+        ][])
       : []),
     ['States', esc(statesText(results.settings.states.map((st) => st.name)))],
     ...(s.statesFailed > 0
@@ -381,7 +392,8 @@ ${issues.map((i) => issueHtml(i, results)).join('\n')}
           string,
         ],
     ),
-    ['Browser', esc(`${results.browser.name} ${results.browser.version}`)],
+    ['Browser', esc(browserText(results))],
+    ...environmentFacts(results).map(([label, text]) => [label, esc(text)] as [string, string]),
     ['User agent', `<code>${esc(results.browser.userAgent)}</code>`],
     ...results.settings.states.map(
       (state) =>

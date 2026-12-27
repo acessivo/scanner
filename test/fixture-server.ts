@@ -48,6 +48,31 @@ export async function startFixtureServer(port = 0): Promise<FixtureServer> {
   let origin = '';
   const server = createServer((req, res) => {
     requests.push(req.url ?? '/');
+    const path = (req.url ?? '/').split('?')[0];
+    // A page that refuses every visitor, as bot protection does.
+    if (path === '/blocked') {
+      res.writeHead(403, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(
+        '<!doctype html><html lang="en"><title>Forbidden</title><h1>Access denied</h1></html>',
+      );
+      return;
+    }
+    // A page that shows the request headers in its title, for the tests.
+    if (path === '/echo/headers') {
+      const h = req.headers;
+      const title = [
+        `accept-language=${String(h['accept-language'])}`,
+        `sec-ch-ua=${String(h['sec-ch-ua'])}`,
+        `sec-ch-ua-mobile=${String(h['sec-ch-ua-mobile'])}`,
+        `user-agent=${String(h['user-agent'])}`,
+      ].join('; ');
+      const escaped = title.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(
+        `<!doctype html><html lang="en"><title>${escaped}</title><main><h1>Headers</h1></main></html>`,
+      );
+      return;
+    }
     const file = resolveFixturePath(req.url ?? '/');
     if (file === undefined || (req.method !== 'GET' && req.method !== 'HEAD')) {
       res.writeHead(file === undefined ? 400 : 405).end();

@@ -31,12 +31,22 @@ export function statesToScan(extra: readonly string[]): StateName[] {
 }
 
 /**
- * The mobile user agent: the emulated phone's, with the Chrome version of the
- * browser actually running, so the two never contradict each other.
+ * The desktop user agent: the browser's own, with "HeadlessChrome" replaced
+ * by "Chrome" as a visible browser sends it, and the scanner's name added.
  */
-export function mobileUserAgent(browserVersion: string, suffix: string): string {
+export function desktopUserAgent(browserUserAgent: string, suffix: string): string {
+  return `${browserUserAgent.replace(/HeadlessChrome\//, 'Chrome/')} ${suffix}`;
+}
+
+/**
+ * The mobile user agent: the emulated phone's, with the Chrome version the
+ * desktop user agent gives (Chrome sends only the major version, as
+ * 161.0.0.0), so the two never contradict each other.
+ */
+export function mobileUserAgent(desktop: string, suffix: string): string {
   const phone = devices[MOBILE_DEVICE].userAgent;
-  return `${phone.replace(/Chrome\/[\d.]+/, `Chrome/${browserVersion}`)} ${suffix}`;
+  const version = /(?:Headless)?Chrome\/([\d.]+)/.exec(desktop)?.[1];
+  return `${version ? phone.replace(/Chrome\/[\d.]+/, `Chrome/${version}`) : phone} ${suffix}`;
 }
 
 /**
@@ -51,6 +61,7 @@ export function stateInfo(
   const base: StateInfo = {
     name,
     viewport: { ...desktop.viewport },
+    screen: { ...desktop.viewport },
     deviceScaleFactor: 1,
     isMobile: false,
     hasTouch: false,
@@ -68,6 +79,8 @@ export function stateInfo(
         ...base,
         device: MOBILE_DEVICE,
         viewport: { ...d.viewport },
+        // Playwright's descriptors have a screen size, missing from their type.
+        screen: { ...((d as { screen?: Viewport }).screen ?? d.viewport) },
         deviceScaleFactor: d.deviceScaleFactor,
         isMobile: d.isMobile,
         hasTouch: d.hasTouch,
@@ -84,9 +97,15 @@ export function stateInfo(
 }
 
 /** Playwright context options for a state. */
-export function contextOptions(state: StateInfo): BrowserContextOptions {
+export function contextOptions(
+  state: StateInfo,
+  env: { locale: string; timezone: string },
+): BrowserContextOptions {
   return {
     viewport: state.viewport,
+    screen: state.screen,
+    locale: env.locale,
+    timezoneId: env.timezone,
     deviceScaleFactor: state.deviceScaleFactor,
     isMobile: state.isMobile,
     hasTouch: state.hasTouch,

@@ -3,6 +3,9 @@ import type { Issue, ScanResults } from '../model/types.js';
 import {
   criterionLabel,
   discoveryFacts,
+  BLOCKED_ADVICE,
+  browserText,
+  environmentFacts,
   footerText,
   foundInText,
   impactLabel,
@@ -120,6 +123,9 @@ export function renderMarkdown(results: ScanResults): string {
   if (summary.pagesFailed > 0) {
     out.push(`- Pages that could not be scanned: ${String(summary.pagesFailed)}`);
   }
+  if (summary.pagesBlocked > 0) {
+    out.push(`- Pages blocked by the site: ${String(summary.pagesBlocked)}. ${BLOCKED_ADVICE}`);
+  }
   out.push(`- States: ${statesText(results.settings.states.map((s) => s.name))}`);
   if (summary.statesFailed > 0) {
     out.push(
@@ -186,6 +192,8 @@ export function renderMarkdown(results: ScanResults): string {
     parts.push(`. Why: ${mdText(reasonsText(page))}`);
     if (page.status === 'failed') {
       parts.push(`. Result: could not be scanned: ${mdText(page.error ?? 'unknown error')}`);
+    } else if (page.status === 'blocked') {
+      parts.push(`. Result: blocked: ${mdText(page.error ?? 'unknown reason')}`);
     } else {
       parts.push(
         `. Result: ${plural(page.failures, 'failure')}, ${String(page.needsReview)} needing review`,
@@ -228,7 +236,8 @@ export function renderMarkdown(results: ScanResults): string {
   for (const e of results.engines) {
     out.push(`- Engine: ${e.name} ${e.version}, ${plural(e.rulesRun, 'rule')} run`);
   }
-  out.push(`- Browser: ${results.browser.name} ${results.browser.version}`);
+  out.push(`- Browser: ${mdText(browserText(results))}`);
+  for (const [label, text] of environmentFacts(results)) out.push(`- ${label}: ${mdText(text)}`);
   out.push(`- User agent: ${mdCode(results.browser.userAgent)}`);
   for (const state of results.settings.states) {
     const ua =

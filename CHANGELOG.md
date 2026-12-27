@@ -11,12 +11,17 @@ All notable changes to this project are listed here. The format follows [Keep a 
 - `--include` and `--exclude` URL patterns. Links that look like actions (log out, delete) and links to files are never loaded as pages. More than 500 pages needs `--allow-many-pages`.
 - Pages whose links are added by scripts are read again after their scripts run.
 - Reports have a "Pages in the sample and why" section, with how pages were found, the templates found and the pages left out.
+- Browser fidelity: pages are loaded in the full Chromium build in its new headless mode, with `HeadlessChrome` replaced by `Chrome` in the user agent and matching client hints, so sites serve what a visitor gets. `--browser-channel chrome` or `msedge` uses an installed browser, and `--headed` a visible window. See `docs/browser.md`.
+- `--locale` (default `en-GB`) sets the browser's languages, the `Accept-Language` header and formatting; `--timezone` (default the computer's) sets the time zone.
+- Pages are scrolled to the end and back after loading, so lazily loaded content is audited; `--no-scroll` turns this off.
+- Blocked pages: a page that answers 403 or 429, or that looks like a bot challenge, is marked blocked with the reason and a screenshot, and is not audited. Reports and the terminal summary list blocked pages with advice.
 - States: each page is scanned on desktop and, by default, as an Android phone (Pixel 7 viewport, touch and mobile user agent). `--states` adds the dark colour scheme (`dark`), reduced motion (`reduced-motion`) and forced colours (`forced-colors`), or `all`, or `none` for desktop only. An issue found in several states is reported once with the states it was found in, and each page has a result and a screenshot per state. See `docs/states.md`.
 
 ### Changed
 
 - URLs on the command line are now start pages to follow links from. Use `--depth 0` to scan only the URLs given, as before; a `--urls-file` alone is still scanned as a list.
-- Results schema `1.0.0-draft.3`: pages have `reasons` and a result per state (`states`, which replaces the page's `state`, `screenshot` and `scannedAt`); issues and their elements have `states` instead of `state`; `settings.states` records how the browser was set up for each state; `summary.statesFailed` counts states that could not be scanned; and results have a `discovery` object.
+- The default desktop viewport is now 1366 by 768 CSS pixels, with a matching screen size.
+- Results schema `1.0.0-draft.4`: `browser` has `channel` and `headless`; `settings` has `locale`, `timezone` and `scroll`; states have a `screen` size; pages and states can be `blocked`; `summary.pagesBlocked` counts blocked pages. Before that, in `1.0.0-draft.3`: pages have `reasons` and a result per state (`states`, which replaces the page's `state`, `screenshot` and `scannedAt`); issues and their elements have `states` instead of `state`; `settings.states` records how the browser was set up for each state; `summary.statesFailed` counts states that could not be scanned; and results have a `discovery` object.
 - Issue fingerprints include the outcome, so a failure and an item needing review from the same rule on the same page no longer share one, and no longer include the state.
 - Screenshots are named after the state: `page-01-desktop.png`, `page-01-mobile-image-alt-1.png`.
 - `issues.csv` has a `states` column instead of `state`.

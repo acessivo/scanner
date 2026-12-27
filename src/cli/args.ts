@@ -38,6 +38,11 @@ export interface ScanCommand {
   /** Extra states besides desktop; absent for the default. */
   states?: ExtraState[];
   userAgent?: string;
+  locale?: string;
+  timezone?: string;
+  browserChannel?: string;
+  headed: boolean;
+  scroll: boolean;
   screenshots: boolean;
   json: boolean;
   quiet: boolean;
@@ -71,6 +76,11 @@ const SCAN_OPTIONS = {
   viewport: { type: 'string' },
   states: { type: 'string' },
   'user-agent': { type: 'string' },
+  locale: { type: 'string' },
+  timezone: { type: 'string' },
+  'browser-channel': { type: 'string' },
+  headed: { type: 'boolean', default: false },
+  'no-scroll': { type: 'boolean', default: false },
   'no-screenshots': { type: 'boolean', default: false },
   json: { type: 'boolean', default: false },
   quiet: { type: 'boolean', default: false },
@@ -234,6 +244,9 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     viewport,
     states,
     userAgent: v['user-agent'],
+    locale: v.locale,
+    timezone: v.timezone,
+    browserChannel: v['browser-channel'],
   };
   return {
     command: 'scan',
@@ -249,6 +262,8 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     bestPractices: v['best-practices'],
     formats,
     screenshots: !v['no-screenshots'],
+    headed: v.headed,
+    scroll: !v['no-scroll'],
     json: v.json,
     quiet: v.quiet,
     ...(Object.fromEntries(

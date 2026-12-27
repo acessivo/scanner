@@ -77,9 +77,10 @@ export function summarize(
     pagesRequested: pages.length,
     pagesScanned: pages.filter((p) => p.status === 'scanned').length,
     pagesFailed: pages.filter((p) => p.status === 'failed').length,
+    pagesBlocked: pages.filter((p) => p.status === 'blocked').length,
     statesFailed: pages
       .filter((p) => p.status === 'scanned')
-      .reduce((n, p) => n + p.states.filter((s) => s.status === 'failed').length, 0),
+      .reduce((n, p) => n + p.states.filter((s) => s.status !== 'scanned').length, 0),
     failures: { ...impactCounts(fails), total: fails.length, elements: elements(fails) },
     needsReview: { total: review.length, elements: elements(review) },
     bestPractices: { total: bp.length, elements: elements(bp) },
