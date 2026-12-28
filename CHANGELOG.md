@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-28
+
 ### Added
 
 - Page and site checks, on desktop: `autoplay-audio` (1.4.2), `moving-content` (2.2.2, videos, marquees, long animations and carousels that change on their own), `skip-link-target` (2.4.1), `page-title-generic` (2.4.2), `page-language-mismatch` (3.1.1) and `language-of-parts` (3.1.2, for English, Portuguese, Spanish, French, German, Italian and Dutch); and, comparing the pages of the sample, `page-title-duplicate` (2.4.2), `consistent-navigation` (3.2.3) and `consistent-identification` (3.2.4). All need review. See `docs/checks.md`.
