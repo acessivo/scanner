@@ -1,5 +1,6 @@
 import type { PageIssue } from '../engines/axe.js';
 import type { Impact, Outcome } from '../model/types.js';
+import { redactHtml } from '../model/redact.js';
 
 /** The engine name of the scanner's own checks (SCANNER.md section 6). */
 export const OWN_ENGINE = 'acessivo-scanner';
@@ -249,6 +250,6 @@ export function ownIssue(
     description: rule.description,
     help: rule.help,
     helpUrl: rule.helpUrl,
-    nodes,
+    nodes: nodes.map((n) => ({ ...n, html: redactHtml(n.html) })),
   };
 }

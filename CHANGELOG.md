@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+### Fixed
+
+- HTML snippets in reports no longer show what is in form fields: the values of inputs (other than the labels of input buttons) and options, and the text of text areas, are redacted, as well as password and hidden inputs and attributes that look like secrets, since signed-in pages show a person's own data in them. Snippets from the scanner's own checks (keyboard, layout, content, site and consent banner checks) are now redacted too, as axe-core and IBM Equal Access snippets already were. `redactHtml` in `@acessivo/scanner/core` does the same, so the Acessivo Audit extension can rely on it.
+
 ## 1.0.0 - 2026-12-28
 
 The first stable release: milestone 3 (standards and laws, profiles, the page inventory, manual audit guidelines and the accessibility statement checks), and the groundwork for the Acessivo Audit browser extension.

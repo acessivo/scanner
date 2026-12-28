@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ownIssue } from '../checks/rules.js';
 import { issueFingerprint, nodeFingerprint, normalizeSelector, urlPath } from './fingerprint.js';
 import { mergeEngines, mergeStates } from './merge.js';
 import type { StateIssue } from './merge.js';
@@ -15,10 +16,30 @@ describe('redactHtml', () => {
     );
   });
 
-  it('keeps values of other inputs', () => {
-    expect(redactHtml('<input type="text" value="Lisbon">')).toBe(
-      '<input type="text" value="Lisbon">',
+  it('redacts the values of form fields', () => {
+    expect(redactHtml('<input type="email" name="email" value="ana@example.com">')).toBe(
+      '<input type="email" name="email" value="[redacted]">',
     );
+    expect(redactHtml('<input value=Lisbon>')).toBe('<input value="[redacted]">');
+    expect(redactHtml('<option value="42" selected>Ana</option>')).toBe(
+      '<option value="[redacted]" selected>Ana</option>',
+    );
+    expect(redactHtml('<textarea name="msg">Hello, my address is</textarea>')).toBe(
+      '<textarea name="msg">[redacted]</textarea>',
+    );
+    expect(redactHtml('<textarea name="msg">Cut off at')).toBe('<textarea name="msg">[redacted]');
+  });
+
+  it('keeps empty values and the labels of input buttons', () => {
+    for (const html of [
+      '<input type="text" value="">',
+      '<textarea name="msg"></textarea>',
+      '<input type="submit" value="Send">',
+      "<input type=reset value='Clear'>",
+      '<button type="submit">Go</button>',
+    ]) {
+      expect(redactHtml(html)).toBe(html);
+    }
   });
 
   it('redacts attributes that look like secrets, and csrf meta tags', () => {
@@ -28,6 +49,13 @@ describe('redactHtml', () => {
     expect(redactHtml('<meta name="csrf-token" content="abc">')).toBe(
       '<meta name="csrf-token" content="[redacted]">',
     );
+  });
+
+  it('applies to the snippets of the scanner’s own checks', () => {
+    const issue = ownIssue('focus-not-visible', 'needs-review', [
+      { selector: '#q', html: '<input id="q" value="ana@example.com">', summary: '' },
+    ]);
+    expect(issue.nodes[0]?.html).toBe('<input id="q" value="[redacted]">');
   });
 
   it('keeps attributes that only mention a secret word in their value', () => {
