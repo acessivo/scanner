@@ -121,6 +121,8 @@ describe('manual audit guidelines', () => {
       'manual/README.md',
       'manual/checklist.md',
       'manual/checklist.csv',
+      'manual/report-template.md',
+      'manual/statement-draft.md',
       'manual/standards.md',
       'manual/pages/01-manual-inventory.md',
       'manual/pages/02-images.md',
@@ -157,6 +159,25 @@ describe('manual audit guidelines', () => {
     expect(md).toContain('PDF ` Annual report `');
     expect(md).toContain('EN 301 549 clause 10');
     expect(md).toMatch(/^## Focus order/m);
+  });
+
+  it('writes a draft report with the automated findings and every criterion to be tested', () => {
+    const md = readFileSync(join(outDir, 'manual', 'report-template.md'), 'utf8');
+    expect(md).toMatch(/^# Draft accessibility audit report: /);
+    expect(md).toContain('Draft: this report is a skeleton');
+    expect(md.match(/^- Result: To be tested$/gm)?.length).toBe(49);
+    expect(md).toContain('- Result: Satisfied: always satisfied for HTML under the W3C errata');
+    expect(md).toMatch(/^ {2}- Issue \d+: .*\(fail, impact critical/m);
+    expect(md).toContain('## 4. Requirements outside WCAG');
+  });
+
+  it('writes a draft statement in the EU model structure for the EU public sector', () => {
+    const md = readFileSync(join(outDir, 'manual', 'statement-draft.md'), 'utf8');
+    expect(md).toMatch(/^Draft: an accessibility statement/);
+    expect(md).toContain('the EU model statement (Implementing Decision (EU) 2018/1523)');
+    expect(md).toContain('### (a) Non-compliance with [the national legislation]');
+    expect(md).toMatch(/This fails WCAG 2\.1 success criteri(on|a) /);
+    expect(md).not.toContain('Equality and Human Rights Commission');
   });
 
   it('lists the requirements outside WCAG of the chosen standards', () => {

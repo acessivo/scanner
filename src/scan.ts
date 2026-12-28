@@ -38,6 +38,7 @@ import type { ComparableResults } from './model/compare.js';
 import { groupSiteWide } from './model/group.js';
 import { mergeStates } from './model/merge.js';
 import { standardsResults } from './model/standards.js';
+import { statementResult } from './model/statement.js';
 import { criteriaResults, orderIssues, summarize } from './model/summary.js';
 import { ENGINE_NAMES, RESULTS_SCHEMA_VERSION } from './model/types.js';
 import type {
@@ -750,6 +751,11 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       issues,
       rulesByCriterion,
     );
+    const standards = standardsResults(
+      selectProfiles(settings.profiles).standards,
+      criteria,
+      issues,
+    );
     const scanned: ScanResults = {
       schemaVersion: RESULTS_SCHEMA_VERSION,
       tool: { name: '@acessivo/scanner', version, homepage: HOMEPAGE, repository: REPOSITORY },
@@ -780,7 +786,8 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       pages,
       issues,
       criteria,
-      standards: standardsResults(selectProfiles(settings.profiles).standards, criteria, issues),
+      standards,
+      statement: statementResult(pages, standards, startedAt),
       summary: summarize(pages, issues, criteria),
     };
     return options.baseline ? withComparison(scanned, compare(options.baseline, scanned)) : scanned;

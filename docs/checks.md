@@ -119,3 +119,11 @@ Success criterion 3.2.3. Each navigation landmark is compared with the same navi
 Success criterion 3.2.4. Links in the header, navigation and footer are compared across the sample by address. Reported when a link to an address is named differently from the name most pages give it (at least two pages).
 
 Limits: links in the main content, buttons and icons are not compared, and two names can mean the same thing; check each one.
+
+## Accessibility statement
+
+Not a WCAG check, so it is not reported as an issue. On desktop, a page whose title, main heading or address names an accessibility statement (in English, Portuguese, Spanish, French, German, Italian or Dutch) is read, and the scanner looks for the wording of the items the GOV.UK sample statement and the EU model statement (Implementing Decision (EU) 2018/1523) ask for: the compliance status, the standard and WCAG version named, non-accessible content, disproportionate burden, content out of scope, the dates of preparation and last review, the assessment method, feedback and contact details, and the enforcement procedure. Links to a statement are looked for in the link list of every scanned page, to say whether the home page and the other pages link to it.
+
+The results are in `statement` in `results.json` for every scan. With a profile whose standards ask for a statement (`uk-public-sector` and `eu-public-sector`), the "Standards and laws" section of the reports shows them with notes on what is missing or out of date (a review more than a year before the scan, or WCAG 2.1 named where the UK asks for 2.2), next to each statement requirement, and in `manual/standards.md`.
+
+Limits: wording found is not a pass, since the scanner does not judge what the statement says; and wording missing may be phrased differently. The statement is checked only when it is in the sample: the sample includes the page linked as an accessibility statement when it can, and a statement that is linked but not sampled is reported as such. Dates are read in the usual formats of the seven languages, day first when unclear. The words are in `data/statements.json`.

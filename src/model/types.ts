@@ -6,13 +6,15 @@ import type {
   StandardWcag,
 } from '../data/standards.js';
 import type { WcagLevel, WcagVersion } from '../data/wcag.js';
+import type { StatementFacts } from '../checks/statement.js';
 import type { DiscoveryInfo } from '../discovery/discover.js';
 
 export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discover.js';
+export type { StatementFacts } from '../checks/statement.js';
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.12';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.13';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -334,6 +336,8 @@ export interface PageStateResult {
   focusOrder?: FocusOrder;
   /** What the page contains, for the manual guidelines, on desktop. */
   inventory?: PageInventory;
+  /** On desktop, for a page that looks like an accessibility statement: the items found in it. */
+  statement?: StatementFacts;
   /** The URL after redirects. */
   finalUrl?: string;
   httpStatus?: number;
@@ -515,6 +519,32 @@ export interface StandardResult {
   requirements: Requirement[];
 }
 
+/**
+ * The accessibility statement of the site (SCANNER.md section 6): where it
+ * is linked from, and the items found on it. Never a pass: every item still
+ * needs checking by hand.
+ */
+export interface StatementResult {
+  /** A selected standard or law asks for an accessibility statement. */
+  required: boolean;
+  /** Scanned pages that look like an accessibility statement. */
+  pages: number[];
+  /** Links to a statement found on scanned pages, with the pages they are on. */
+  links: { href: string; name: string; pages: number[] }[];
+  /** A statement link is on the home page; null when the home page was not scanned. */
+  linkedFromHome: boolean | null;
+  /** Scanned pages without a link to a statement (statement pages themselves left out). */
+  pagesWithoutLink: number[];
+  /** The statement page analysed: the first statement page in the sample. */
+  page?: number;
+  /** What was found on it. */
+  facts?: StatementFacts;
+  /** Days from the review date, or the preparation date, to the scan. */
+  ageDays?: number;
+  /** Findings in plain language, for the reports. */
+  notes: string[];
+}
+
 export interface ScanResults {
   schemaVersion: typeof RESULTS_SCHEMA_VERSION;
   tool: { name: string; version: string; homepage: string; repository: string };
@@ -534,6 +564,8 @@ export interface ScanResults {
   criteria: CriterionResult[];
   /** The standards and laws of the selected profiles, in the order of data/standards.json. */
   standards: StandardResult[];
+  /** The accessibility statement: always looked for; checked in detail when a standard asks for one. */
+  statement: StatementResult;
   summary: Summary;
   /** Set when the scan was compared with an earlier one (--baseline). */
   comparison?: Comparison;

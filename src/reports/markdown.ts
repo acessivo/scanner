@@ -33,7 +33,10 @@ import {
   standardCriterionLabel,
   standardKindText,
   standardWcagText,
+  requirementFinding,
   requirementText,
+  STATEMENT_INTRO,
+  statementFacts,
   STATUS_LABELS,
   templateText,
   utc,
@@ -142,6 +145,13 @@ function issueDetails(issue: Issue, results: ScanResults, level = 4): string[] {
 
 function standardsSection(results: ScanResults): string[] {
   const out = ['## Standards and laws', '', STANDARDS_INTRO, ''];
+  if (results.statement.required) {
+    out.push('### Accessibility statement', '', STATEMENT_INTRO, '');
+    for (const [label, text] of statementFacts(results)) out.push(`- ${label}: ${mdText(text)}`);
+    out.push('');
+    for (const n of results.statement.notes) out.push(`- ${mdText(n)}`);
+    if (results.statement.notes.length > 0) out.push('');
+  }
   for (const s of results.standards) {
     out.push(`### ${mdText(s.name)}`, '');
     out.push(`- Kind: ${standardKindText(s)}`);
@@ -170,7 +180,10 @@ function standardsSection(results: ScanResults): string[] {
         `Requirements outside WCAG, to check by hand (${String(s.requirements.length)}):`,
         '',
       );
-      for (const r of s.requirements) out.push(`- ${mdText(requirementText(r))}`);
+      for (const r of s.requirements) {
+        const found = requirementFinding(r, results);
+        out.push(`- ${mdText(requirementText(r))}${found ? ` Scanner: ${mdText(found)}` : ''}`);
+      }
       out.push('');
     }
     out.push(`Sources: ${s.sources.map((src) => mdLink(src.title, src.url)).join('; ')}.`, '');

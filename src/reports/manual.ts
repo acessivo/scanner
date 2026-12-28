@@ -13,8 +13,9 @@ import type {
   ScanResults,
 } from '../model/types.js';
 import { csvCell } from './csv.js';
+import { reportTemplate, statementDraft } from './templates.js';
 import { mdCode, mdLink, mdText } from './markdown.js';
-import { plural, scopeLabel, siteLabel, STATUS_LABELS, utc } from './text.js';
+import { plural, requirementFinding, scopeLabel, siteLabel, STATUS_LABELS, utc } from './text.js';
 
 /** One file of the guidelines, with its path inside the output folder. */
 export interface ManualFile {
@@ -136,6 +137,14 @@ function readme(results: ScanResults): string {
   if (results.standards.length > 0) {
     out.push(
       '- `standards.md`: the requirements outside WCAG of the standards and laws chosen, each with a result line.',
+    );
+  }
+  out.push(
+    '- `report-template.md`: a draft manual audit report with the automated findings filled in and every criterion "to be tested", to complete after the audit.',
+  );
+  if (results.standards.some((s) => s.id === 'uk-psbar' || s.id === 'wad')) {
+    out.push(
+      '- `statement-draft.md`: a draft accessibility statement in the GOV.UK or EU model structure, listing the failures automation found; every other part is to complete after the audit.',
     );
   }
   out.push('');
@@ -575,6 +584,8 @@ function standardsGuide(results: ScanResults): string {
       out.push(`### ${mdText(`${id}${r.title}`)}`, '');
       out.push(`- Applies: ${r.applies === 'always' ? 'always' : mdText(r.condition)}`);
       out.push(`- What to check: ${mdText(r.check)}`);
+      const found = requirementFinding(r, results);
+      if (found) out.push(`- What the scanner found (check it): ${mdText(found)}`);
       out.push('', ...RESULT_LINES);
     }
   }
@@ -587,7 +598,10 @@ export function renderManual(results: ScanResults): ManualFile[] {
     { path: 'manual/README.md', content: readme(results) },
     { path: 'manual/checklist.md', content: checklist(results) },
     { path: 'manual/checklist.csv', content: checklistCsv(results) },
+    { path: 'manual/report-template.md', content: reportTemplate(results) },
   ];
+  const statement = statementDraft(results);
+  if (statement) files.push({ path: 'manual/statement-draft.md', content: statement });
   if (results.standards.length > 0) {
     files.push({ path: 'manual/standards.md', content: standardsGuide(results) });
   }

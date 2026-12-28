@@ -20,6 +20,7 @@
     "issues",
     "criteria",
     "standards",
+    "statement",
     "summary"
   ],
   "properties": {
@@ -153,6 +154,7 @@
       "description": "The standards and laws of the selected profiles.",
       "items": { "$ref": "#/$defs/standard" }
     },
+    "statement": { "$ref": "#/$defs/statement" },
     "summary": { "$ref": "#/$defs/summary" },
     "comparison": { "$ref": "#/$defs/comparison" }
   },
@@ -387,6 +389,7 @@
         "covered": { "$ref": "#/$defs/coveredMarker" },
         "focusOrder": { "$ref": "#/$defs/focusOrder" },
         "inventory": { "$ref": "#/$defs/inventory" },
+        "statement": { "$ref": "#/$defs/statementFacts" },
         "finalUrl": { "type": "string" },
         "httpStatus": { "type": "integer" },
         "title": { "type": "string" },
@@ -1093,6 +1096,62 @@
             "language": { "type": "integer", "minimum": 0 }
           }
         }
+      }
+    },
+    "statementFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["items", "contacts"],
+      "properties": {
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "compliance": { "type": "string" },
+            "standard": { "type": "string" },
+            "nonAccessible": { "type": "string" },
+            "disproportionateBurden": { "type": "string" },
+            "outOfScope": { "type": "string" },
+            "prepared": { "type": "string" },
+            "reviewed": { "type": "string" },
+            "method": { "type": "string" },
+            "feedback": { "type": "string" },
+            "enforcement": { "type": "string" }
+          }
+        },
+        "compliance": { "enum": ["fully", "partially", "not"] },
+        "wcagVersion": { "enum": ["2.0", "2.1", "2.2"] },
+        "prepared": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "reviewed": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "contacts": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "pages", "links", "linkedFromHome", "pagesWithoutLink", "notes"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "pages": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["href", "name", "pages"],
+            "properties": {
+              "href": { "type": "string" },
+              "name": { "type": "string" },
+              "pages": { "type": "array", "items": { "type": "integer", "minimum": 1 } }
+            }
+          }
+        },
+        "linkedFromHome": { "type": ["boolean", "null"] },
+        "pagesWithoutLink": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "page": { "type": "integer", "minimum": 1 },
+        "facts": { "$ref": "#/$defs/statementFacts" },
+        "ageDays": { "type": "integer", "minimum": 0 },
+        "notes": { "type": "array", "items": { "type": "string" } }
       }
     }
   }

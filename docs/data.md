@@ -36,6 +36,10 @@ When you change it:
 
 `data/manual.json` has, for every success criterion in `data/wcag.json`, what to check by hand, how (`methods`), the pass and fail conditions, and the parts of the page inventory that help (`inventory`). The texts are written for the file and summarise the W3C Understanding documents. When you change them, check against the Understanding document and update `lastReviewed`; the tests check that every criterion has an entry and that every method and inventory part is defined. See [manual audit guidelines](manual.md).
 
+## Accessibility statements
+
+`data/statements.json` has the words that name an accessibility statement in a title, heading, link or address, and the wording of each item of the GOV.UK sample statement and the EU model statement, as regular expressions, in seven languages. Add a language or a phrasing by adding to the patterns, with a test in `src/checks/statement.test.ts`. See [the scanner's own checks](checks.md#accessibility-statement).
+
 ## Cookie banners
 
 `data/consent.json` lists the consent management platforms the scanner recognises (banner, reject and accept controls, documented functions, paid alternatives to consent) and the words used to recognise banners and their choices in seven languages.
