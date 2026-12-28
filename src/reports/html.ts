@@ -58,11 +58,11 @@ export function link(text: string, url: string): string {
 }
 
 /** A path in the output folder, as a relative URL. */
-function fileHref(path: string): string {
+export function fileHref(path: string): string {
   return path.split('/').map(encodeURIComponent).join('/');
 }
 
-const CSS = `
+export const CSS = `
 :root {
   color-scheme: light dark;
   --text: #1a1a1a;

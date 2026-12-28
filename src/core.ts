@@ -12,7 +12,7 @@
  *   provideData({ 'wcag.json': wcag, 'axe-rules.json': axeRules });
  *
  * Add 'standards.json' and 'profiles.json' the same way to use the
- * standards and profiles.
+ * standards and profiles, and for audit files and their reports.
  */
 
 export { provideData } from './data/load.js';
@@ -91,3 +91,60 @@ export { renderHtml } from './reports/html.js';
 export { renderMarkdown } from './reports/markdown.js';
 export { renderCsv } from './reports/csv.js';
 export { renderSarif, sarifLog } from './reports/sarif.js';
+
+export {
+  AUDIT_SCHEMA_VERSION,
+  SAMPLE_REASONS,
+  PAGE_GATES,
+  MANUAL_RESULTS,
+  REQUIREMENT_RESULTS,
+  CONFORMANCE_OUTCOMES,
+  RETEST_STATUSES,
+} from './model/audit-types.js';
+export type * from './model/audit-types.js';
+export {
+  checkAudit,
+  auditView,
+  auditPageIssues,
+  auditPageCriteria,
+  auditPageNumber,
+  auditFingerprintUrl,
+  scannedPageOf,
+  scanIssuesOn,
+  combinedResult,
+  hasGaps,
+} from './model/audit.js';
+export type {
+  AuditCriterionView,
+  AuditFindingView,
+  AuditGaps,
+  AuditIssue,
+  AuditPageView,
+  AuditRetestView,
+  AuditStandardView,
+  AuditView,
+  AutomatedSource,
+} from './model/audit.js';
+export {
+  AUDIT_REPORT_FORMATS,
+  AUDIT_REPORT_FILES,
+  AUDIT_INTRO,
+  MANUAL_RESULT_LABELS,
+  REQUIREMENT_RESULT_LABELS,
+  CONFORMANCE_LABELS,
+  RETEST_LABELS,
+  SAMPLE_REASON_LABELS,
+  GATE_LABELS,
+  auditName,
+  auditFooterText,
+  renderAuditReports,
+  renderAuditHtml,
+  renderAuditMarkdown,
+  renderAuditCsv,
+  renderAuditJson,
+} from './reports/audit.js';
+export type {
+  AuditReportFormat,
+  AuditReportOptions,
+  RenderedAuditReport,
+} from './reports/audit.js';

@@ -4,6 +4,13 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+### Added
+
+- The audit file, `schema/audit.v1.json` (audit schema `1.0.0`, versioned apart from the results schema), for the Acessivo Audit extension: the audit details, the WCAG version, level and profiles, the pages with their sample reasons, gates and links to scanned pages, runs of the checks in the auditor's browser as results model states, the auditor's result per page and success criterion, processes as ordered steps, findings with elements, evidence and fingerprints, reviews of automated results, results for requirements outside WCAG, the auditor's outcome per standard with a summary, the retest of an earlier audit, the evidence files, and the scan it started from in the results model. See `docs/audit.md`.
+- Manual audit reports: `report.html`, `report.md` and `findings.csv` from an audit file, with the auditor's outcome and summary, results by success criterion, findings by criterion and by page, automated results by what the auditor decided (confirmed, passed on review, not reviewed) and those rejected in an appendix, pages and processes, method and environment, and the retest comparison. An audit with gaps (criteria not tested, automated results not reviewed, requirements not checked, no outcome) gets a report marked as a draft.
+- `acessivo-scanner report <file>`: the manual audit report from an `audit.json`, or a scan's reports and manual guidelines written again from its `results.json`, with `--out`, `--formats`, `--no-manual` and `--json`.
+- `@acessivo/scanner/core` exports the audit file types, `checkAudit`, `auditView` (the merged automated results of each page, from the scan and the browser, and everything the reports show), `auditPageIssues`, `auditPageCriteria` and the audit report writers (`renderAuditReports`, `renderAuditHtml`, `renderAuditMarkdown`, `renderAuditCsv`, `renderAuditJson`); `@acessivo/scanner` exports `writeAuditReports`.
+
 ## 1.0.1 - 2026-12-28
 
 ### Fixed

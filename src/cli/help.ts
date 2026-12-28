@@ -7,6 +7,8 @@ Usage: acessivo-scanner <command> [options]
 
 Commands:
   scan <url...>   Scan pages and write reports to a new folder.
+  report <file>   Write reports again from a results.json, or the manual
+                  audit report from an audit.json.
   compare <before> <after>
                   Compare two results.json files: new, existing and
                   fixed issues.
@@ -199,6 +201,43 @@ Example:
   acessivo-scanner compare old/results.json new/results.json --fail-on serious
 `;
 
+export const REPORT_HELP = `Usage: acessivo-scanner report <file> [options]
+
+Writes reports from a saved file, into the file's own folder unless --out
+is given:
+
+- From a results.json of a scan: the scan reports and the manual audit
+  guidelines, written again, for example in another format.
+- From an audit.json of a manual audit, such as one exported by the
+  Acessivo Audit browser extension (unzip the export first): the manual
+  audit report, report.html, report.md and findings.csv. Screenshots are
+  read from the evidence folder next to audit.json. An audit with gaps
+  (criteria not tested, automated results not reviewed, no outcome) gets
+  a report marked as a draft.
+
+The kind of file is told from its contents.
+
+Options:
+  --out <dir>             Folder to write to; created if needed, and the
+                          evidence folder is copied into it. Files there
+                          with the same names are replaced.
+  --formats <list>        Comma separated. For a results.json: html, md,
+                          json, csv, sarif (default: all but json). For an
+                          audit.json: html, md, csv, json (default: all
+                          but json).
+  --no-manual             For a results.json: leave out the manual audit
+                          guidelines.
+  --json                  Print what was written as JSON.
+
+Exit codes:
+  0  Written.
+  2  Invalid command, options or file.
+
+Examples:
+  acessivo-scanner report accessibility-reports/example.com-20261228T101500Z/results.json --formats html
+  acessivo-scanner report my-audit/audit.json --out my-audit-report
+`;
+
 export const PROFILES_HELP = `Usage: acessivo-scanner profiles [--json]
 
 Lists the profiles for scan --profile: each one's WCAG version and level
@@ -218,5 +257,6 @@ export function helpFor(topic?: string): string {
   if (topic === 'profiles') return PROFILES_HELP;
   if (topic === 'standards') return STANDARDS_HELP;
   if (topic === 'compare') return COMPARE_HELP;
+  if (topic === 'report') return REPORT_HELP;
   return MAIN_HELP;
 }
