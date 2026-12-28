@@ -6,7 +6,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Added
 
-- Standards and laws data (`data/standards.json`), in draft: EN 301 549 V3.2.1, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations 2018, the Equality Act 2010, Section 508, and ADA Titles II and III, each with its sources, scope, dates, the WCAG version and level it references, and its requirements outside WCAG as manual checklist items. Not used in reports yet. The library exports `standardsData`, `standard`, `standardCriteria` and `clauseFor` from `@acessivo/scanner/core`. See `docs/data.md`.
+- Standards and laws data (`data/standards.json`), checked against the primary sources on 28 December 2026: EN 301 549 V3.2.1, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations 2018, the Equality Act 2010, Section 508, and ADA Titles II and III, each with its sources, scope, dates, the WCAG version and level it references, and its requirements outside WCAG as manual checklist items. The European Accessibility Act is a practical target until a harmonised standard is cited under it, and the Web Accessibility Directive leaves out 1.2.4 Captions (live), as EN 301 549 Table A.1 does. Not used in reports yet. The library exports `standardsData`, `standard`, `standardCriteria` and `clauseFor` from `@acessivo/scanner/core`. See `docs/data.md`.
 
 ## 0.2.0 - 2026-12-28
 

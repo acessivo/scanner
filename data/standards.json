@@ -1,6 +1,6 @@
 {
   "title": "Accessibility standards and laws",
-  "description": "The standards and laws the scanner reports against, besides WCAG itself (SCANNER.md section 4). Each entry names its primary sources, its scope, its key dates, the WCAG version and level it references, and its requirements outside WCAG, which become manual checklist items. Texts are short descriptions written for this file, not quotations, apart from clause numbers and titles. Entries with status draft have not yet been checked against every primary source; their reviewNotes list what to check. This is not legal advice.",
+  "description": "The standards and laws the scanner reports against, besides WCAG itself (SCANNER.md section 4). Each entry names its primary sources, its scope, its key dates, the WCAG version and level it references, and its requirements outside WCAG, which become manual checklist items. Texts are short descriptions written for this file, not quotations, apart from clause numbers and titles. Entries with status reviewed were checked against their primary sources on their lastReviewed date; reviewNotes list what to check again at the next review. This is not legal advice.",
   "lastReviewed": "2026-12-28",
   "standards": [
     {
@@ -9,7 +9,7 @@
       "shortName": "EN 301 549 3.2.1",
       "kind": "standard",
       "jurisdiction": "EU",
-      "status": "draft",
+      "status": "reviewed",
       "lastReviewed": "2026-12-28",
       "sources": [
         {
@@ -23,6 +23,10 @@
         {
           "title": "EN 301 549 V3.2.1 Annex A, Table A.1 (web sites), as published by ETSI",
           "url": "https://labs.etsi.org/rep/HF/eg203499/-/raw/9a5886d1bfa3e933b4aa8d7980a4dd5205713330/20220705_EN301549_Tables_Annex_A_B_en_Table%20A.1.csv"
+        },
+        {
+          "title": "ETSI EN 301 549 V4.1.1 (2026-09), not yet cited in the Official Journal",
+          "url": "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/"
         }
       ],
       "scope": "Harmonised European standard for the accessibility of ICT. Following it gives a presumption of conformity with the Web Accessibility Directive (Table A.1 for web sites). It is also the usual technical reference for the European Accessibility Act until a harmonised standard is cited under that Act.",
@@ -41,7 +45,7 @@
         "level": "AA",
         "role": "conformance",
         "clauseFormat": "9.{criterion}",
-        "note": "Clause 9 repeats each WCAG 2.1 level A and AA success criterion under the number 9 followed by the criterion number (9.1.1.1 for 1.1.1). Clause 9.4.1.1 Parsing is kept, and is handled as the WCAG 2.1 errata describe."
+        "note": "Clause 9 repeats each WCAG 2.1 level A and AA success criterion under the number 9 followed by the criterion number (9.1.1.1 for 1.1.1). Clause 9.4.1.1 Parsing is kept, and the scanner handles it as the WCAG 2.1 errata describe. Table A.1, which gives the presumption of conformity with the Web Accessibility Directive, leaves out 9.1.2.4 Captions (live), since that directive does not cover live media (Annex A, note 4)."
       },
       "requirements": [
         {
@@ -49,7 +53,7 @@
           "title": "WCAG conformance requirements",
           "applies": "conditional",
           "condition": "Where ICT is a web page.",
-          "check": "The WCAG conformance requirements are met: full pages, complete processes, only accessibility-supported ways of using technologies, and no interference from technologies that are not relied upon."
+          "check": "The WCAG conformance requirements are met: conformance level (level AA), full pages, complete processes, only accessibility-supported ways of using technologies, and no interference from technologies that are not relied upon."
         },
         {
           "id": "5.2",
@@ -84,7 +88,7 @@
           "title": "Caption processing technology (7.1.1 to 7.1.5)",
           "applies": "conditional",
           "condition": "Where web content displays, transmits, converts or records video with synchronised audio.",
-          "check": "The media player can show captions (7.1.1), keeps them in sync with the audio (7.1.2), keeps captions when video is transmitted, converted or recorded (7.1.3), lets users change caption characteristics such as size and colour (7.1.4), and plays spoken subtitles where they are provided (7.1.5)."
+          "check": "The media player can show captions (7.1.1), keeps them in sync with the audio (7.1.2), keeps captions when video is transmitted, converted or recorded (7.1.3), lets users change caption characteristics such as size and colour (7.1.4), and can speak the available captions aloud, unless the caption text is not programmatically determinable (7.1.5)."
         },
         {
           "id": "7.2",
@@ -105,21 +109,21 @@
           "title": "Non-web documents (10.1.1.1 to 10.4.1.3)",
           "applies": "conditional",
           "condition": "Where documents and forms can be downloaded from a web page, such as PDF or office files.",
-          "check": "Audit downloadable documents separately against clause 10, which applies the WCAG 2.1 A and AA criteria to documents with the changes clause 10 describes. The scanner lists the document links it finds; it does not audit documents."
+          "check": "Audit downloadable documents separately against clause 10, which applies the WCAG 2.1 A and AA criteria to documents with the changes clause 10 describes. Table A.1 lists 45 clause 10 rows: 10.1.2.4, 10.2.4.1, 10.2.4.5, 10.3.2.3 and 10.3.2.4 are not included. The scanner lists the document links it finds; it does not audit documents."
         },
         {
           "id": "11.7",
           "title": "User preferences",
           "applies": "always",
           "condition": "",
-          "check": "Where the web content does not provide its own user adjustable settings, it follows the user's platform settings for colour, contrast, font type, font size and focus cursor. Check with the operating system and browser settings changed (for example forced colours, larger text, reduced motion)."
+          "check": "Where the web content does not provide its own user adjustable settings, it follows the user's platform settings for units of measurement, colour, contrast, font type, font size and focus cursor, except where the user overrides them. For web content the platform is the browser. Check with the operating system and browser settings changed, for example forced colours and larger text."
         },
         {
           "id": "11.8",
           "title": "Authoring tools (11.8.1 to 11.8.5)",
           "applies": "conditional",
           "condition": "Where the web content is an authoring tool, for example a content management system or a page builder offered to users.",
-          "check": "The tool supports accessible content technologies (11.8.1), lets authors create accessible content (11.8.2), keeps accessibility information in transformations (11.8.3), helps authors find and repair accessibility problems (11.8.4), and offers accessible templates and identifies them (11.8.5)."
+          "check": "As far as the output format supports accessibility information (11.8.1), the tool lets authors create accessible content (11.8.2), keeps accessibility information in transformations (11.8.3), gives repair suggestions when its accessibility checker finds a problem (11.8.4), and offers accessible templates and identifies them (11.8.5)."
         },
         {
           "id": "12.1.1",
@@ -158,9 +162,7 @@
         }
       ],
       "reviewNotes": [
-        "Table A.1 rows for clause 9 were counted as 50 including 9.6; check against the published PDF that every WCAG 2.1 A and AA criterion has its clause 9 row.",
-        "EN 301 549 V4.1.1 (WCAG 2.2 AA) was published by ETSI on 2 September 2026. Check EUR-Lex for its citation in the Official Journal; once cited, add it as en-301-549-4.1.1 and keep this entry selectable while both are in use (SCANNER.md section 4).",
-        "Check clause titles against the PDF; they were taken from the Table A.1 file."
+        "EN 301 549 V4.1.1 (WCAG 2.2 AA) was published by ETSI on 2 September 2026 and was not cited in the Official Journal under Directive (EU) 2016/2102 or 2019/882 as of 28 December 2026. Once cited, add it as en-301-549-4.1.1 and keep this entry selectable while both are in use (SCANNER.md section 4)."
       ]
     },
     {
@@ -169,7 +171,7 @@
       "shortName": "European Accessibility Act",
       "kind": "law",
       "jurisdiction": "EU",
-      "status": "draft",
+      "status": "reviewed",
       "lastReviewed": "2026-12-28",
       "sources": [
         {
@@ -181,7 +183,7 @@
           "url": "https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/disability/union-equality-strategy-rights-persons-disabilities-2021-2030/european-accessibility-act_en"
         }
       ],
-      "scope": "Economic operators placing certain products on the EU market or providing certain services to consumers in the EU, wherever they are established. Services in scope include e-commerce, consumer banking, electronic communications, access to audiovisual media services, e-books and dedicated software, and elements of air, bus, rail and waterborne passenger transport such as websites, mobile services, electronic tickets and real-time travel information. Microenterprises (fewer than 10 people and an annual turnover or balance sheet total of at most 2 million euro) that provide services are exempt. Each Member State's transposition applies; national differences are out of scope for this file.",
+      "scope": "Economic operators placing certain products on the EU market or providing certain services to consumers in the EU after 28 June 2025 (Article 2). Services in scope include e-commerce, consumer banking, electronic communications, access to audiovisual media services, e-books and dedicated software, and elements of air, bus, rail and waterborne passenger transport: websites, mobile services, electronic tickets and ticketing services, transport information including real-time travel information, and interactive self-service terminals. Urban, suburban and regional transport services are in scope only for their interactive self-service terminals (Article 4(3)). Microenterprises (fewer than 10 people and an annual turnover or balance sheet total of at most 2 million euro, Article 3(23)) that provide services are exempt (Article 4(5)). Each Member State's transposition applies; national differences are out of scope for this file.",
       "dates": [
         {
           "date": "2025-06-28",
@@ -195,13 +197,13 @@
       "wcag": {
         "version": "2.1",
         "level": "AA",
-        "role": "presumption",
+        "role": "practical-target",
         "standard": "en-301-549-3.2.1",
         "recommended": {
           "version": "2.2",
           "level": "AA"
         },
-        "note": "The Act's requirements for websites and mobile services (Annex I, section III and IV) are written as principles: perceivable, operable, understandable and robust. Conformity with harmonised standards cited in the Official Journal gives a presumption of conformity; EN 301 549 is used as the practical technical reference. WCAG 2.2 AA is recommended, since EN 301 549 V4.1.1 moves to it."
+        "note": "The Act's requirements for websites and mobile services (Annex I, section III, point (c)) are written as principles: perceivable, operable, understandable and robust. Conformity with harmonised standards cited in the Official Journal would give a presumption of conformity (Article 15), but none had been cited under the Act as of 28 December 2026. EN 301 549 V3.2.1 (WCAG 2.1 AA) is used as the practical technical reference, and WCAG 2.2 AA is recommended, since EN 301 549 V4.1.1 moves to it."
       },
       "requirements": [
         {
@@ -209,14 +211,14 @@
           "title": "Accessibility information for the service (Article 13 and Annex V)",
           "applies": "always",
           "condition": "",
-          "check": "The service provider publishes, in its general terms and conditions or an equivalent document, how the service meets the accessibility requirements: a general description of the service in accessible formats, the descriptions needed to understand how it works, and how it meets the requirements. The information is available in written and oral form, accessible to disabled people, for as long as the service is offered."
+          "check": "The service provider publishes, in its general terms and conditions or an equivalent document, how the service meets the accessibility requirements: a general description of the service in accessible formats, the descriptions needed to understand how it works, how it meets the requirements, and how its delivery and monitoring keep it compliant (Annex V). The information is available in written and oral form, accessible to disabled people, for as long as the service is in operation."
         },
         {
           "id": "service-functioning",
           "title": "Information on the functioning of the service (Annex I, section III)",
           "applies": "always",
           "condition": "",
-          "check": "Information about how the service works, and where products are used to provide it, their link to the service, their accessibility characteristics and their compatibility with assistive devices, is given in more than one sensory channel and in an understandable way."
+          "check": "Information about how the service works, and where products are used to provide it, their link to the service, their accessibility characteristics and their interoperability with assistive devices and facilities, is given in more than one sensory channel and in an understandable way."
         },
         {
           "id": "ecommerce-product-information",
@@ -227,10 +229,10 @@
         },
         {
           "id": "identification-security-payment",
-          "title": "Identification, security and payment (Annex I, section IV)",
+          "title": "Identification, security and payment (Annex I, section IV, points (e) and (g))",
           "applies": "conditional",
           "condition": "Where the service includes identification, electronic signatures, security or payment, as in e-commerce and consumer banking.",
-          "check": "Identification, electronic signature, security and payment functions are perceivable, operable, understandable and robust, including those provided by third parties, such as a payment page or a one-time code."
+          "check": "Identification methods, electronic signatures, security and payment services that are part of the service are perceivable, operable, understandable and robust. Check them end to end, including parts run by third parties such as a payment page or a one-time code, since users meet them as part of the service."
         },
         {
           "id": "banking-language-level",
@@ -241,30 +243,29 @@
         },
         {
           "id": "transport-information",
-          "title": "Real-time travel information (Annex I, section IV)",
+          "title": "Transport information (Annex I, section IV, point (c))",
           "applies": "conditional",
           "condition": "Where the website provides elements of air, bus, rail or waterborne passenger transport services.",
-          "check": "Websites, electronic tickets and ticketing services, and real-time travel information, including on journeys and in self-service terminals, are accessible."
+          "check": "The website gives information on the accessibility of vehicles, the surrounding infrastructure and the built environment, and on assistance for disabled people; and gives accessible information on smart ticketing, real-time travel information (timetables, disruptions, connecting services, onward travel) and additional service information, such as station staffing, lifts that are out of order or services temporarily unavailable."
         },
         {
           "id": "ebook-features",
           "title": "E-books and dedicated software (Annex I, section IV)",
           "applies": "conditional",
           "condition": "Where the website sells or provides e-books or e-book reading software.",
-          "check": "E-books keep their accessibility features: navigation, alternative renderings such as text to speech, and accessibility metadata that is discoverable before purchase; digital rights management does not block accessibility features."
+          "check": "E-books keep their accessibility features: navigation within the content, alternative renditions of content, synchronised text and audio where the e-book contains audio, accessibility metadata that is discoverable, and digital rights management that does not block accessibility features; the files do not prevent assistive technology from working."
         },
         {
           "id": "disproportionate-burden",
           "title": "Fundamental alteration or disproportionate burden (Article 14 and Annex VI)",
           "applies": "conditional",
           "condition": "Where the provider relies on the exception for fundamental alteration or disproportionate burden.",
-          "check": "The provider has documented the assessment following the criteria in Annex VI, keeps it for five years after the service was last provided, renews it every five years or when the service changes, and gives it to the market surveillance authority when asked."
+          "check": "The provider has documented the assessment following the criteria in Annex VI, keeps it for five years after the service was last provided, renews it when the service is altered, when the authorities responsible for checking compliance of services ask, and at least every five years, gives it to those authorities when asked, and informs them whenever it relies on the exception. The exception cannot be used by a provider that receives external funding to improve accessibility."
         }
       ],
       "reviewNotes": [
-        "Check the Annex I section III and IV requirement wording and the Article 32 transitional dates against the Official Journal text.",
-        "Check whether a harmonised standard has been cited under Directive (EU) 2019/882 (EN 301 549 V4.1.1 was expected in the fourth quarter of 2026), and update role and standard if so.",
-        "Confirm the Article 14 documentation duties (five years) and the microenterprise definition in Article 3(23)."
+        "Check EUR-Lex for a harmonised standard cited under Directive (EU) 2019/882 (EN 301 549 V4.1.1 is expected); once cited, change the role to presumption and point standard to it.",
+        "The Commission's proposal COM(2026) 590 of 9 September 2026 would amend Directive (EU) 2019/882; check whether it has been adopted and what it changes."
       ]
     },
     {
@@ -273,7 +274,7 @@
       "shortName": "Web Accessibility Directive",
       "kind": "law",
       "jurisdiction": "EU",
-      "status": "draft",
+      "status": "reviewed",
       "lastReviewed": "2026-12-28",
       "sources": [
         {
@@ -285,7 +286,11 @@
           "url": "https://eur-lex.europa.eu/eli/dec_impl/2018/1523/oj"
         },
         {
-          "title": "Commission Implementing Decision (EU) 2021/1339, citing EN 301 549 V3.2.1",
+          "title": "Commission Implementing Decision (EU) 2018/2048, harmonised standard for websites and mobile applications",
+          "url": "https://eur-lex.europa.eu/eli/dec_impl/2018/2048/oj"
+        },
+        {
+          "title": "Commission Implementing Decision (EU) 2021/1339, amending 2018/2048 to cite EN 301 549 V3.2.1",
           "url": "https://eur-lex.europa.eu/eli/dec_impl/2021/1339/oj"
         }
       ],
@@ -293,7 +298,7 @@
       "dates": [
         {
           "date": "2019-09-23",
-          "event": "Applies to websites published from 23 September 2018."
+          "event": "Applies to websites published on or after 23 September 2018."
         },
         {
           "date": "2020-09-23",
@@ -309,7 +314,8 @@
         "level": "AA",
         "role": "presumption",
         "standard": "en-301-549-3.2.1",
-        "note": "Content that meets the requirements of EN 301 549 V3.2.1 Table A.1 is presumed to conform (Implementing Decision (EU) 2021/1339)."
+        "note": "Content that meets the requirements of EN 301 549 V3.2.1 Table A.1 (websites) is presumed to conform: Implementing Decision (EU) 2018/2048, as amended by Implementing Decision (EU) 2021/1339, cites the standard. Table A.1 leaves out 9.1.2.4 Captions (live), since the directive does not cover live time-based media.",
+        "excludedCriteria": ["1.2.4"]
       },
       "requirements": [
         {
@@ -325,7 +331,7 @@
           "title": "Compliance status",
           "applies": "always",
           "condition": "",
-          "check": "The statement says whether the website is fully, partially or not compliant with the standard used, and names it."
+          "check": "The statement says whether the website is fully, partially or not compliant, and names the standard, technical specification or national law used. Fully compliant is used only when every requirement is met."
         },
         {
           "id": "statement-non-accessible-content",
@@ -339,7 +345,7 @@
           "title": "Preparation of the statement",
           "applies": "always",
           "condition": "",
-          "check": "The statement gives the date it was prepared, the date it was last reviewed, and the method used: self-assessment or assessment by a third party. It is updated regularly.",
+          "check": "The statement gives the date it was prepared and the method used: self-assessment or assessment by a third party; and the date of the last review, when it has been reviewed. The directive requires it to be updated regularly, and the model statement recommends a review at least once a year.",
           "automated": "accessibility-statement"
         },
         {
@@ -354,12 +360,11 @@
           "title": "Enforcement procedure",
           "applies": "always",
           "condition": "",
-          "check": "The statement links to the enforcement procedure to use when a response to a notification or request is not satisfactory."
+          "check": "The statement gives the enforcement procedure to use when a response to a notification or request is not satisfactory, with a link to it and the contact information of the enforcement body."
         }
       ],
       "reviewNotes": [
-        "Check the statement items against the Annex of Implementing Decision (EU) 2018/1523, including which items are optional and how often the statement must be reviewed.",
-        "The directive is under evaluation by the Commission; check for amendments before each release."
+        "The directive is under evaluation by the Commission; check for amendments before each release (none as of 28 December 2026)."
       ]
     },
     {
@@ -368,7 +373,7 @@
       "shortName": "UK Public Sector Bodies Accessibility Regulations 2018",
       "kind": "law",
       "jurisdiction": "UK",
-      "status": "draft",
+      "status": "reviewed",
       "lastReviewed": "2026-12-28",
       "sources": [
         {
@@ -382,21 +387,29 @@
         {
           "title": "GOV.UK: Sample accessibility statement (for a fictional public sector website)",
           "url": "https://www.gov.uk/government/publications/sample-accessibility-statement"
+        },
+        {
+          "title": "SI 2022/1097 (amendment of regulation 9)",
+          "url": "https://www.legislation.gov.uk/uksi/2022/1097/contents/made"
         }
       ],
-      "scope": "Websites and mobile applications of public sector bodies in the United Kingdom, with exemptions similar to the Web Accessibility Directive (for example public service broadcasters and some non-governmental organisations, and content such as older office documents, live media, some maps, third-party content and archives). Some bodies, such as schools and nurseries, need only publish a statement for their essential administrative content. The Government Digital Service monitors compliance; the Equality and Human Rights Commission enforces in Great Britain and the Equality Commission for Northern Ireland in Northern Ireland.",
+      "scope": "Websites and mobile applications of public sector bodies in the United Kingdom (regulation 3). Excluded bodies (regulation 4(1)): public service broadcasters, and non-governmental organisations that do not provide services essential to the public or aimed at disabled people; schools and nurseries are exempt except for content relating to their essential online administrative functions. Excluded content (regulation 4(2)): office files published before 23 September 2018, prerecorded time-based media published before 23 September 2020, live time-based media, online maps, third-party content neither funded, developed nor controlled by the body, reproductions of heritage collection items, intranet and extranet content published before 23 September 2019, and archives. The Government Digital Service monitors compliance on behalf of the Secretary of State (regulation 10); the Equality and Human Rights Commission enforces in Great Britain and the Equality Commission for Northern Ireland in Northern Ireland (regulation 11).",
       "dates": [
         {
           "date": "2019-09-23",
-          "event": "Applies to websites published from 23 September 2018."
+          "event": "Applies to websites published on or after 23 September 2018 (regulation 5)."
         },
         {
           "date": "2020-09-23",
-          "event": "Applies to websites published before 23 September 2018."
+          "event": "Applies to websites published before 23 September 2018 (regulation 5)."
         },
         {
           "date": "2021-06-23",
-          "event": "Applies to mobile applications."
+          "event": "Applies to mobile applications (regulation 5)."
+        },
+        {
+          "date": "2022-10-26",
+          "event": "Regulation 9 amended by SI 2022/1097: presumption of conformity with WCAG level A and AA as amended from time to time, without reference to EN 301 549."
         },
         {
           "date": "2024-10",
@@ -407,7 +420,7 @@
         "version": "2.2",
         "level": "AA",
         "role": "conformance",
-        "note": "The regulations refer to EN 301 549 and WCAG 2.1 AA; GOV.UK guidance asks public sector bodies to meet WCAG 2.2 AA, which is what the Government Digital Service monitors."
+        "note": "Regulation 9, as amended by SI 2022/1097, presumes conformity with the WCAG level A and AA success criteria as amended from time to time. GOV.UK guidance asks public sector bodies to meet WCAG 2.2 AA, which the Government Digital Service has monitored since October 2024."
       },
       "requirements": [
         {
@@ -427,7 +440,7 @@
         },
         {
           "id": "statement-feedback",
-          "title": "Feedback and contact information, and reporting accessibility problems",
+          "title": "Feedback and contact information",
           "applies": "always",
           "condition": "",
           "check": "The statement says how to ask for content in an accessible format and how to report accessibility problems, with contact details and the expected response time. Try the contact route, and check it is itself accessible."
@@ -458,7 +471,7 @@
           "title": "Preparation of this accessibility statement",
           "applies": "always",
           "condition": "",
-          "check": "The statement gives the date it was prepared, the date it was last reviewed, and how the website was tested (by whom, when, and how pages were chosen). GOV.UK guidance asks for a review at least once a year.",
+          "check": "The statement gives the date it was prepared, the date it was last reviewed, and how the website was tested (by whom, when, and how pages were chosen). Regulation 8(1) requires the statement to be kept under regular review; the GOV.UK sample statement says it must be reviewed at least once a year.",
           "automated": "accessibility-statement"
         },
         {
@@ -470,9 +483,8 @@
         }
       ],
       "reviewNotes": [
-        "Check the statement headings against the current GOV.UK sample statement.",
-        "Confirm the date the Government Digital Service started monitoring against WCAG 2.2 AA, and the monitoring body's current name.",
-        "Check regulation numbers (7 for disproportionate burden, 8 for the statement) against SI 2018/952."
+        "The GOV.UK guidance page still says monitoring is on behalf of the Minister for the Cabinet Office; since 3 June 2025 regulation 10 names the Secretary of State (SI 2025/557). Check the guidance at the next review.",
+        "Check the GOV.UK sample statement headings before each release."
       ]
     },
     {
@@ -481,7 +493,7 @@
       "shortName": "Equality Act 2010",
       "kind": "law",
       "jurisdiction": "UK",
-      "status": "draft",
+      "status": "reviewed",
       "lastReviewed": "2026-12-28",
       "sources": [
         {
@@ -489,8 +501,8 @@
           "url": "https://www.legislation.gov.uk/ukpga/2010/15/contents"
         },
         {
-          "title": "Equality and Human Rights Commission: Services, public functions and associations statutory code of practice",
-          "url": "https://www.equalityhumanrights.com/en/publication-download/services-public-functions-and-associations-statutory-code-practice"
+          "title": "Equality Act 2010: Code of Practice for services, public functions and associations, 2026 (in force 5 August 2026)",
+          "url": "https://www.gov.uk/government/publications/equality-act-2010-code-of-practice-for-services-public-functions-and-associations-2026"
         }
       ],
       "scope": "Service providers, public bodies, employers and associations in England, Scotland and Wales, including those providing services online. Northern Ireland is covered by the Disability Discrimination Act 1995 instead. The duty to make reasonable adjustments for disabled people (sections 20 and 29, and Schedule 2) is anticipatory for service providers: they have to think in advance about what disabled people may need. Public bodies also have the public sector equality duty (section 149).",
@@ -498,6 +510,14 @@
         {
           "date": "2010-10-01",
           "event": "Main provisions in force."
+        },
+        {
+          "date": "2011-04-05",
+          "event": "Public sector equality duty (section 149) in force."
+        },
+        {
+          "date": "2026-08-05",
+          "event": "New statutory code of practice for services, public functions and associations in force, replacing the 2011 code."
         }
       ],
       "wcag": {
@@ -509,7 +529,7 @@
       "requirements": [
         {
           "id": "reasonable-adjustments",
-          "title": "Reasonable adjustments (sections 20 and 29, Schedule 2)",
+          "title": "Reasonable adjustments (sections 20, 29 and 31, Schedule 2)",
           "applies": "always",
           "condition": "",
           "check": "Disabled people can use the service, or an alternative that is as good, without substantial disadvantage. Check that accessible alternatives exist for content that is not accessible, and that people can ask for them."
@@ -522,7 +542,9 @@
           "check": "The authority can show it has considered the needs of disabled people when designing and changing the website, for example through an equality impact assessment."
         }
       ],
-      "reviewNotes": ["Check the code of practice link, which the Commission has moved before."]
+      "reviewNotes": [
+        "Check the code of practice link before each release; the Equality and Human Rights Commission site refuses automated requests, so the GOV.UK copy is cited."
+      ]
     },
     {
       "id": "us-508",
@@ -530,7 +552,7 @@
       "shortName": "Section 508",
       "kind": "standard",
       "jurisdiction": "US",
-      "status": "draft",
+      "status": "reviewed",
       "lastReviewed": "2026-12-28",
       "sources": [
         {
@@ -544,6 +566,10 @@
         {
           "title": "Section508.gov",
           "url": "https://www.section508.gov/"
+        },
+        {
+          "title": "U.S. Access Board: ICT Testing Baseline, 4.1.1 Parsing",
+          "url": "https://ictbaseline.access-board.gov/web-baselines/24Parsing/"
         }
       ],
       "scope": "Information and communication technology developed, procured, maintained or used by United States federal agencies, including their public facing websites and the content agencies use to communicate officially. Contractors meet it through procurement requirements; it does not apply to private websites by itself, though some states adopt it for their own agencies.",
@@ -551,6 +577,10 @@
         {
           "date": "2017-01-18",
           "event": "Revised 508 Standards published."
+        },
+        {
+          "date": "2017-03-20",
+          "event": "Revised 508 Standards effective."
         },
         {
           "date": "2018-01-18",
@@ -562,7 +592,7 @@
         "level": "AA",
         "role": "conformance",
         "reference": "E205.4",
-        "note": "E205.4 and 702.10.1 incorporate WCAG 2.0 level A and AA success criteria and conformance requirements by reference, for web and non-web electronic content. 4.1.1 Parsing is handled as the WCAG 2.0 errata describe."
+        "note": "E205.4 and 702.10.1 incorporate WCAG 2.0 level A and AA success criteria and conformance requirements by reference, for web and non-web electronic content. 4.1.1 Parsing is handled as the WCAG 2.0 errata describe, as the U.S. Access Board's ICT Testing Baseline also does."
       },
       "requirements": [
         {
@@ -577,7 +607,7 @@
           "title": "Agency official communication",
           "applies": "conditional",
           "condition": "Where content is not public facing but is official agency business, such as emergency notifications, decisions, forms, educational or training materials and intranet content.",
-          "check": "The content in the nine categories of E205.3 meets E205.4."
+          "check": "The content in the nine categories of E205.3 meets E205.4. Records kept by the National Archives and Records Administration under federal recordkeeping laws are exempt unless they are public facing."
         },
         {
           "id": "E205.4-documents",
@@ -590,14 +620,14 @@
           "id": "302",
           "title": "Functional performance criteria (chapter 3)",
           "applies": "conditional",
-          "condition": "Where the technical requirements do not address a function of the website, or where equivalent facilitation is claimed (E101.2).",
+          "condition": "Where the requirements in chapters 4 and 5 do not address one or more functions of the website (E204.1), or where equivalent facilitation is claimed, which is judged against chapter 3 (E101.2).",
           "check": "At least one mode of operation works without vision, with limited vision, without perception of colour, without hearing, with limited hearing, without speech, with limited manipulation, with limited reach and strength, and with limited language, cognitive and learning abilities (302.1 to 302.9)."
         },
         {
           "id": "503.4",
           "title": "User controls for captions and audio description",
           "applies": "conditional",
-          "condition": "Where the website displays video with synchronised audio, through a web application that has access to platform accessibility services (see the exception in 501.1).",
+          "condition": "Where the website displays video with synchronised audio through a web application that has, or includes components that have, access to platform accessibility services, or that does not conform to WCAG 2.0 A and AA. The 501.1 exception covers web applications that conform to WCAG 2.0 A and AA and have no such access.",
           "check": "Controls for captions and, where offered, audio description are provided at the same menu level as the volume or program selection controls."
         },
         {
@@ -605,14 +635,14 @@
           "title": "Authoring tools",
           "applies": "conditional",
           "condition": "Where the website is an authoring tool, such as a content management system, used to create content.",
-          "check": "The tool can create content conforming to WCAG 2.0 A and AA, keeps accessibility information in conversions, prompts authors to create accessible content, and offers accessible templates (504.2 to 504.4)."
+          "check": "The tool can create content conforming to WCAG 2.0 A and AA (504.2), keeps accessibility information in conversions (504.2.1), can export PDF/UA-1 where it exports PDF (504.2.2), prompts authors to create accessible content (504.3), and, where it offers templates, offers accessible ones (504.4)."
         },
         {
           "id": "602",
           "title": "Support documentation (602.2 to 602.4)",
           "applies": "always",
           "condition": "",
-          "check": "Documentation lists and explains how to use the accessibility and compatibility features (602.2), electronic documentation conforms to E205.4 (602.3), and alternate formats are provided on request for non-electronic documentation (602.4)."
+          "check": "Documentation lists and explains how to use the accessibility and compatibility features (602.2), electronic support documentation, including web-based self-service support, conforms to WCAG 2.0 A and AA (602.3), and alternate formats are provided on request for non-electronic documentation (602.4)."
         },
         {
           "id": "603",
@@ -622,10 +652,7 @@
           "check": "Help desks and support services give information on the accessibility and compatibility features (603.2) and meet the communication needs of disabled people (603.3)."
         }
       ],
-      "reviewNotes": [
-        "Check the provision that makes the functional performance criteria apply (E204.1 for functions not addressed, E101.2 for equivalent facilitation) and correct the condition of item 302.",
-        "Check the 501.1 exception for web applications without access to platform accessibility services, which decides whether 503.4 applies to a web page."
-      ]
+      "reviewNotes": []
     },
     {
       "id": "us-ada-title-ii",
@@ -633,7 +660,7 @@
       "shortName": "ADA Title II",
       "kind": "law",
       "jurisdiction": "US",
-      "status": "draft",
+      "status": "reviewed",
       "lastReviewed": "2026-12-28",
       "sources": [
         {
@@ -645,7 +672,7 @@
           "url": "https://www.federalregister.gov/documents/2024/04/24/2024-07758/nondiscrimination-on-the-basis-of-disability-accessibility-of-web-information-and-services-of-state-and-local-government"
         },
         {
-          "title": "Interim final rule extending the compliance dates, document 2026-07663 (20 April 2026)",
+          "title": "Interim final rule extending the compliance dates, 91 FR 20902, document 2026-07663 (20 April 2026)",
           "url": "https://www.federalregister.gov/d/2026-07663"
         },
         {
@@ -685,7 +712,7 @@
           "title": "Exceptions",
           "applies": "always",
           "condition": "",
-          "check": "Content treated as an exception meets all the conditions of 35.201: archived content is kept only for reference and in an area marked as archived; preexisting documents are not used for current services; third-party content is not posted on the entity's behalf; and the entity provides an accessible version on request where the rule requires it."
+          "check": "Content treated as an exception meets all the conditions of 35.201: archived content (35.104) was created before the compliance date or reproduces paper documents or physical media created before it, is kept only for reference, research or recordkeeping, is not changed after it was archived, and is stored in an area clearly marked as archived; preexisting documents are not currently used to apply for, access or take part in services; third-party content is not posted under a contract, licence or other arrangement with the entity; individualised documents are password-protected or otherwise secured; and social media posts predate the compliance date."
         },
         {
           "id": "35.202",
@@ -703,8 +730,7 @@
         }
       ],
       "reviewNotes": [
-        "Verify the compliance dates before each release: the interim final rule of 20 April 2026 is challenged in court, and the Department of Justice said it would consider further rulemaking on the rule's requirements. If the extension were set aside, the 2024 dates would apply again.",
-        "Check the wording of the exceptions in 35.201 and of 35.204 against eCFR."
+        "Verify the compliance dates before each release: the interim final rule of 20 April 2026 is challenged in National Federation of the Blind v. Department of Justice (D. Md. No. 1:26-cv-02007), with no ruling known as of 28 December 2026, and the Department of Justice said it plans further rulemaking on the rule's requirements. If the extension were set aside, the 2024 dates would apply again."
       ]
     },
     {
@@ -713,7 +739,7 @@
       "shortName": "ADA Title III",
       "kind": "law",
       "jurisdiction": "US",
-      "status": "draft",
+      "status": "reviewed",
       "lastReviewed": "2026-12-28",
       "sources": [
         {
@@ -752,7 +778,7 @@
         }
       ],
       "reviewNotes": [
-        "Check whether the March 2022 web guidance is still published on ADA.gov; the Department of Justice withdrew several guidance documents in 2025.",
+        "The March 2022 web guidance was still published on ADA.gov on 28 December 2026; check it before each release.",
         "Settlement and court practice changes; review the practical target note before each release."
       ]
     }

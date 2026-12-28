@@ -29,8 +29,17 @@ export interface StandardWcag {
   version: WcagVersion;
   level: WcagLevel;
   role: WcagRole;
-  /** The standard whose conformance gives the presumption, for role presumption. */
+  /**
+   * The standard whose conformance gives the presumption, for role
+   * presumption; for role practical-target, the standard used as the
+   * practical reference.
+   */
   standard?: string;
+  /**
+   * Criteria of the version and level that the standard leaves out, for
+   * example 1.2.4 Captions (live) for the Web Accessibility Directive.
+   */
+  excludedCriteria?: string[];
   /** How a criterion number becomes a clause number, for example "9.{criterion}". */
   clauseFormat?: string;
   /** The provision that brings WCAG in, for example "E205.4". */
@@ -60,7 +69,7 @@ export interface Standard {
   shortName: string;
   kind: 'standard' | 'law';
   jurisdiction: Jurisdiction;
-  /** draft until checked against every primary source. */
+  /** draft until checked against every primary source, then reviewed. */
   status: 'draft' | 'reviewed';
   lastReviewed: string;
   sources: Source[];
@@ -90,9 +99,13 @@ export function standard(id: string): Standard | undefined {
   return standardsData().standards.find((s) => s.id === id);
 }
 
-/** The WCAG success criteria a standard includes, at its version and level. */
+/**
+ * The WCAG success criteria a standard includes: those of its version and
+ * level, apart from any it leaves out.
+ */
 export function standardCriteria(s: Standard): Criterion[] {
-  return criteriaInScope(s.wcag.version, s.wcag.level);
+  const excluded = new Set(s.wcag.excludedCriteria ?? []);
+  return criteriaInScope(s.wcag.version, s.wcag.level).filter((c) => !excluded.has(c.id));
 }
 
 /**

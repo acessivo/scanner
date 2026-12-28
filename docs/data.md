@@ -17,9 +17,9 @@ When you change it:
 `data/standards.json` lists the standards and laws reported next to WCAG: EN 301 549 V3.2.1, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations 2018, the Equality Act 2010, Section 508, and ADA Titles II and III. Each entry has:
 
 - its primary `sources`, `scope` (who and what it applies to, and its exceptions) and key `dates`;
-- `wcag`: the WCAG version and level it references, and its `role`: `conformance` (it requires them), `presumption` (meeting the `standard` named is presumed to meet it) or `practical-target` (it sets no technical standard; never reported as a conformance target). `clauseFormat` gives the standard's own number for a criterion, such as `9.{criterion}` for EN 301 549 clause 9;
+- `wcag`: the WCAG version and level it references, and its `role`: `conformance` (it requires them), `presumption` (meeting the `standard` named is presumed to meet it) or `practical-target` (it sets no technical standard, or none is cited yet, as for the European Accessibility Act; never reported as a conformance target). `clauseFormat` gives the standard's own number for a criterion, such as `9.{criterion}` for EN 301 549 clause 9, and `excludedCriteria` lists criteria of the version and level that it leaves out, such as 1.2.4 Captions (live) for the Web Accessibility Directive;
 - `requirements`: what it asks for outside WCAG, each with when it applies and what to check, for the manual checklist;
-- `status`, `lastReviewed` and `reviewNotes`: an entry stays `draft` until it has been checked against every primary source, and `reviewNotes` says what is left to check.
+- `status`, `lastReviewed` and `reviewNotes`: an entry is `draft` until it has been checked against every primary source, then `reviewed`; `reviewNotes` says what to check again at the next review. Every entry was reviewed on 28 December 2026.
 
 When you change it:
 

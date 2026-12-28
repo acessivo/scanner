@@ -194,6 +194,10 @@ describe('standards and laws data', () => {
       if (s.wcag.role === 'presumption') {
         expect(s.wcag.standard && standard(s.wcag.standard), s.id).toBeDefined();
       }
+      if (s.wcag.standard !== undefined) expect(standard(s.wcag.standard), s.id).toBeDefined();
+      const inScope = new Set(criteriaInScope(s.wcag.version, s.wcag.level).map((c) => c.id));
+      for (const c of s.wcag.excludedCriteria ?? [])
+        expect(inScope.has(c), `${s.id} ${c}`).toBe(true);
       const ids = s.requirements.map((r) => r.id);
       expect(new Set(ids).size, s.id).toBe(ids.length);
       for (const r of s.requirements) {
@@ -206,6 +210,21 @@ describe('standards and laws data', () => {
   it('never makes a practical target a conformance target', () => {
     expect(standard('uk-equality-act')?.wcag.role).toBe('practical-target');
     expect(standard('us-ada-title-iii')?.wcag.role).toBe('practical-target');
+    // No harmonised standard was cited under the European Accessibility Act on the last review.
+    expect(standard('eaa')?.wcag.role).toBe('practical-target');
+  });
+
+  it('has been checked against the primary sources', () => {
+    for (const s of data.standards) expect(s.status, s.id).toBe('reviewed');
+  });
+
+  it('leaves out 1.2.4 Captions (live) for the Web Accessibility Directive (EN 301 549 Table A.1)', () => {
+    const wad = standard('wad');
+    expect(wad).toBeDefined();
+    if (!wad) return;
+    const ids = standardCriteria(wad).map((c) => c.id);
+    expect(ids).toHaveLength(49);
+    expect(ids).not.toContain('1.2.4');
   });
 
   it('references the WCAG versions the standards are based on', () => {
