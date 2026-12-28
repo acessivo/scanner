@@ -28,6 +28,17 @@ export {
 export type { Criterion, Guideline, WcagData, WcagLevel, WcagVersion } from './data/wcag.js';
 export { axeRule, axeRulesData, selectAxeRules } from './data/axe-rules.js';
 export type { AxeRuleMapping, AxeRuleSelection, AxeRulesData } from './data/axe-rules.js';
+export { standardsData, standard, standardCriteria, clauseFor } from './data/standards.js';
+export type {
+  Jurisdiction,
+  Requirement,
+  Source,
+  Standard,
+  StandardDate,
+  StandardsData,
+  StandardWcag,
+  WcagRole,
+} from './data/standards.js';
 
 export { RESULTS_SCHEMA_VERSION, IMPACTS, STATE_NAMES } from './model/types.js';
 export type * from './model/types.js';

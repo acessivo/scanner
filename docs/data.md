@@ -12,6 +12,22 @@ When you change it:
 2. Update `lastReviewed`.
 3. Run `npm test`: the tests check the number of criteria per version and level against the published totals.
 
+## Standards and laws
+
+`data/standards.json` lists the standards and laws reported next to WCAG: EN 301 549 V3.2.1, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations 2018, the Equality Act 2010, Section 508, and ADA Titles II and III. Each entry has:
+
+- its primary `sources`, `scope` (who and what it applies to, and its exceptions) and key `dates`;
+- `wcag`: the WCAG version and level it references, and its `role`: `conformance` (it requires them), `presumption` (meeting the `standard` named is presumed to meet it) or `practical-target` (it sets no technical standard; never reported as a conformance target). `clauseFormat` gives the standard's own number for a criterion, such as `9.{criterion}` for EN 301 549 clause 9;
+- `requirements`: what it asks for outside WCAG, each with when it applies and what to check, for the manual checklist;
+- `status`, `lastReviewed` and `reviewNotes`: an entry stays `draft` until it has been checked against every primary source, and `reviewNotes` says what is left to check.
+
+When you change it:
+
+1. Check the change against the primary source (the Official Journal, legislation.gov.uk, eCFR or the Federal Register, ETSI) and cite it in the entry's `sources` and in the pull request. Secondary sources can point to a change, but not confirm it.
+2. Update the entry's `lastReviewed`, and the file's.
+3. Before each release, check the dates that are known to move, listed in `reviewNotes` (for example the ADA Title II compliance dates).
+4. Run `npm test`: the tests check sources, dates, references between entries, unique requirement ids, and the clause numbering of EN 301 549.
+
 ## Cookie banners
 
 `data/consent.json` lists the consent management platforms the scanner recognises (banner, reject and accept controls, documented functions, paid alternatives to consent) and the words used to recognise banners and their choices in seven languages.

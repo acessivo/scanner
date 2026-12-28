@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { consentData } from '../browser/consent.js';
 import { axeRule, axeRulesData, selectAxeRules } from './axe-rules.js';
+import { clauseFor, standard, standardCriteria, standardsData } from './standards.js';
 import {
   compareCriteria,
   criteriaInScope,
@@ -147,5 +148,86 @@ describe('cookie banner data', () => {
         for (const word of list) expect(word, lang).toBe(word.toLowerCase());
       }
     }
+  });
+});
+
+describe('standards and laws data', () => {
+  const data = standardsData();
+  const date = /^\d{4}-\d{2}(-\d{2})?$/;
+
+  it('has each standard once, with sources, scope and a review date', () => {
+    const ids = data.standards.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(data.lastReviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const s of data.standards) {
+      expect(s.sources.length, s.id).toBeGreaterThan(0);
+      for (const src of s.sources) {
+        expect(src.title, s.id).not.toBe('');
+        expect(src.url, s.id).toMatch(/^https:\/\//);
+      }
+      expect(s.scope, s.id).not.toBe('');
+      expect(s.wcag.note, s.id).not.toBe('');
+      expect(s.lastReviewed, s.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      for (const d of s.dates) expect(d.date, s.id).toMatch(date);
+      // A review older than a year is a warning, not a failure (SCANNER.md section 13).
+      if (Date.now() - Date.parse(s.lastReviewed) > 365 * 24 * 60 * 60 * 1000) {
+        console.warn(`${s.id} in data/standards.json was last reviewed on ${s.lastReviewed}.`);
+      }
+    }
+  });
+
+  it('covers the standards and laws of SCANNER.md section 4', () => {
+    expect(data.standards.map((s) => s.id).sort()).toEqual([
+      'eaa',
+      'en-301-549-3.2.1',
+      'uk-equality-act',
+      'uk-psbar',
+      'us-508',
+      'us-ada-title-ii',
+      'us-ada-title-iii',
+      'wad',
+    ]);
+  });
+
+  it('refers only to known standards, and gives requirements unique ids', () => {
+    for (const s of data.standards) {
+      if (s.wcag.role === 'presumption') {
+        expect(s.wcag.standard && standard(s.wcag.standard), s.id).toBeDefined();
+      }
+      const ids = s.requirements.map((r) => r.id);
+      expect(new Set(ids).size, s.id).toBe(ids.length);
+      for (const r of s.requirements) {
+        expect(r.check, `${s.id} ${r.id}`).not.toBe('');
+        expect(r.condition === '', `${s.id} ${r.id}`).toBe(r.applies === 'always');
+      }
+    }
+  });
+
+  it('never makes a practical target a conformance target', () => {
+    expect(standard('uk-equality-act')?.wcag.role).toBe('practical-target');
+    expect(standard('us-ada-title-iii')?.wcag.role).toBe('practical-target');
+  });
+
+  it('references the WCAG versions the standards are based on', () => {
+    const at = (id: string) => {
+      const w = standard(id)?.wcag;
+      return w && `${w.version} ${w.level}`;
+    };
+    expect(at('en-301-549-3.2.1')).toBe('2.1 AA');
+    expect(at('us-508')).toBe('2.0 AA');
+    expect(at('us-ada-title-ii')).toBe('2.1 AA');
+    expect(at('uk-psbar')).toBe('2.2 AA');
+  });
+
+  it('numbers EN 301 549 clause 9 after each WCAG 2.1 A and AA criterion', () => {
+    const en = standard('en-301-549-3.2.1');
+    expect(en).toBeDefined();
+    if (!en) return;
+    const criteria = standardCriteria(en);
+    expect(criteria).toHaveLength(50);
+    expect(clauseFor(en, '1.1.1')).toBe('9.1.1.1');
+    expect(clauseFor(en, '4.1.1')).toBe('9.4.1.1');
+    const s508 = standard('us-508');
+    expect(s508 && clauseFor(s508, '1.1.1')).toBeUndefined();
   });
 });
