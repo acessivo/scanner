@@ -26,8 +26,12 @@ export interface SkippedUrl {
 
 /** How the pages were found and chosen; part of the results. */
 export interface DiscoveryInfo {
-  /** "list": only the given URLs; "crawl": links followed from them. */
-  mode: 'list' | 'crawl';
+  /**
+   * "list": only the given URLs; "crawl": links followed from them;
+   * "in-browser": pages a person opened in their own browser (written by
+   * tools such as the Acessivo Audit extension, never by the scanner).
+   */
+  mode: 'list' | 'crawl' | 'in-browser';
   startUrls: string[];
   maxPages: number;
   depth: number;

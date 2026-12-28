@@ -24,7 +24,7 @@ import {
   reasonsText,
   scopeLabel,
   siteLabel,
-  STATE_LABELS,
+  stateLabel,
   stateResultText,
   statesText,
   stateSetup,
@@ -281,14 +281,14 @@ function pageRow(page: PageResult): string[] {
     ? esc(notAudited.charAt(0).toUpperCase() + notAudited.slice(1))
     : `${esc(plural(page.failures, 'failure'))}, ${esc(page.needsReview)} needing review`;
   const byState = page.states
-    .map((r) => `<li>${esc(STATE_LABELS[r.state])}: ${esc(stateResultText(r))}</li>`)
+    .map((r) => `<li>${esc(stateLabel(r.state))}: ${esc(stateResultText(r))}</li>`)
     .join('');
   const shots = page.states.flatMap((r) => [
     ...(r.screenshot
       ? [
           {
             file: r.screenshot,
-            text: `${STATE_LABELS[r.state]} screenshot of page ${String(page.number)}`,
+            text: `${stateLabel(r.state)} screenshot of page ${String(page.number)}`,
           },
         ]
       : []),
@@ -296,7 +296,7 @@ function pageRow(page: PageResult): string[] {
       ? [
           {
             file: r.covered.screenshot,
-            text: `${STATE_LABELS[r.state]} screenshot of the pop-up on page ${String(page.number)}`,
+            text: `${stateLabel(r.state)} screenshot of the pop-up on page ${String(page.number)}`,
           },
         ]
       : []),
@@ -576,7 +576,7 @@ ${
       .map(
         (c) =>
           [
-            `Cookie banner screenshot, ${STATE_LABELS[c.state].toLowerCase()}`,
+            `Cookie banner screenshot, ${stateLabel(c.state).toLowerCase()}`,
             `<a href="${fileHref(c.screenshot ?? '')}">Screenshot of the page with the cookie banner showing</a>`,
           ] as [string, string],
       ),
@@ -584,7 +584,7 @@ ${
     ...results.settings.states.map(
       (state) =>
         [
-          `State: ${STATE_LABELS[state.name]}`,
+          `State: ${stateLabel(state.name)}`,
           esc(stateSetup(state)) +
             (state.userAgent === results.browser.userAgent
               ? ''

@@ -19,9 +19,11 @@ function elementKey(n: IssueNode): string {
   return [normalizeSelector(n.selector), n.html.replace(/\s+/g, ' ').trim()].join('\u0000');
 }
 
+/** The scanner's states in their usual order, then in-browser states in the order found. */
 function byStateOrder(states: Iterable<StateName>): StateName[] {
   const set = new Set(states);
-  return STATE_NAMES.filter((s) => set.has(s));
+  const own: StateName[] = STATE_NAMES.filter((s) => set.has(s));
+  return [...own, ...[...set].filter((s) => !own.includes(s))];
 }
 
 /**

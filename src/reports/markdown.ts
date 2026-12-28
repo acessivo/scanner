@@ -24,7 +24,7 @@ import {
   reasonsText,
   scopeLabel,
   siteLabel,
-  STATE_LABELS,
+  stateLabel,
   stateResultText,
   statesText,
   stateSetup,
@@ -322,7 +322,7 @@ export function renderMarkdown(results: ScanResults): string {
     // A nested list is indented to the content of its numbered item.
     const indent = ' '.repeat(`${String(page.number)}. `.length);
     for (const r of page.states) {
-      const label = STATE_LABELS[r.state];
+      const label = stateLabel(r.state);
       const shot =
         (r.screenshot ? `. ${mdFile(`${label} screenshot`, r.screenshot)}` : '') +
         (r.covered?.screenshot
@@ -367,7 +367,7 @@ export function renderMarkdown(results: ScanResults): string {
   for (const [label, text] of consentFacts(results)) out.push(`- ${label}: ${mdText(text)}`);
   for (const c of results.consent.filter((r) => r.screenshot)) {
     out.push(
-      `- Screenshot of the cookie banner, ${STATE_LABELS[c.state].toLowerCase()}: ${mdFile(c.screenshot ?? '', c.screenshot ?? '')}`,
+      `- Screenshot of the cookie banner, ${stateLabel(c.state).toLowerCase()}: ${mdFile(c.screenshot ?? '', c.screenshot ?? '')}`,
     );
   }
   out.push(`- User agent: ${mdCode(results.browser.userAgent)}`);
@@ -376,7 +376,7 @@ export function renderMarkdown(results: ScanResults): string {
       state.userAgent === results.browser.userAgent
         ? ''
         : `; user agent ${mdCode(state.userAgent)}`;
-    out.push(`- State ${STATE_LABELS[state.name]}: ${mdText(stateSetup(state))}${ua}`);
+    out.push(`- State ${stateLabel(state.name)}: ${mdText(stateSetup(state))}${ua}`);
   }
   out.push(`- Scope: ${scopeLabel(results)}`);
   out.push(`- Started: ${utc(results.startedAt)}`);

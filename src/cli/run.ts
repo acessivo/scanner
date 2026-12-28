@@ -16,7 +16,7 @@ import {
   ROLE_LABELS,
   coveredText,
   GATED_ADVICE,
-  STATE_LABELS,
+  stateLabel,
   statesText,
 } from '../reports/text.js';
 import { comparisonFacts, fixedText, plural } from '../reports/text.js';
@@ -79,14 +79,14 @@ export function pageLine(page: PageResult, total: number): string {
     .filter((s) => s.status !== 'scanned')
     .map(
       (s) =>
-        `; ${STATE_LABELS[s.state].toLowerCase()} ${notScanned[s.status] ?? s.status}, ${s.error ?? 'unknown error'}`,
+        `; ${stateLabel(s.state).toLowerCase()} ${notScanned[s.status] ?? s.status}, ${s.error ?? 'unknown error'}`,
     )
     .join('');
   const covered = page.states
     .filter((s) => s.covered)
     .map(
       (s) =>
-        `; ${STATE_LABELS[s.state].toLowerCase()} covered: ${s.covered ? coveredText(s.covered) : ''}`,
+        `; ${stateLabel(s.state).toLowerCase()} covered: ${s.covered ? coveredText(s.covered) : ''}`,
     )
     .join('');
   return `${head}: scanned, ${plural(page.failures, 'issue')}, ${String(page.needsReview)} needing review${failed}${covered}. ${page.url}`;

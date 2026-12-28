@@ -45,7 +45,14 @@ export type {
   WcagRole,
 } from './data/standards.js';
 
-export { RESULTS_SCHEMA_VERSION, IMPACTS, STATE_NAMES } from './model/types.js';
+export {
+  RESULTS_SCHEMA_VERSION,
+  IMPACTS,
+  STATE_NAMES,
+  IN_BROWSER_STATE,
+  isStateName,
+  isInBrowserState,
+} from './model/types.js';
 export type * from './model/types.js';
 export { DISCLAIMER } from './model/disclaimer.js';
 export {
@@ -56,6 +63,8 @@ export {
 } from './model/fingerprint.js';
 export { redactHtml } from './model/redact.js';
 export { mergeStates } from './model/merge.js';
+export { INVENTORY_MAX, toInventory } from './model/inventory.js';
+export type { RawInventory } from './model/inventory.js';
 export { groupSiteWide } from './model/group.js';
 export { compare, withComparison, asComparableResults } from './model/compare.js';
 export type { ComparableResults } from './model/compare.js';

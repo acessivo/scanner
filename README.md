@@ -53,7 +53,11 @@ const results = await scan({ urls: ['https://example.com/'], outDir });
 await writeReports(results, outDir);
 ```
 
-To use the WCAG data, the results model and the report writers in a browser, for example in a browser extension, import `@acessivo/scanner/core` instead: see [using the scanner in a browser](docs/core.md).
+To use the WCAG data, the results model, the page inventory and the report writers in a browser, for example in a browser extension, import `@acessivo/scanner/core` and `@acessivo/scanner/page/inventory` instead: see [using the scanner in a browser](docs/core.md).
+
+## Manual audits with the Acessivo Audit extension
+
+[Acessivo Audit](https://github.com/acessivo/extension) is a browser extension for Chrome, Edge and Firefox, built on this package, for the manual part of an audit. It opens a scan's output folder and turns its results and manual audit guidelines into a guided audit, page by page and criterion by criterion, and runs the same checks in your own browser on pages a scan cannot reach, such as pages behind a sign-in. Its results use the same results model, mappings and report formats as the scanner.
 
 ## What automated testing can and cannot find
 

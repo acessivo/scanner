@@ -3,7 +3,7 @@ import type { BrowserContextOptions } from 'playwright';
 
 import { UsageError } from '../errors.js';
 import { STATE_NAMES } from '../model/types.js';
-import type { StateInfo, StateName, Viewport } from '../model/types.js';
+import type { ScannerStateName, StateInfo, Viewport } from '../model/types.js';
 
 /** The extra states, scanned besides desktop. */
 export const EXTRA_STATES = STATE_NAMES.filter((s) => s !== 'desktop');
@@ -20,7 +20,7 @@ export function isExtraState(name: string): name is ExtraState {
 }
 
 /** Every state to scan, desktop first, in a fixed order, without repeats. */
-export function statesToScan(extra: readonly string[]): StateName[] {
+export function statesToScan(extra: readonly string[]): ScannerStateName[] {
   const unknown = extra.filter((s) => s !== 'desktop' && !isExtraState(s));
   if (unknown.length > 0) {
     throw new UsageError(
@@ -54,7 +54,7 @@ export function mobileUserAgent(desktop: string, suffix: string): string {
  * replaces the default in every state.
  */
 export function stateInfo(
-  name: StateName,
+  name: ScannerStateName,
   desktop: { viewport: Viewport; userAgent: string },
   mobile: { userAgent: string },
 ): StateInfo {
