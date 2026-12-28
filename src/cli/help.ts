@@ -10,6 +10,10 @@ Commands:
   compare <before> <after>
                   Compare two results.json files: new, existing and
                   fixed issues.
+  profiles        List the profiles: named selections of a WCAG version
+                  and level and the standards and laws to report on.
+  standards       List the standards and laws, with their sources and
+                  last reviewed dates.
   help [command]  Show help for a command.
   version         Show the versions of the tool, its rule engine and browser library.
 
@@ -57,8 +61,15 @@ What to scan:
                           asking.
   --seed <n>              Repeat the random part of an earlier sample: the
                           seed is in the report and scan.log.
-  --wcag <version>        WCAG version: 2.0, 2.1 or 2.2. Default: 2.2.
-  --level <level>         WCAG level: A, AA or AAA. Default: AA.
+  --profile <list>        Comma separated profiles: the standards and laws
+                          to report on, such as uk-public-sector or eu-eaa.
+                          The scan runs once at the highest WCAG version
+                          and level they need. List them with
+                          acessivo-scanner profiles. Default: wcag22-aa.
+  --wcag <version>        WCAG version: 2.0, 2.1 or 2.2. Default: 2.2. With
+                          --profile, a profile may raise it.
+  --level <level>         WCAG level: A, AA or AAA. Default: AA. With
+                          --profile, a profile may raise it.
   --best-practices        Also run best-practice rules, reported apart
                           from WCAG results. Default: off.
 
@@ -157,6 +168,7 @@ Examples:
   acessivo-scanner scan https://example.com/ --max-pages 50 --exclude '/shop/*'
   acessivo-scanner scan https://example.com/a https://example.com/b --depth 0
   acessivo-scanner scan https://example.com/ --states mobile,dark,forced-colors
+  acessivo-scanner scan https://example.gov.uk/ --profile uk-public-sector
 `;
 
 export const COMPARE_HELP = `Usage: acessivo-scanner compare <before> <after> [options]
@@ -184,8 +196,24 @@ Example:
   acessivo-scanner compare old/results.json new/results.json --fail-on serious
 `;
 
+export const PROFILES_HELP = `Usage: acessivo-scanner profiles [--json]
+
+Lists the profiles for scan --profile: each one's WCAG version and level
+and the standards and laws it reports on. Profiles can be combined with
+commas, such as --profile uk-public-sector,eu-eaa.
+`;
+
+export const STANDARDS_HELP = `Usage: acessivo-scanner standards [--json]
+
+Lists the standards and laws the profiles report on, with the WCAG version
+and level each references, how it uses them, its sources and the date it
+was last checked against them. Not legal advice.
+`;
+
 export function helpFor(topic?: string): string {
   if (topic === 'scan') return SCAN_HELP;
+  if (topic === 'profiles') return PROFILES_HELP;
+  if (topic === 'standards') return STANDARDS_HELP;
   if (topic === 'compare') return COMPARE_HELP;
   return MAIN_HELP;
 }

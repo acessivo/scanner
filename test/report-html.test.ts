@@ -109,6 +109,7 @@ describe('renderHtml', () => {
         plugins: [],
       },
       settings: {
+        profiles: [],
         wcagVersion: '2.2',
         level: 'AA',
         bestPractices: false,
@@ -148,6 +149,7 @@ describe('renderHtml', () => {
       finishedAt: '2026-12-22T00:00:00.000Z',
       disclaimer: 'd',
       criteria: [],
+      standards: [],
       summary: {
         pagesRequested: 1,
         pagesScanned: 1,

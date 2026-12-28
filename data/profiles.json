@@ -1,0 +1,72 @@
+{
+  "title": "Profiles",
+  "description": "Named selections of a WCAG version and level and the standards and laws to report on (SCANNER.md section 4), so users need not know which standard references which WCAG version. A scan with several profiles runs once at the highest WCAG version and level among them; each standard's section of the report shows only the criteria it includes.",
+  "lastReviewed": "2026-12-28",
+  "profiles": [
+    {
+      "id": "wcag22-aa",
+      "name": "WCAG 2.2 AA",
+      "description": "WCAG 2.2 level AA only. The default.",
+      "wcag": { "version": "2.2", "level": "AA" },
+      "standards": []
+    },
+    {
+      "id": "uk-public-sector",
+      "name": "UK public sector",
+      "description": "WCAG 2.2 AA, the Public Sector Bodies Accessibility Regulations 2018 and their accessibility statement.",
+      "wcag": { "version": "2.2", "level": "AA" },
+      "standards": ["uk-psbar"]
+    },
+    {
+      "id": "uk",
+      "name": "United Kingdom",
+      "description": "WCAG 2.2 AA, with the Equality Act 2010 as legal context.",
+      "wcag": { "version": "2.2", "level": "AA" },
+      "standards": ["uk-equality-act"]
+    },
+    {
+      "id": "eu-eaa",
+      "name": "European Accessibility Act",
+      "description": "EN 301 549 V3.2.1 (WCAG 2.1 AA) plus WCAG 2.2 AA, and the European Accessibility Act's information requirements.",
+      "wcag": { "version": "2.2", "level": "AA" },
+      "standards": ["en-301-549-3.2.1", "eaa"]
+    },
+    {
+      "id": "eu-public-sector",
+      "name": "EU public sector",
+      "description": "EN 301 549 V3.2.1 (WCAG 2.1 AA), the Web Accessibility Directive and its accessibility statement.",
+      "wcag": { "version": "2.1", "level": "AA" },
+      "standards": ["en-301-549-3.2.1", "wad"]
+    },
+    {
+      "id": "us-508",
+      "name": "Section 508",
+      "description": "The Revised 508 Standards: WCAG 2.0 AA plus the 508 requirements outside WCAG.",
+      "wcag": { "version": "2.0", "level": "AA" },
+      "standards": ["us-508"]
+    },
+    {
+      "id": "us-ada",
+      "name": "Americans with Disabilities Act",
+      "description": "ADA Title II (WCAG 2.1 AA) and Title III as legal context, scanned at WCAG 2.2 AA, which is shown as recommended.",
+      "wcag": { "version": "2.2", "level": "AA" },
+      "standards": ["us-ada-title-ii", "us-ada-title-iii"]
+    },
+    {
+      "id": "all",
+      "name": "All standards and laws",
+      "description": "Every standard and law above, for sites serving several markets, scanned at WCAG 2.2 AA.",
+      "wcag": { "version": "2.2", "level": "AA" },
+      "standards": [
+        "en-301-549-3.2.1",
+        "eaa",
+        "wad",
+        "uk-psbar",
+        "uk-equality-act",
+        "us-508",
+        "us-ada-title-ii",
+        "us-ada-title-iii"
+      ]
+    }
+  ]
+}

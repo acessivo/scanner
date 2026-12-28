@@ -26,6 +26,8 @@ provideData({ 'wcag.json': wcag, 'axe-rules.json': axeRules });
 criterion('2.4.11'); // Focus Not Obscured (Minimum)
 ```
 
+To use the standards and laws and the profiles (`standardsData`, `selectProfiles`, `standardsResults`), also pass `standards.json` and `profiles.json` from `@acessivo/scanner/data/`.
+
 A function that needs a data file that was not given throws an error naming it. The results schema is published too, as `@acessivo/scanner/schema/results.v1.json`.
 
 ## Writing reports to files in Node.js

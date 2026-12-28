@@ -25,6 +25,7 @@ The first command downloads the Chromium build the scanner uses; you need it onc
 
 Useful options:
 
+- `--profile uk-public-sector`: the standards and laws to report on, besides WCAG: `wcag22-aa` (default), `uk-public-sector`, `uk`, `eu-eaa`, `eu-public-sector`, `us-508`, `us-ada` or `all`, combined with commas. The report gets a "Standards and laws" section with the criteria each includes and its requirements outside WCAG (see [standards and laws](docs/standards.md); `acessivo-scanner profiles` and `acessivo-scanner standards` list them). Not legal advice.
 - `--wcag 2.1 --level AA`: the WCAG version (2.0, 2.1 or 2.2, default 2.2) and level (A, AA or AAA, default AA).
 - `--max-pages 50`: scan more pages (default 25).
 - `--depth 0`: scan only the URLs given, without following links.

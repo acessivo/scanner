@@ -28,6 +28,10 @@ When you change it:
 3. Before each release, check the dates that are known to move, listed in `reviewNotes` (for example the ADA Title II compliance dates).
 4. Run `npm test`: the tests check sources, dates, references between entries, unique requirement ids, and the clause numbering of EN 301 549.
 
+## Profiles
+
+`data/profiles.json` lists the profiles for `--profile`: each one's WCAG version and level (the lowest the scan runs at) and the ids of its standards in `data/standards.json`. The tests check that every id is known and that no profile scans below the WCAG version of its standards. See [standards and laws](standards.md).
+
 ## Cookie banners
 
 `data/consent.json` lists the consent management platforms the scanner recognises (banner, reject and accept controls, documented functions, paid alternatives to consent) and the words used to recognise banners and their choices in seven languages.

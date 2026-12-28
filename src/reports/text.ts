@@ -1,3 +1,4 @@
+import type { WcagRole } from '../data/standards.js';
 import { criterion, criterionName } from '../data/wcag.js';
 import type {
   Comparison,
@@ -12,6 +13,7 @@ import type {
   PageResult,
   PageStateResult,
   ScanResults,
+  StandardResult,
   StateInfo,
   StateName,
 } from '../model/types.js';
@@ -297,8 +299,19 @@ export function plural(n: number, one: string, many = `${one}s`): string {
 }
 
 export function scopeLabel(results: ScanResults): string {
-  return `WCAG ${results.settings.wcagVersion} level ${results.settings.level}`;
+  const wcag = `WCAG ${results.settings.wcagVersion} level ${results.settings.level}`;
+  const { standards } = results;
+  return standards.length === 0
+    ? wcag
+    : `${wcag}, with ${standards.map((s) => s.shortName).join(', ')}`;
 }
+
+/** How a standard uses WCAG, in a few words. */
+export const ROLE_LABELS: Record<WcagRole, string> = {
+  conformance: 'conformance target',
+  presumption: 'presumption of conformity',
+  'practical-target': 'practical target only, not a conformance target',
+};
 
 /** "1.1.1 Non-text Content (level A)". */
 export function criterionLabel(id: string, results: ScanResults): string {
@@ -388,4 +401,64 @@ export function discoveryFacts(results: ScanResults): Fact[] {
 
 export function templateText(t: ScanResults['discovery']['templates'][number]): string {
   return `${t.label}: ${plural(t.pages, 'page')} found, ${t.sampled === undefined ? 'none in the sample' : 'one in the sample'}`;
+}
+
+/** The introduction to the standards and laws section of the reports. */
+export const STANDARDS_INTRO =
+  'The standards and laws of the profiles chosen, with the WCAG success criteria each one ' +
+  'includes and what automation found for them, and the requirements outside WCAG that ' +
+  'need checking by hand. Automation cannot show that a site complies with any of them. ' +
+  'Not legal advice: check the sources, and the law that applies to the site.';
+
+/** "Standard, EU" or "Law, UK". */
+export function standardKindText(s: StandardResult): string {
+  return `${s.kind === 'law' ? 'Law' : 'Standard'}, ${s.jurisdiction}`;
+}
+
+/** How the standard uses WCAG, as a sentence. */
+export function standardWcagText(s: StandardResult, results: ScanResults): string {
+  const w = s.wcag;
+  const wcag = `WCAG ${w.version} level ${w.level}`;
+  const count = plural(s.criteria.length, 'success criterion', 'success criteria');
+  const left =
+    w.excludedCriteria && w.excludedCriteria.length > 0
+      ? `, leaving out ${w.excludedCriteria.join(', ')}`
+      : '';
+  let text: string;
+  if (w.role === 'conformance') {
+    const how = w.reference ? ` through ${w.reference}` : '';
+    const clauses = w.clauseFormat
+      ? `, numbered as clauses ${w.clauseFormat.replace('{criterion}', '1.1.1')} onwards`
+      : '';
+    text = `Requires ${wcag}${how}: ${count}${clauses}${left}.`;
+  } else if (w.role === 'presumption') {
+    const by = w.standard
+      ? (results.standards.find((r) => r.id === w.standard)?.shortName ?? w.standard)
+      : 'the cited standard';
+    text = `Content that meets ${by} is presumed to conform: ${wcag}, ${count}${left}.`;
+  } else {
+    text = `Sets no technical standard that can be tested. ${wcag} (${count}) is shown as the practical target, not a conformance target.`;
+  }
+  if (w.recommended) {
+    text += ` WCAG ${w.recommended.version} level ${w.recommended.level} is recommended.`;
+  }
+  return text;
+}
+
+/** What automation found for the standard's criteria, as a sentence. */
+export function standardCountsText(s: StandardResult): string {
+  const c = s.counts;
+  return `${String(c.fail)} with failures, ${String(c['needs-review'])} needing review, ${String(c['no-failures-found'])} with no failures found by automation, ${String(c['not-tested'] + c['satisfied-by-errata'])} not tested by automation.`;
+}
+
+/** "9.1.1.1 (1.1.1) Non-text Content" or "1.1.1 Non-text Content". */
+export function standardCriterionLabel(c: StandardResult['criteria'][number]): string {
+  return c.clause ? `${c.clause} (WCAG ${c.id}) ${c.name}` : `${c.id} ${c.name}`;
+}
+
+/** A requirement outside WCAG, in one line: its title and when it applies. */
+export function requirementText(r: StandardResult['requirements'][number]): string {
+  const id = /^[\dA-Z]/.test(r.id) ? `${r.id} ` : '';
+  const when = r.applies === 'always' ? 'Always applies.' : r.condition;
+  return `${id}${r.title}: ${when}${when.endsWith('.') ? '' : '.'}`;
 }

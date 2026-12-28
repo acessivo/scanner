@@ -28,6 +28,12 @@ import {
   stateResultText,
   statesText,
   stateSetup,
+  STANDARDS_INTRO,
+  standardCountsText,
+  standardCriterionLabel,
+  standardKindText,
+  standardWcagText,
+  requirementText,
   STATUS_LABELS,
   templateText,
   utc,
@@ -134,6 +140,44 @@ function issueDetails(issue: Issue, results: ScanResults, level = 4): string[] {
   return lines;
 }
 
+function standardsSection(results: ScanResults): string[] {
+  const out = ['## Standards and laws', '', STANDARDS_INTRO, ''];
+  for (const s of results.standards) {
+    out.push(`### ${mdText(s.name)}`, '');
+    out.push(`- Kind: ${standardKindText(s)}`);
+    out.push(`- WCAG: ${mdText(standardWcagText(s, results))}`);
+    out.push(`- About WCAG here: ${mdText(s.wcag.note)}`);
+    out.push(`- Who and what it applies to: ${mdText(s.scope)}`);
+    for (const d of s.dates) out.push(`- ${d.date}: ${mdText(d.event)}`);
+    out.push(`- Automated results for its criteria: ${standardCountsText(s)}`);
+    out.push(`- Last checked against its sources: ${s.lastReviewed}`);
+    out.push('');
+    const found = s.criteria.filter((c) => c.status === 'fail' || c.status === 'needs-review');
+    if (found.length > 0) {
+      out.push('Criteria with failures or needing review:', '');
+      for (const c of found) {
+        const refs = results.issues
+          .filter((i) => !i.bestPractice && i.criteria.includes(c.id))
+          .map((i) => `issue ${String(i.id)}`);
+        out.push(
+          `- ${mdText(standardCriterionLabel(c))}: ${STATUS_LABELS[c.status]}.${refs.length > 0 ? ` See ${refs.join(', ')}.` : ''}`,
+        );
+      }
+      out.push('');
+    }
+    if (s.requirements.length > 0) {
+      out.push(
+        `Requirements outside WCAG, to check by hand (${String(s.requirements.length)}):`,
+        '',
+      );
+      for (const r of s.requirements) out.push(`- ${mdText(requirementText(r))}`);
+      out.push('');
+    }
+    out.push(`Sources: ${s.sources.map((src) => mdLink(src.title, src.url)).join('; ')}.`, '');
+  }
+  return out;
+}
+
 export function renderMarkdown(results: ScanResults): string {
   const { summary } = results;
   const out: string[] = [];
@@ -196,6 +240,8 @@ export function renderMarkdown(results: ScanResults): string {
       out.push('');
     }
   }
+
+  if (results.standards.length > 0) out.push(...standardsSection(results));
 
   out.push('## Success criteria', '');
   out.push(

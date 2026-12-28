@@ -32,6 +32,7 @@ beforeAll(async () => {
     waitAfterLoadMs: 0,
     concurrency: 3,
     states: ['mobile', 'dark'],
+    profiles: ['uk-public-sector', 'us-508'],
     onPage: (page) => progress.push(page.number),
   });
 }, 120_000);
@@ -115,6 +116,21 @@ describe('scanning the fixture site', () => {
     expect(results.summary.failures.total).toBe(Object.values(expected).flat().length);
   });
 
+  it('reports on the standards of the profiles, at the highest WCAG version they need', () => {
+    expect(results.settings.profiles).toEqual(['uk-public-sector', 'us-508']);
+    expect(results.settings.wcagVersion).toBe('2.2');
+    expect(results.standards.map((s) => s.id)).toEqual(['uk-psbar', 'us-508']);
+    const s508 = results.standards.find((s) => s.id === 'us-508');
+    // WCAG 2.0 A and AA: 38 criteria, 4.1.1 included although a 2.2 scan has no result for it.
+    expect(s508?.criteria).toHaveLength(38);
+    expect(s508?.criteria.find((c) => c.id === '4.1.1')?.status).toBe('satisfied-by-errata');
+    expect(s508?.criteria.find((c) => c.id === '1.4.3')?.status).toBe('fail');
+    expect(s508?.requirements.length).toBeGreaterThan(0);
+    const uk = results.standards.find((s) => s.id === 'uk-psbar');
+    expect(uk?.criteria).toHaveLength(55);
+    expect(uk?.counts.fail).toBe(results.summary.criteria.fail);
+  });
+
   it('records the environment', () => {
     expect(results.engines[0]?.name).toBe('axe-core');
     expect(results.browser.userAgent).toMatch(
@@ -139,6 +155,12 @@ describe('scanning the fixture site', () => {
     ]);
     const md = readFileSync(join(outDir, 'report.md'), 'utf8');
     expect(md.split('\n')[2]).toMatch(/^Important: This is an automated accessibility scan/);
+    expect(md).toContain('## Standards and laws');
+    expect(md).toContain('### Section 508 of the Rehabilitation Act');
+    expect(md).toMatch(/Scanned against WCAG 2\.2 level AA, with UK Public Sector Bodies/);
+    const html = readFileSync(join(outDir, 'report.html'), 'utf8');
+    expect(html).toContain('<h2 id="standards">Standards and laws</h2>');
+    expect(html).toContain('<a href="#standards">Standards and laws</a>');
     const json = JSON.parse(readFileSync(join(outDir, 'results.json'), 'utf8')) as ScanResults;
     expect(json.issues).toHaveLength(results.issues.length);
   });
