@@ -13,6 +13,7 @@ It holds:
 - Site-wide issues and comparing scans: `groupSiteWide`, `compare`, `withComparison` and `asComparableResults` (see [site-wide issues and comparing scans](compare.md)).
 - The report writers, which return the contents of each file instead of writing it: `renderReports` (all formats or the ones chosen, as `{ format, file, content }`), and `renderHtml`, `renderMarkdown`, `renderCsv`, `renderJson`, `renderSarif`.
 - The page inventory: `toInventory` turns what the inventory page script returns into the page inventory of the results model, and `INVENTORY_MAX` is the scanner's limit per list (see below).
+- Audit files and manual audit reports: the audit file types and `AUDIT_SCHEMA_VERSION`, `checkAudit`, `auditView`, `auditPageIssues`, `auditPageCriteria`, and `renderAuditReports` with `renderAuditHtml`, `renderAuditMarkdown`, `renderAuditCsv` and `renderAuditJson` (see [audit files and reports](audit.md)).
 - State names: `STATE_NAMES` (the scanner's own states), `IN_BROWSER_STATE`, `isStateName` and `isInBrowserState` (see below).
 
 ## Data files
@@ -30,7 +31,7 @@ criterion('2.4.11'); // Focus Not Obscured (Minimum)
 
 To use the standards and laws and the profiles (`standardsData`, `selectProfiles`, `standardsResults`), also pass `standards.json` and `profiles.json` from `@acessivo/scanner/data/`.
 
-A function that needs a data file that was not given throws an error naming it. The results schema is published too, as `@acessivo/scanner/schema/results.v1.json`.
+A function that needs a data file that was not given throws an error naming it. The results schema is published too, as `@acessivo/scanner/schema/results.v1.json`, and the audit schema as `@acessivo/scanner/schema/audit.v1.json`. Audit reports with profiles need `standards.json` and `profiles.json`.
 
 ## Results of checks run in a browser
 

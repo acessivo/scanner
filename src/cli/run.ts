@@ -1,6 +1,6 @@
-import { appendFile, readFile } from 'node:fs/promises';
+import { appendFile, cp, mkdir, readFile, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 import { axeVersion } from '../engines/axe.js';
 import { ScanError, UsageError } from '../errors.js';
@@ -9,7 +9,18 @@ import { asComparableResults, compare } from '../model/compare.js';
 import type { ComparableResults } from '../model/compare.js';
 import type { Comparison, PageResult, ScanResults } from '../model/types.js';
 import { createOutputDir, DEFAULT_OUTPUT_BASE, useOutputDir } from '../output.js';
-import { REPORT_FILES, writeManual, writeReports } from '../reports/index.js';
+import { checkAudit, auditView, hasGaps } from '../model/audit.js';
+import type { AuditFile } from '../model/audit-types.js';
+import { RESULTS_SCHEMA_VERSION } from '../model/types.js';
+import {
+  AUDIT_REPORT_FORMATS,
+  REPORT_FILES,
+  REPORT_FORMATS,
+  writeAuditReports,
+  writeManual,
+  writeReports,
+} from '../reports/index.js';
+import type { AuditReportFormat, ReportFormat } from '../reports/index.js';
 import {
   BLOCKED_ADVICE,
   COVERED_ADVICE,
@@ -28,7 +39,7 @@ import { standardsData } from '../data/standards.js';
 import type { ScanOptions } from '../scan.js';
 import { version } from '../version.js';
 import { parseCommand } from './args.js';
-import type { CompareCommand, ListCommand, ScanCommand } from './args.js';
+import type { CompareCommand, ListCommand, ReportCommand, ScanCommand } from './args.js';
 import { helpFor } from './help.js';
 
 export interface Io {
@@ -374,6 +385,117 @@ async function runCompare(cmd: CompareCommand, io: Io): Promise<number> {
   return code;
 }
 
+/** The formats asked for, checked against those of the kind of file, in their order. */
+function reportFormats<F extends string>(
+  asked: string[] | undefined,
+  known: readonly F[],
+  kind: string,
+): F[] {
+  if (asked === undefined) return known.filter((f) => f !== 'json');
+  const unknown = asked.filter((f) => !(known as readonly string[]).includes(f));
+  if (unknown.length > 0) {
+    throw new UsageError(
+      `--formats for ${kind} takes a comma separated list of ${known.join(', ')}; unknown: ${unknown.join(', ')}.`,
+    );
+  }
+  return known.filter((f) => asked.includes(f));
+}
+
+/** Whether a file or folder exists. */
+async function exists(path: string): Promise<boolean> {
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The report command: reports from a results.json, or an audit report from an audit.json. */
+async function runReport(cmd: ReportCommand, io: Io): Promise<number> {
+  let text: string;
+  try {
+    text = await readFile(cmd.file, 'utf8');
+  } catch {
+    throw new UsageError(`Could not read the file: ${cmd.file}`);
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(text) as unknown;
+  } catch {
+    throw new UsageError(`${cmd.file} is not valid JSON.`);
+  }
+  const from = dirname(resolve(cmd.file));
+  const outDir = resolve(cmd.out ?? from);
+  const isAudit =
+    typeof value === 'object' && value !== null && 'findings' in value && 'details' in value;
+
+  let files: string[];
+  let audit: AuditFile | undefined;
+  if (isAudit) {
+    try {
+      audit = checkAudit(value);
+    } catch (err) {
+      throw new UsageError(err instanceof Error ? err.message : String(err));
+    }
+    const formats = reportFormats<AuditReportFormat>(
+      cmd.formats,
+      AUDIT_REPORT_FORMATS,
+      'an audit.json',
+    );
+    files = await writeAuditReports(audit, outDir, formats, {
+      generator: `Acessivo Scanner ${version}`,
+    });
+  } else {
+    let results: ScanResults;
+    try {
+      results = asComparableResults(value, cmd.file) as ScanResults;
+    } catch (err) {
+      throw new UsageError(err instanceof Error ? err.message : String(err));
+    }
+    if (!results.schemaVersion.startsWith('1.') || !Array.isArray(results.standards)) {
+      throw new UsageError(
+        `${cmd.file} is not in version ${RESULTS_SCHEMA_VERSION} of the results schema, so its reports cannot be written again.`,
+      );
+    }
+    const formats = reportFormats<ReportFormat>(cmd.formats, REPORT_FORMATS, 'a results.json');
+    await mkdir(outDir, { recursive: true });
+    files = await writeReports(results, outDir, formats);
+    if (cmd.manual) files.push(...(await writeManual(results, outDir)));
+  }
+  const evidence = join(from, 'evidence');
+  const copied = outDir !== from && (await exists(evidence));
+  if (copied) await cp(evidence, join(outDir, 'evidence'), { recursive: true });
+
+  const view = audit ? auditView(audit) : undefined;
+  if (cmd.json) {
+    io.stdout(
+      JSON.stringify(
+        {
+          kind: audit ? 'audit' : 'results',
+          outDir,
+          files,
+          evidenceCopied: copied,
+          ...(view ? { draft: hasGaps(view.gaps), gaps: view.gaps } : {}),
+        },
+        null,
+        2,
+      ),
+    );
+    return EXIT_CODES.ok;
+  }
+  io.stdout(`Read: ${cmd.file} (${audit ? 'an audit' : 'scan results'})`);
+  for (const f of files) io.stdout(`Written: ${shown(f)}`);
+  if (copied) io.stdout(`Evidence copied to: ${shown(join(outDir, 'evidence'))}`);
+  if (view && hasGaps(view.gaps)) {
+    const g = view.gaps;
+    io.stdout(
+      `Draft: the audit has gaps, so the report is marked as a draft. Criteria not tested: ${String(g.notTested)}. Automated results not reviewed: ${String(g.unreviewed)}. Requirements outside WCAG not tested: ${String(g.requirementsNotTested)}. Outcome recorded: ${g.outcomeMissing ? 'no' : 'yes'}.${g.toRetest > 0 ? ` Findings not retested: ${String(g.toRetest)}.` : ''}`,
+    );
+  }
+  return EXIT_CODES.ok;
+}
+
 /** "WCAG 2.2 level AA, with UK Public Sector Bodies Accessibility Regulations 2018". */
 function selectionText(s: ProfileSelection): string {
   const wcag = `WCAG ${s.wcagVersion} level ${s.level}`;
@@ -444,6 +566,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
         return await runScan(cmd, io);
       case 'compare':
         return await runCompare(cmd, io);
+      case 'report':
+        return await runReport(cmd, io);
       case 'profiles':
       case 'standards':
         return runList(cmd, io);

@@ -43,6 +43,8 @@ Useful options:
 
 Run `npx @acessivo/scanner scan --help` for every option and the exit codes.
 
+`acessivo-scanner report <results.json>` writes a scan's reports and manual guidelines again from its saved results, for example in other formats (`--formats`) or into another folder (`--out`).
+
 ## Use as a library
 
 ```js
@@ -58,6 +60,8 @@ To use the WCAG data, the results model, the page inventory and the report write
 ## Manual audits with the Acessivo Audit extension
 
 [Acessivo Audit](https://github.com/acessivo/extension) is a browser extension for Chrome, Edge and Firefox, built on this package, for the manual part of an audit. It opens a scan's output folder and turns its results and manual audit guidelines into a guided audit, page by page and criterion by criterion, and runs the same checks in your own browser on pages a scan cannot reach, such as pages behind a sign-in. Its results use the same results model, mappings and report formats as the scanner.
+
+The extension saves an audit as `audit.json`, in the audit file format the scanner owns ([its JSON Schema](schema/audit.v1.json)). `acessivo-scanner report audit.json` writes the manual audit report from it: `report.html`, `report.md` and `findings.csv`, with the auditor's results apart from the automated ones, the findings by criterion and by page, the auditor's outcome and, for a retest, what was fixed (see [audit files and reports](docs/audit.md)).
 
 ## What automated testing can and cannot find
 

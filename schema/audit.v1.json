@@ -1,0 +1,888 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/acessivo/scanner/main/schema/audit.v1.json",
+  "title": "Acessivo audit file",
+  "description": "An accessibility audit, as the Acessivo Audit extension writes it in audit.json and Acessivo Scanner reads it (acessivo-scanner report audit.json): the audit details, the sample of pages and processes, the auditor's results per page and success criterion, findings, reviews of automated results, results for requirements outside WCAG, the auditor's outcome and the retest comparison, with the automated results in the scanner's results model (results.v1.json). Evidence files are in an evidence folder next to audit.json. Versioned apart from the results schema: later 1.x versions only add to it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tool",
+    "id",
+    "createdAt",
+    "updatedAt",
+    "start",
+    "details",
+    "selection",
+    "pages",
+    "processes",
+    "findings",
+    "reviews",
+    "requirements",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {
+          "description": "The tool that wrote the audit, such as \"Acessivo Audit\".",
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string"
+        },
+        "homepage": {
+          "type": "string",
+          "format": "uri"
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "scannerVersion": {
+          "type": "string",
+          "description": "The @acessivo/scanner version whose data, mappings and model the tool used."
+        }
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "start": {
+      "description": "How the audit was started: in the browser, from a scan, or as a retest of an earlier audit.",
+      "enum": ["browser", "scan", "retest"]
+    },
+    "details": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "siteName",
+        "baseUrls",
+        "inScope",
+        "outOfScope",
+        "auditor",
+        "date",
+        "environment",
+        "personalData"
+      ],
+      "properties": {
+        "siteName": {
+          "type": "string"
+        },
+        "baseUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "inScope": {
+          "type": "string",
+          "description": "What is in scope, in the auditor's words."
+        },
+        "outOfScope": {
+          "type": "string",
+          "description": "What is out of scope, in the auditor's words."
+        },
+        "auditor": {
+          "type": "string"
+        },
+        "date": {
+          "description": "The date of the audit; empty until set.",
+          "type": "string",
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+        },
+        "environment": {
+          "type": "string",
+          "description": "Operating systems, browsers and assistive technologies, with versions."
+        },
+        "personalData": {
+          "description": "The audit may hold personal data, such as screenshots of pages behind a sign-in.",
+          "type": "boolean"
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profiles", "wcagVersion", "level", "bestPractices"],
+      "properties": {
+        "profiles": {
+          "description": "Ids of profiles in data/profiles.json; empty when only a WCAG version and level were chosen.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "wcagVersion": {
+          "enum": ["2.0", "2.1", "2.2"]
+        },
+        "level": {
+          "$ref": "results.v1.json#/$defs/level"
+        },
+        "bestPractices": {
+          "type": "boolean"
+        }
+      }
+    },
+    "pages": {
+      "description": "Every page of the audit, in order; reports number them from 1.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/page"
+      }
+    },
+    "processes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/process"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/finding"
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/review"
+      }
+    },
+    "requirements": {
+      "description": "The auditor's results for requirements of the selected standards outside WCAG.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requirementRecord"
+      }
+    },
+    "evidence": {
+      "description": "Screenshots and other files, in the evidence folder next to audit.json.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "outcome": {
+      "$ref": "#/$defs/outcome"
+    },
+    "retest": {
+      "$ref": "#/$defs/retest"
+    },
+    "scan": {
+      "description": "The scan the audit started from, or one loaded into it, with its results.json as the scanner wrote it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["results", "source", "importedAt", "evidence"],
+      "properties": {
+        "results": {
+          "$ref": "results.v1.json"
+        },
+        "source": {
+          "type": "string",
+          "description": "The folder or zip file it was read from."
+        },
+        "importedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "evidence": {
+          "description": "Evidence ids of the scan's screenshots, by their path in the scan's output folder.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidenceRef": {
+      "description": "The id of an entry in evidence.",
+      "type": "string",
+      "minLength": 1
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "url",
+        "title",
+        "addedAt",
+        "reachedBy",
+        "gates",
+        "inSample",
+        "reasons",
+        "reasonNote",
+        "runs",
+        "results"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reachedBy": {
+          "type": "string",
+          "description": "How the page was reached, for example \"signed in as a test customer\"."
+        },
+        "gates": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["sign-in", "paywall", "earlier-steps"]
+          }
+        },
+        "inSample": {
+          "description": "Pages outside the sample keep their results, marked as such.",
+          "type": "boolean"
+        },
+        "reasons": {
+          "description": "Why the page is in the sample, in WCAG-EM terms.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": ["common", "essential", "template", "process", "random", "other"]
+          }
+        },
+        "reasonNote": {
+          "type": "string"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/run"
+          }
+        },
+        "results": {
+          "description": "The auditor's result for each success criterion, by criterion number; a criterion with no entry is not tested.",
+          "type": "object",
+          "propertyNames": {
+            "$ref": "results.v1.json#/$defs/criterionId"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/criterionRecord"
+          }
+        },
+        "scanPage": {
+          "description": "The number of the scanned page this page is, in scan.results.pages.",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "criterionRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["result", "notes", "updatedAt"],
+      "properties": {
+        "result": {
+          "enum": ["pass", "fail", "not-applicable", "not-tested"]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "run": {
+      "description": "One run of the automated checks in the auditor's browser, on the page, in one state.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "state",
+        "stateInfo",
+        "ranAt",
+        "url",
+        "title",
+        "engine",
+        "applied",
+        "issues",
+        "framesNotChecked"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "pattern": "^in-browser(-[a-z0-9]+)*$"
+        },
+        "stateInfo": {
+          "$ref": "results.v1.json#/$defs/stateInfo"
+        },
+        "ranAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "url": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version", "rulesRun"],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "rulesRun": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "applied": {
+          "description": "Rules that found something to test on the page.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issues": {
+          "description": "Issues found in this state, before they are placed on a page (placeIssues in @acessivo/scanner/core).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stateIssue"
+          }
+        },
+        "framesNotChecked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "reason"],
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "inventory": {
+          "$ref": "results.v1.json#/$defs/inventory"
+        }
+      }
+    },
+    "stateIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "engine",
+        "ruleId",
+        "outcome",
+        "impact",
+        "criteria",
+        "bestPractice",
+        "description",
+        "help",
+        "helpUrl",
+        "nodes"
+      ],
+      "properties": {
+        "engine": {
+          "type": "string"
+        },
+        "ruleId": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": ["fail", "needs-review"]
+        },
+        "impact": {
+          "enum": ["critical", "serious", "moderate", "minor", null]
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "$ref": "results.v1.json#/$defs/criterionId"
+          }
+        },
+        "bestPractice": {
+          "type": "boolean"
+        },
+        "component": {
+          "enum": ["consent banner", "pop-up"]
+        },
+        "alsoFoundBy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["engine", "ruleId", "help", "helpUrl"],
+            "properties": {
+              "engine": {
+                "type": "string"
+              },
+              "ruleId": {
+                "type": "string"
+              },
+              "help": {
+                "type": "string"
+              },
+              "helpUrl": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "description": {
+          "type": "string"
+        },
+        "help": {
+          "type": "string"
+        },
+        "helpUrl": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "html", "summary"],
+            "properties": {
+              "selector": {
+                "type": "string"
+              },
+              "xpath": {
+                "type": "string"
+              },
+              "html": {
+                "type": "string",
+                "description": "Outer HTML, redacted."
+              },
+              "summary": {
+                "type": "string"
+              },
+              "screenshot": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      }
+    },
+    "process": {
+      "description": "A complete process, such as registering or checking out (WCAG conformance requirement 3).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description", "steps"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "steps": {
+          "description": "The steps in order. Each is a page of the audit; steps may share an address and are told apart by name.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pageId", "name"],
+            "properties": {
+              "pageId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "screenshot": {
+                "$ref": "#/$defs/evidenceRef"
+              }
+            }
+          }
+        }
+      }
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selector", "html"],
+      "properties": {
+        "selector": {
+          "type": "string"
+        },
+        "xpath": {
+          "type": "string"
+        },
+        "html": {
+          "type": "string",
+          "description": "Outer HTML, redacted."
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "screenshot": {
+          "$ref": "#/$defs/evidenceRef"
+        }
+      }
+    },
+    "finding": {
+      "description": "A failure recorded by the auditor.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "criteria",
+        "pageIds",
+        "elements",
+        "title",
+        "description",
+        "userImpact",
+        "severity",
+        "foundWith",
+        "steps",
+        "recommendation",
+        "transcript",
+        "evidence",
+        "fingerprint",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "results.v1.json#/$defs/criterionId"
+          }
+        },
+        "pageIds": {
+          "description": "The pages it is on; more than one for a site-wide finding.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/element"
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "userImpact": {
+          "type": "string",
+          "description": "Who is affected and how."
+        },
+        "severity": {
+          "enum": ["critical", "serious", "moderate", "minor"]
+        },
+        "foundWith": {
+          "type": "string",
+          "description": "The assistive technology and browser it was found with."
+        },
+        "steps": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "transcript": {
+          "type": "string",
+          "description": "A short screen reader transcript, typed by the auditor."
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceRef"
+          }
+        },
+        "fromIssue": {
+          "description": "When the finding confirms an automated result: that result's fingerprint.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "fingerprint": {
+          "description": "A stable identity built like the scanner's issue fingerprints, for retests.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "review": {
+      "description": "What the auditor decided about one automated result on one page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fingerprint", "pageId", "decision", "reason", "decidedAt"],
+      "properties": {
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "pageId": {
+          "type": "string"
+        },
+        "decision": {
+          "description": "confirmed: a failure, recorded as a finding; rejected: a false positive; passed: a \"needs review\" item that passes.",
+          "enum": ["confirmed", "rejected", "passed"]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "findingId": {
+          "type": "string"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "requirementRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["standard", "requirement", "result", "notes", "updatedAt"],
+      "properties": {
+        "standard": {
+          "type": "string",
+          "description": "The standard's id in data/standards.json."
+        },
+        "requirement": {
+          "type": "string",
+          "description": "The requirement's id within the standard."
+        },
+        "result": {
+          "enum": ["met", "not-met", "not-applicable", "not-tested"]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "file", "createdAt", "redacted"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "description": "The media type, such as image/png."
+        },
+        "file": {
+          "type": "string",
+          "pattern": "^evidence/[^/\\\\]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "redacted": {
+          "description": "It went through the redaction step.",
+          "type": "boolean"
+        },
+        "caption": {
+          "type": "string",
+          "description": "What it shows, written by the auditor: its text alternative in reports."
+        },
+        "url": {
+          "type": "string",
+          "description": "The page it was taken from."
+        }
+      }
+    },
+    "outcome": {
+      "description": "The auditor's outcome, never decided by the tools.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conformance", "summary", "recordedAt"],
+      "properties": {
+        "conformance": {
+          "description": "One per target: \"wcag\" for the WCAG version and level, or a standard's id.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["target", "outcome", "note"],
+            "properties": {
+              "target": {
+                "type": "string"
+              },
+              "outcome": {
+                "enum": ["conforms", "partially-conforms", "does-not-conform", "not-assessed"]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "string"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "retest": {
+      "description": "The earlier audit this one retests, and where each of its findings stands.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["earlier", "findings"],
+      "properties": {
+        "earlier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "date", "siteName", "auditor"],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "date": {
+              "type": "string"
+            },
+            "siteName": {
+              "type": "string"
+            },
+            "auditor": {
+              "type": "string"
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "fingerprint",
+              "title",
+              "criteria",
+              "severity",
+              "pageUrls",
+              "status",
+              "notes",
+              "evidence"
+            ],
+            "properties": {
+              "fingerprint": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "title": {
+                "type": "string"
+              },
+              "criteria": {
+                "type": "array",
+                "items": {
+                  "$ref": "results.v1.json#/$defs/criterionId"
+                }
+              },
+              "severity": {
+                "enum": ["critical", "serious", "moderate", "minor"]
+              },
+              "pageUrls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "status": {
+                "enum": ["to-retest", "fixed", "partly-fixed", "not-fixed"]
+              },
+              "notes": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/evidenceRef"
+                }
+              },
+              "findingId": {
+                "type": "string",
+                "description": "The finding of this audit it still is, when not fixed."
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -75,6 +75,23 @@ export interface CompareCommand {
   json: boolean;
 }
 
+/**
+ * The report command: writes reports again from a results.json, or the
+ * manual audit report from an audit.json (SCANNER.md section 9).
+ */
+export interface ReportCommand {
+  command: 'report';
+  /** Path of a results.json or an audit.json. */
+  file: string;
+  /** The folder to write to; the file's own folder when absent. */
+  out?: string;
+  /** Formats asked for with --formats, checked once the kind of file is known. */
+  formats?: string[];
+  /** Write the manual audit guidelines, for a results.json; false with --no-manual. */
+  manual: boolean;
+  json: boolean;
+}
+
 /** The profiles or standards command: lists them with their sources. */
 export interface ListCommand {
   command: 'profiles' | 'standards';
@@ -84,6 +101,7 @@ export interface ListCommand {
 export type Command =
   | ScanCommand
   | CompareCommand
+  | ReportCommand
   | ListCommand
   | { command: 'help'; topic?: string }
   | { command: 'version'; json: boolean };
@@ -207,6 +225,45 @@ function parseCompare(args: string[]): Command {
   return { command: 'compare', baseline, current, json: v.json, ...(failOn ? { failOn } : {}) };
 }
 
+const REPORT_OPTIONS = {
+  out: { type: 'string' },
+  formats: { type: 'string' },
+  'no-manual': { type: 'boolean', default: false },
+  json: { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+} as const;
+
+function parseReport(args: string[]): Command {
+  let parsed;
+  try {
+    parsed = parseArgs({ args, options: REPORT_OPTIONS, allowPositionals: true, strict: true });
+  } catch (err) {
+    parseError(err);
+  }
+  const v = parsed.values;
+  if (v.help) return { command: 'help', topic: 'report' };
+  const [file, ...extra] = parsed.positionals;
+  if (file === undefined || extra.length > 0) {
+    throw new UsageError('report takes one file: a results.json or an audit.json.');
+  }
+  const formats =
+    v.formats === undefined
+      ? undefined
+      : v.formats
+          .split(',')
+          .map((f) => f.trim().toLowerCase())
+          .filter((f) => f !== '');
+  if (formats?.length === 0) throw new UsageError('--formats needs at least one format.');
+  return {
+    command: 'report',
+    file,
+    ...(v.out !== undefined ? { out: v.out } : {}),
+    ...(formats ? { formats } : {}),
+    manual: !v['no-manual'],
+    json: v.json,
+  };
+}
+
 const LIST_OPTIONS = {
   json: { type: 'boolean', default: false },
   help: { type: 'boolean', short: 'h', default: false },
@@ -232,6 +289,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     return { command: 'version', json: rest.includes('--json') };
   }
   if (first === 'compare') return parseCompare(rest);
+  if (first === 'report') return parseReport(rest);
   if (first === 'profiles' || first === 'standards') return parseList(first, rest);
   if (first !== 'scan') {
     throw new UsageError(
