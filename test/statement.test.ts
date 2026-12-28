@@ -81,6 +81,15 @@ describe('accessibility statement', () => {
     expect(manual).toContain('- What the scanner found (check it): Prepared: 2023-03-03');
   });
 
+  it('writes a draft statement in the GOV.UK structure', () => {
+    const md = readFileSync(join(outDir, 'manual', 'statement-draft.md'), 'utf8');
+    expect(md).toContain('the GOV.UK sample statement');
+    expect(md).toContain('## Enforcement procedure');
+    expect(md).toContain('Web Content Accessibility Guidelines version 2.2 AA standard');
+    expect(md).toContain('#### Non-compliance with the accessibility regulations');
+    expect(md).not.toContain('EU model statement');
+  });
+
   it('writes results that match the published JSON Schema', () => {
     const schema = JSON.parse(
       readFileSync(new URL('../schema/results.v1.json', import.meta.url), 'utf8'),

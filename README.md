@@ -20,7 +20,7 @@ The first command downloads the Chromium build the scanner uses; you need it onc
 - `results.json`: every result, following [the results JSON Schema](schema/results.v1.json).
 - `issues.csv`: one row per issue and element, for spreadsheets.
 - `results.sarif`: SARIF 2.1.0, for code scanning tools such as GitHub code scanning (see [SARIF output](docs/sarif.md)).
-- `manual/`: manual audit guidelines: a checklist of every success criterion in scope (Markdown and CSV), one file per page listing what it contains to check by hand, and the requirements outside WCAG of the chosen standards (see [manual audit guidelines](docs/manual.md)). `--no-manual` leaves it out.
+- `manual/`: manual audit guidelines: a checklist of every success criterion in scope (Markdown and CSV), one file per page listing what it contains to check by hand, the requirements outside WCAG of the chosen standards, a draft manual audit report and, for the public sector profiles, a draft accessibility statement (see [manual audit guidelines](docs/manual.md)). `--no-manual` leaves it out.
 - `evidence/`: screenshots of each page and of each element with an issue.
 - `scan.log`: what was read, skipped and why, and what happened to each page.
 

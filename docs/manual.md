@@ -8,7 +8,9 @@ Automated tools find only some accessibility issues. Every scan also writes a pl
 - `checklist.md`: every success criterion in scope, grouped by principle and guideline, each with what automation found (with the issue numbers), what to check, how (keyboard, screen reader, zoom, contrast analyser, code inspection and so on), the pass and fail conditions, the pages to look at, links to the W3C Understanding and How to Meet documents, and a result line to fill in.
 - `checklist.csv`: the same checklist, one row per criterion and scanned page, with what automation found on that page and empty result and notes columns, for a spreadsheet.
 - `pages/<number>-<slug>.md`: one file per scanned page, listing what it contains with the criteria to check on each (see below).
-- `standards.md`: only with a profile that has standards or laws: their requirements outside WCAG, each with when it applies, what to check and a result line.
+- `standards.md`: only with a profile that has standards or laws: their requirements outside WCAG, each with when it applies, what to check, what the scanner found about the accessibility statement, and a result line.
+- `report-template.md`: a draft manual audit report, titled as a draft: the audit's scope and sample, the automated findings, every criterion "to be tested" with the issues automation found for it, the requirements outside WCAG, and the parts to complete after the audit.
+- `statement-draft.md`: only with `uk-public-sector` or `eu-public-sector`: a draft accessibility statement in the structure of the GOV.UK sample statement or the EU model statement (both with both profiles), with the failures automation found listed as known non-accessible content and every other part in square brackets, to complete after the audit. It never says the site complies: the compliance status is left for the auditor.
 
 "No failures found by automation" is never a pass: the rules test only part of each criterion.
 
