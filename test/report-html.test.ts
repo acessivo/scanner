@@ -150,6 +150,14 @@ describe('renderHtml', () => {
       disclaimer: 'd',
       criteria: [],
       standards: [],
+      statement: {
+        required: false,
+        pages: [],
+        links: [],
+        linkedFromHome: null,
+        pagesWithoutLink: [],
+        notes: [],
+      },
       summary: {
         pagesRequested: 1,
         pagesScanned: 1,

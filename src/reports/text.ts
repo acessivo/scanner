@@ -462,3 +462,91 @@ export function requirementText(r: StandardResult['requirements'][number]): stri
   const when = r.applies === 'always' ? 'Always applies.' : r.condition;
   return `${id}${r.title}: ${when}${when.endsWith('.') ? '' : '.'}`;
 }
+
+const COMPLIANCE_LABELS = {
+  fully: 'fully compliant',
+  partially: 'partially compliant',
+  not: 'not compliant',
+};
+
+/** The accessibility statement findings, as label and text pairs. */
+export function statementFacts(results: ScanResults): [string, string][] {
+  const st = results.statement;
+  const out: [string, string][] = [];
+  const asking = results.standards
+    .filter((s) => s.requirements.some((r) => r.automated === 'accessibility-statement'))
+    .map((s) => s.shortName);
+  if (asking.length > 0) out.push(['Asked for by', asking.join(', ')]);
+  const page = st.page === undefined ? undefined : results.pages.find((p) => p.number === st.page);
+  out.push([
+    'Statement page',
+    page
+      ? `page ${String(page.number)}, ${page.url}`
+      : st.links.length > 0
+        ? 'linked, but not in the sample'
+        : 'not found',
+  ]);
+  if (st.links.length > 0) {
+    out.push([
+      'Links to it',
+      st.links.map((l) => `${l.href}, on ${plural(l.pages.length, 'page')}`).join('; '),
+    ]);
+  }
+  out.push([
+    'Linked from the home page',
+    st.linkedFromHome === null ? 'the home page was not scanned' : st.linkedFromHome ? 'yes' : 'no',
+  ]);
+  if (st.links.length > 0) {
+    out.push([
+      'Scanned pages without a link to it',
+      st.pagesWithoutLink.length === 0 ? 'none' : pagesText(st.pagesWithoutLink),
+    ]);
+  }
+  const f = st.facts;
+  if (f) {
+    out.push(['Compliance status', f.compliance ? COMPLIANCE_LABELS[f.compliance] : 'not found']);
+    out.push(['WCAG version named', f.wcagVersion ?? 'none found']);
+    out.push(['Prepared', f.prepared ?? 'no date found']);
+    out.push(['Last reviewed', f.reviewed ?? 'no date found']);
+    out.push(['Contacts to report problems', f.contacts > 0 ? String(f.contacts) : 'none found']);
+  }
+  return out;
+}
+
+/** What the scanner found for a requirement it helps with, or undefined. */
+export function requirementFinding(
+  r: StandardResult['requirements'][number],
+  results: ScanResults,
+): string | undefined {
+  if (r.automated !== 'accessibility-statement') return undefined;
+  const st = results.statement;
+  const f = st.facts;
+  const has = (item: keyof NonNullable<typeof f>['items']): string =>
+    f?.items[item] ? `wording found ("${f.items[item] ?? ''}")` : 'wording not found';
+  if (r.id === 'statement-published') {
+    if (st.page !== undefined) {
+      return `A statement page is in the sample (page ${String(st.page)})${st.linkedFromHome === false ? ', but the home page does not link to it' : st.linkedFromHome ? ', linked from the home page' : ''}.`;
+    }
+    return st.links.length > 0
+      ? 'A link to a statement was found, but the page is not in the sample.'
+      : 'No statement page or link to one was found.';
+  }
+  if (!f) return 'Not checked: no statement page in the sample.';
+  switch (r.id) {
+    case 'statement-compliance-status':
+      return `Compliance status: ${f.compliance ? COMPLIANCE_LABELS[f.compliance] : 'not found'}; standard: ${has('standard')}${f.wcagVersion ? `, WCAG ${f.wcagVersion}` : ''}.`;
+    case 'statement-non-accessible-content':
+      return `Non-accessible content: ${has('nonAccessible')}.`;
+    case 'statement-preparation':
+      return `Prepared: ${f.prepared ?? 'no date found'}; last reviewed: ${f.reviewed ?? 'no date found'}; method: ${has('method')}.`;
+    case 'statement-feedback':
+      return `Feedback: ${has('feedback')}; ${plural(f.contacts, 'email address, phone number or contact link', 'email addresses, phone numbers or contact links')}.`;
+    case 'statement-enforcement':
+      return `Enforcement procedure: ${has('enforcement')}.`;
+    default:
+      return undefined;
+  }
+}
+
+export const STATEMENT_INTRO =
+  'What the scanner found about the accessibility statement. Wording found is not a pass: read the statement and check each item by hand.';

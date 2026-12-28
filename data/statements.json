@@ -1,0 +1,23 @@
+{
+  "title": "Accessibility statement words",
+  "description": "Words the scanner uses to find an accessibility statement and the items the GOV.UK sample statement and the EU model statement (Implementing Decision (EU) 2018/1523) ask for, in seven languages. Patterns are JavaScript regular expressions matched without case against the statement's text. A match only shows that the wording is there; every item still needs checking by hand.",
+  "lastReviewed": "2026-12-28",
+  "sources": [
+    "https://www.gov.uk/government/publications/sample-accessibility-statement/sample-accessibility-statement-for-a-fictional-public-sector-website",
+    "https://eur-lex.europa.eu/eli/dec_impl/2018/1523/oj"
+  ],
+  "page": "accessibility statement|statement on accessibility|accessibility declaration|declaração de acessibilidade|declaracao de acessibilidade|declaración de accesibilidad|declaracion de accesibilidad|déclaration d'accessibilité|declaration d'accessibilite|erklärung zur barrierefreiheit|erklaerung zur barrierefreiheit|barrierefreiheitserklärung|dichiarazione di accessibilità|dichiarazione di accessibilita|toegankelijkheidsverklaring",
+  "address": "accessibility[-_]?statement|declaracao[-_]?de[-_]?acessibilidade|declaracion[-_]?de[-_]?accesibilidad|declaration[-_]?d[-_]?accessibilite|erklaerung[-_]?zur[-_]?barrierefreiheit|barrierefreiheitserklaerung|barrierefreiheit|dichiarazione[-_]?di[-_]?accessibilita|toegankelijkheidsverklaring|/accessibility/?$|/accessibilite/?$|/acessibilidade/?$|/accesibilidad/?$|/accessibilita/?$|/toegankelijkheid/?$",
+  "items": {
+    "compliance": "(fully|partially|not|non)[ -]compliant|(totalmente|parcialmente|não|nao) conforme|(plenamente|parcialmente|no) conforme|(totalement|partiellement|non) conforme|(vollständig|vollstaendig|teilweise|nicht) (konform|barrierefrei|vereinbar)|(pienamente|parzialmente|non) conforme|(volledig|gedeeltelijk|niet) (conform|toegankelijk|voldoet)",
+    "standard": "wcag ?2(\\.[0-2])?|web content accessibility guidelines|en ?301 ?549|directive \\(eu\\) 2016/2102|2016/2102|decreto-lei n\\.? ?º? ?83/2018|83/2018|rgaa|bitv|real decreto 1112/2018",
+    "nonAccessible": "non-accessible content|content that('s| is) not accessible|not accessible content|inaccessible content|conteúdo(s)? não acessíve(l|is)|conteudo(s)? nao acessive(l|is)|contenido(s)? no accesible(s)?|contenus? non accessibles?|nicht barrierefreie inhalte|contenuti non accessibili|niet[- ]toegankelijke inhoud",
+    "disproportionateBurden": "disproportionate burden|carga desproporcionada|encargo desproporcionado|charge disproportionnée|unverhältnismäßige belastung|onere sproporzionato|onevenredige last",
+    "outOfScope": "not within the scope|outside the scope|out of scope|fora do âmbito|fora do ambito|fuera del ámbito|hors (du )?champ|nicht in den anwendungsbereich|fuori dall'ambito|buiten het toepassingsgebied",
+    "prepared": "prepared on|was prepared|statement was (first )?(made|created|published)|preparad[ao] (em|a)|elaborad[ao] (em|el)|établie le|etablie le|erstellt am|redatta il|opgesteld op",
+    "reviewed": "last reviewed|reviewed on|was (last )?reviewed|last updated|updated on|revist[ao] (em|el)|atualizad[ao] (em|a)|actualizad[ao] (el|en)|révisée le|revisee le|mis à jour le|überprüft am|zuletzt aktualisiert|aggiornat[ao] il|herzien op|bijgewerkt op",
+    "method": "self[- ]assessment|self[- ]evaluation|third[- ]party|tested by|audit(ed)? by|auto-?avalia[çc][ãa]o|autoevaluaci[óo]n|terceir[ao]s?|tercer[ao]s?|auto-?[ée]valuation|tiers|selbstbewertung|dritte[nr]?|autovalutazione|terz[ae]|zelfbeoordeling|derde partij",
+    "feedback": "feedback|report (an )?accessibility problem|reporting accessibility problems|contact us|how to contact|comentários|comentarios|contacto|contato|retour d'information|signaler|kontakt|rückmeldung|feedback|segnalazioni|contatti|contact|terugkoppeling",
+    "enforcement": "enforcement procedure|enforcement body|equality and human rights commission|\\behrc\\b|equality advisory and support service|\\beass\\b|equality commission for northern ireland|procedimento de (aplicação|aplicacao|execução|execucao)|procedimiento de aplicación|procedimiento de aplicacion|procédure de mise en œuvre|procedure de mise en oeuvre|défenseur des droits|durchsetzungsverfahren|schlichtungsstelle|procedura di attuazione|difensore civico|handhavingsprocedure"
+  }
+}

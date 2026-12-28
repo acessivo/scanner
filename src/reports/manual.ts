@@ -14,7 +14,7 @@ import type {
 } from '../model/types.js';
 import { csvCell } from './csv.js';
 import { mdCode, mdLink, mdText } from './markdown.js';
-import { plural, scopeLabel, siteLabel, STATUS_LABELS, utc } from './text.js';
+import { plural, requirementFinding, scopeLabel, siteLabel, STATUS_LABELS, utc } from './text.js';
 
 /** One file of the guidelines, with its path inside the output folder. */
 export interface ManualFile {
@@ -575,6 +575,8 @@ function standardsGuide(results: ScanResults): string {
       out.push(`### ${mdText(`${id}${r.title}`)}`, '');
       out.push(`- Applies: ${r.applies === 'always' ? 'always' : mdText(r.condition)}`);
       out.push(`- What to check: ${mdText(r.check)}`);
+      const found = requirementFinding(r, results);
+      if (found) out.push(`- What the scanner found (check it): ${mdText(found)}`);
       out.push('', ...RESULT_LINES);
     }
   }

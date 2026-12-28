@@ -26,10 +26,12 @@ The "Standards and laws" section has one part per standard or law:
 - how it uses WCAG: as a conformance target (EN 301 549 clause 9, Section 508, ADA Title II, the UK regulations); through a presumption of conformity with another standard (the Web Accessibility Directive, through EN 301 549); or only as a practical target, never a conformance target (the Equality Act 2010, ADA Title III, and the European Accessibility Act until a harmonised standard is cited under it). A later WCAG version may be shown as recommended;
 - who and what it applies to, and its key dates;
 - what automation found for the criteria it includes, with the criteria that have failures or need review, their clause numbers (such as 9.1.1.1 in EN 301 549) and links to the issues. A standard based on an older WCAG version includes only that version's criteria, with their names in that version. 4.1.1 Parsing, removed in WCAG 2.2, is shown as always satisfied for HTML, as the W3C errata say. The Web Accessibility Directive leaves out 1.2.4 Captions (live), as EN 301 549 Table A.1 does;
-- its requirements outside WCAG, such as the accessibility statement or support documentation, to check by hand;
+- its requirements outside WCAG, such as the accessibility statement or support documentation, to check by hand, with what the scanner found about the accessibility statement next to the statement requirements;
 - its sources and the date they were last checked.
 
 `results.json` has the same information in `standards`, with a copy of each standard's entry, so reports can be written again without the data files. The selected profiles are in `settings.profiles`.
+
+With `uk-public-sector` or `eu-public-sector`, the section starts with what the scanner found about the accessibility statement: where it is, whether the home page and the other pages link to it, its compliance status, the WCAG version it names, its dates, and notes on what is missing or out of date (see [the scanner's own checks](checks.md#accessibility-statement)).
 
 ## The data
 

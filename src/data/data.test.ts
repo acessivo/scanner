@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { consentData } from '../browser/consent.js';
 import { axeRule, axeRulesData, selectAxeRules } from './axe-rules.js';
 import { manualData } from './manual.js';
+import { STATEMENT_ITEMS, statementsData } from './statements.js';
 import { DEFAULT_PROFILE, profile, profilesData, selectProfiles } from './profiles.js';
 import { clauseFor, standard, standardCriteria, standardsData } from './standards.js';
 import {
@@ -323,5 +324,15 @@ describe('manual checks data', () => {
       for (const h of c.how) expect(data.methods[h], `${c.id} ${h}`).toBeDefined();
       for (const i of c.inventory) expect(data.inventory[i], `${c.id} ${i}`).toBeDefined();
     }
+  });
+});
+
+describe('accessibility statement words', () => {
+  it('has a valid pattern for pages, addresses and every item', () => {
+    const data = statementsData();
+    for (const source of [data.page, data.address, ...STATEMENT_ITEMS.map((i) => data.items[i])]) {
+      expect(() => new RegExp(source, 'iu')).not.toThrow();
+    }
+    expect(Object.keys(data.items).sort()).toEqual([...STATEMENT_ITEMS].sort());
   });
 });

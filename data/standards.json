@@ -331,14 +331,16 @@
           "title": "Compliance status",
           "applies": "always",
           "condition": "",
-          "check": "The statement says whether the website is fully, partially or not compliant, and names the standard, technical specification or national law used. Fully compliant is used only when every requirement is met."
+          "check": "The statement says whether the website is fully, partially or not compliant, and names the standard, technical specification or national law used. Fully compliant is used only when every requirement is met.",
+          "automated": "accessibility-statement"
         },
         {
           "id": "statement-non-accessible-content",
           "title": "Non-accessible content and alternatives",
           "applies": "always",
           "condition": "",
-          "check": "The statement lists the content that is not accessible, with the reasons (non-compliance, disproportionate burden, or out of scope) and, where they exist, the accessible alternatives. Compare the list with the failures in this report."
+          "check": "The statement lists the content that is not accessible, with the reasons (non-compliance, disproportionate burden, or out of scope) and, where they exist, the accessible alternatives. Compare the list with the failures in this report.",
+          "automated": "accessibility-statement"
         },
         {
           "id": "statement-preparation",
@@ -353,14 +355,16 @@
           "title": "Feedback mechanism and contact information",
           "applies": "always",
           "condition": "",
-          "check": "The statement describes and links to a feedback mechanism through which anyone can report accessibility problems and request content that is excluded or not accessible, with contact details. Try it, and check it is itself accessible."
+          "check": "The statement describes and links to a feedback mechanism through which anyone can report accessibility problems and request content that is excluded or not accessible, with contact details. Try it, and check it is itself accessible.",
+          "automated": "accessibility-statement"
         },
         {
           "id": "statement-enforcement",
           "title": "Enforcement procedure",
           "applies": "always",
           "condition": "",
-          "check": "The statement gives the enforcement procedure to use when a response to a notification or request is not satisfactory, with a link to it and the contact information of the enforcement body."
+          "check": "The statement gives the enforcement procedure to use when a response to a notification or request is not satisfactory, with a link to it and the contact information of the enforcement body.",
+          "automated": "accessibility-statement"
         }
       ],
       "reviewNotes": [
@@ -443,28 +447,32 @@
           "title": "Feedback and contact information",
           "applies": "always",
           "condition": "",
-          "check": "The statement says how to ask for content in an accessible format and how to report accessibility problems, with contact details and the expected response time. Try the contact route, and check it is itself accessible."
+          "check": "The statement says how to ask for content in an accessible format and how to report accessibility problems, with contact details and the expected response time. Try the contact route, and check it is itself accessible.",
+          "automated": "accessibility-statement"
         },
         {
           "id": "statement-enforcement",
           "title": "Enforcement procedure",
           "applies": "always",
           "condition": "",
-          "check": "The statement names the Equality and Human Rights Commission as the enforcement body (or the Equality Commission for Northern Ireland, for bodies there) and links to the Equality Advisory and Support Service (or the Equality Commission for Northern Ireland)."
+          "check": "The statement names the Equality and Human Rights Commission as the enforcement body (or the Equality Commission for Northern Ireland, for bodies there) and links to the Equality Advisory and Support Service (or the Equality Commission for Northern Ireland).",
+          "automated": "accessibility-statement"
         },
         {
           "id": "statement-compliance-status",
           "title": "Technical information and compliance status",
           "applies": "always",
           "condition": "",
-          "check": "The statement says whether the website is fully, partially or not compliant with WCAG version 2.2 AA (or the version tested) and names that version."
+          "check": "The statement says whether the website is fully, partially or not compliant with WCAG version 2.2 AA (or the version tested) and names that version.",
+          "automated": "accessibility-statement"
         },
         {
           "id": "statement-non-accessible-content",
           "title": "Non-accessible content",
           "applies": "always",
           "condition": "",
-          "check": "The statement lists non-accessible content under three headings: non-compliance with the accessibility regulations (naming the success criteria failed), disproportionate burden, and content not within the scope of the regulations, with plans and dates for fixes. Compare the list with the failures in this report."
+          "check": "The statement lists non-accessible content under three headings: non-compliance with the accessibility regulations (naming the success criteria failed), disproportionate burden, and content not within the scope of the regulations, with plans and dates for fixes. Compare the list with the failures in this report.",
+          "automated": "accessibility-statement"
         },
         {
           "id": "statement-preparation",

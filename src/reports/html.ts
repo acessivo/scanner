@@ -33,7 +33,10 @@ import {
   standardCriterionLabel,
   standardKindText,
   standardWcagText,
+  requirementFinding,
   requirementText,
+  STATEMENT_INTRO,
+  statementFacts,
   STATUS_LABELS,
   templateText,
   utc,
@@ -344,7 +347,12 @@ ${found
         ? ''
         : `<h4>Requirements outside WCAG, to check by hand (${esc(s.requirements.length)})</h4>
 <ul>
-${s.requirements.map((r) => `<li>${esc(requirementText(r))}</li>`).join('\n')}
+${s.requirements
+  .map((r) => {
+    const found = requirementFinding(r, results);
+    return `<li>${esc(requirementText(r))}${found ? ` Scanner: ${esc(found)}` : ''}</li>`;
+  })
+  .join('\n')}
 </ul>`;
     return `<section aria-labelledby="${id}">
 <h3 id="${id}">${esc(s.name)}</h3>
@@ -365,9 +373,19 @@ ${s.sources.map((src) => `<li>${link(src.title, src.url)}</li>`).join('\n')}
 </ul>
 </section>`;
   });
+  const st = results.statement;
+  const statement = st.required
+    ? `<section aria-labelledby="statement">
+<h3 id="statement">Accessibility statement</h3>
+<p>${esc(STATEMENT_INTRO)}</p>
+${facts(statementFacts(results).map(([label, text]): [string, string] => [label, esc(text)]))}
+${st.notes.length > 0 ? `<ul>\n${st.notes.map((n) => `<li>${esc(n)}</li>`).join('\n')}\n</ul>` : ''}
+</section>`
+    : '';
   return `<section aria-labelledby="standards">
 <h2 id="standards">Standards and laws</h2>
 <p>${esc(STANDARDS_INTRO)}</p>
+${statement}
 ${parts.join('\n')}
 </section>`;
 }

@@ -34,6 +34,8 @@ import { keyboardWalk } from './checks/keyboard.js';
 import { contentChecks } from './checks/content.js';
 import type { PageFacts } from './checks/content.js';
 import { takeInventory } from './checks/inventory.js';
+import { analyseStatement, looksLikeStatement } from './checks/statement.js';
+import type { StatementFacts } from './checks/statement.js';
 import { desktopLayoutChecks, orientationCheck } from './checks/layout.js';
 import { criteriaInScope } from './data/wcag.js';
 import { runAxe } from './engines/axe.js';
@@ -514,6 +516,12 @@ export async function scanPageInState(
     // The page inventory for the manual guidelines, on desktop.
     const inventory =
       state.name === 'desktop' ? await takeInventory(page).catch(() => undefined) : undefined;
+    // A page that looks like an accessibility statement: the items it has.
+    const heading = inventory?.headings.find((h) => h.level === 1)?.text ?? '';
+    const statement =
+      state.name === 'desktop' && looksLikeStatement(title, heading, page.url())
+        ? await readStatement(page).catch(() => undefined)
+        : undefined;
     const wcag = issues.filter((i) => !i.bestPractice);
     return {
       result: {
@@ -526,6 +534,7 @@ export async function scanPageInState(
         ...(covered ? { covered } : {}),
         ...(focusOrder ? { focusOrder } : {}),
         ...(inventory ? { inventory } : {}),
+        ...(statement ? { statement } : {}),
         scannedAt,
         failures: wcag.filter((i) => i.outcome === 'fail').length,
         needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,
@@ -567,4 +576,14 @@ export async function scanPageInState(
     ticket.done(false);
     await page.close().catch(() => undefined);
   }
+}
+
+/** Reads the text of a statement page and finds the items of a model statement in it. */
+async function readStatement(page: Page): Promise<StatementFacts> {
+  // A string, like the other page scripts, since this package does not use the DOM types.
+  const { text, contacts } = await page.evaluate<{ text: string; contacts: number }>(`({
+    text: (document.body.innerText || '').slice(0, 300000),
+    contacts: document.querySelectorAll('a[href^="mailto:" i], a[href^="tel:" i]').length,
+  })`);
+  return analyseStatement(text, contacts);
 }

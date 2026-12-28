@@ -6,6 +6,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Added
 
+- Accessibility statement checks: on desktop, pages that look like an accessibility statement are read for the items of the GOV.UK sample statement and the EU model statement (compliance status, standard and WCAG version, non-accessible content, dates of preparation and review, method, feedback and contacts, enforcement procedure), in seven languages, and the link lists of all pages are searched for links to a statement. Results in `statement`; with `uk-public-sector` or `eu-public-sector`, the "Standards and laws" section shows the findings with notes on what is missing or out of date, and `manual/standards.md` adds them to the statement requirements. Words in `data/statements.json`.
+
 - Manual audit guidelines in `manual/` in the output folder: `README.md` (WCAG-EM steps, assistive technology and browsers to test with, the sample), `checklist.md` and `checklist.csv` (every criterion in scope with what automation found, what to check, how, pass and fail conditions and the pages to look at), one file per page in `pages/`, and `standards.md` with the requirements outside WCAG of the chosen standards. `--no-manual` leaves them out. The library exports `writeManual` and `renderManual`, and `@acessivo/scanner/core` exports `renderManual`, `manualData` and `manualCheck`. See `docs/manual.md`.
 - Page inventory, on desktop: images, media, headings, landmarks, links, controls, form fields, widgets, pointer interactions, time limits, content on hover, documents, data tables and languages, in each page's desktop state as `inventory`.
 - `data/manual.json`: what to check by hand for every WCAG 2.0, 2.1 and 2.2 success criterion.
@@ -15,7 +17,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Changed
 
-- Results schema `1.0.0-draft.12`: `settings.profiles`, `standards` and the page inventory (`inventory` in page states) added.
+- Results schema `1.0.0-draft.13`: `settings.profiles`, `standards`, `statement`, and the page inventory and statement facts (`inventory` and `statement` in page states) added.
 
 ## 0.2.0 - 2026-12-28
 
