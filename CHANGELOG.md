@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+## 1.1.0 - 2026-12-28
+
 ### Added
 
 - The audit file, `schema/audit.v1.json` (audit schema `1.0.0`, versioned apart from the results schema), for the Acessivo Audit extension: the audit details, the WCAG version, level and profiles, the pages with their sample reasons, gates and links to scanned pages, runs of the checks in the auditor's browser as results model states, the auditor's result per page and success criterion, processes as ordered steps, findings with elements, evidence and fingerprints, reviews of automated results, results for requirements outside WCAG, the auditor's outcome per standard with a summary, the retest of an earlier audit, the evidence files, and the scan it started from in the results model. See `docs/audit.md`.
