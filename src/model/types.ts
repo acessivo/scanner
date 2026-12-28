@@ -14,7 +14,7 @@ export type { StatementFacts } from '../checks/statement.js';
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.14';
+export const RESULTS_SCHEMA_VERSION = '1.0.0';
 
 export type Outcome = 'fail' | 'needs-review';
 

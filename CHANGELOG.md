@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+## 1.0.0 - 2026-12-28
+
+The first stable release: milestone 3 (standards and laws, profiles, the page inventory, manual audit guidelines and the accessibility statement checks), and the groundwork for the Acessivo Audit browser extension.
+
 ### Added
 
 - For the Acessivo Audit browser extension, which runs the checks in a person's own browser and writes its results in the scanner's model: states named `in-browser` or `in-browser-<words>`, with `label`, `zoom` and `signedIn` in `settings.states`; `discovery.mode` `in-browser`; `tool.scannerVersion`; and report footers that name the tool that wrote the results. `@acessivo/scanner/core` exports `IN_BROWSER_STATE`, `isStateName`, `isInBrowserState`, `toInventory` and `INVENTORY_MAX`, and `@acessivo/scanner/page/inventory` is the page inventory script as a plain function, to inject into a page without running code from strings. See `docs/core.md`.
@@ -22,7 +26,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Changed
 
-- Results schema `1.0.0-draft.14`: state names can be `in-browser` or start with `in-browser-`; states can have `label`, `zoom` and `signedIn`; `discovery.mode` can be `in-browser`; `tool.name` can name another tool, which adds `tool.scannerVersion`. Before that, in `1.0.0-draft.13`: `settings.profiles`, `standards`, `statement`, and the page inventory and statement facts (`inventory` and `statement` in page states) added.
+- Results schema `1.0.0`, stable: later 1.x versions only add to it, and a breaking change needs version 2 and a major release of the scanner. Before that, in `1.0.0-draft.14`: state names can be `in-browser` or start with `in-browser-`; states can have `label`, `zoom` and `signedIn`; `discovery.mode` can be `in-browser`; `tool.name` can name another tool, which adds `tool.scannerVersion`. Before that, in `1.0.0-draft.13`: `settings.profiles`, `standards`, `statement`, and the page inventory and statement facts (`inventory` and `statement` in page states) added.
 
 ## 0.2.0 - 2026-12-28
 
