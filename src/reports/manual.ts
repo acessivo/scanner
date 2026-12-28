@@ -32,13 +32,21 @@ export function pageSlug(page: PageResult): string {
   } catch {
     // Keep the URL as it is.
   }
-  const slug =
-    path
-      .toLowerCase()
-      .replace(/\.(html?|php|aspx?)$/, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 50) || 'home';
+  // Words joined with hyphens; split and join rather than trimming hyphens
+  // with a regular expression, which can be slow on long runs of them.
+  const words = path
+    .toLowerCase()
+    .replace(/\.(html?|php|aspx?)$/, '')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  let slug = '';
+  for (const w of words) {
+    const next = slug === '' ? w : `${slug}-${w}`;
+    if (next.length > 50) break;
+    slug = next;
+  }
+  slug ||= words[0]?.slice(0, 50) ?? '';
+  slug ||= 'home';
   return `${String(page.number).padStart(2, '0')}-${slug}`;
 }
 
