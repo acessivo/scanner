@@ -6,6 +6,9 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Added
 
+- For the Acessivo Audit browser extension, which runs the checks in a person's own browser and writes its results in the scanner's model: states named `in-browser` or `in-browser-<words>`, with `label`, `zoom` and `signedIn` in `settings.states`; `discovery.mode` `in-browser`; `tool.scannerVersion`; and report footers that name the tool that wrote the results. `@acessivo/scanner/core` exports `IN_BROWSER_STATE`, `isStateName`, `isInBrowserState`, `toInventory` and `INVENTORY_MAX`, and `@acessivo/scanner/page/inventory` is the page inventory script as a plain function, to inject into a page without running code from strings. See `docs/core.md`.
+- The read me and the documentation link to the Acessivo Audit extension.
+
 - Draft templates in `manual/`: `report-template.md`, a manual audit report skeleton with the automated findings filled in and every criterion "to be tested"; and, with `uk-public-sector` or `eu-public-sector`, `statement-draft.md`, a draft accessibility statement in the GOV.UK or EU model structure listing the failures automation found, with every other part to complete after the audit.
 
 - Accessibility statement checks: on desktop, pages that look like an accessibility statement are read for the items of the GOV.UK sample statement and the EU model statement (compliance status, standard and WCAG version, non-accessible content, dates of preparation and review, method, feedback and contacts, enforcement procedure), in seven languages, and the link lists of all pages are searched for links to a statement. Results in `statement`; with `uk-public-sector` or `eu-public-sector`, the "Standards and laws" section shows the findings with notes on what is missing or out of date, and `manual/standards.md` adds them to the statement requirements. Words in `data/statements.json`.
@@ -19,7 +22,7 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Changed
 
-- Results schema `1.0.0-draft.13`: `settings.profiles`, `standards`, `statement`, and the page inventory and statement facts (`inventory` and `statement` in page states) added.
+- Results schema `1.0.0-draft.14`: state names can be `in-browser` or start with `in-browser-`; states can have `label`, `zoom` and `signedIn`; `discovery.mode` can be `in-browser`; `tool.name` can name another tool, which adds `tool.scannerVersion`. Before that, in `1.0.0-draft.13`: `settings.profiles`, `standards`, `statement`, and the page inventory and statement facts (`inventory` and `statement` in page states) added.
 
 ## 0.2.0 - 2026-12-28
 

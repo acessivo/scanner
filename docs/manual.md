@@ -34,6 +34,10 @@ On desktop, the scanner lists what each page contains, kept in `results.json` un
 
 Names are worked out in a simplified way, close to the accessible name a browser computes but not the same; check them with a screen reader.
 
+## Working through the guidelines in a browser
+
+The [Acessivo Audit extension](https://github.com/acessivo/extension) opens the output folder and turns these guidelines into a guided audit in the browser: the same checks and inventory, each element highlighted on the live page, and results recorded per page and criterion. It also takes the inventory of pages the scanner could not reach, with the same script (see [using the scanner in a browser](core.md#the-page-inventory-in-a-browser)).
+
 ## The checks data
 
 The "what to check", "how", "pass" and "fail" texts are in `data/manual.json`, one entry per success criterion, with the parts of the page inventory that help with it. They summarise the W3C Understanding documents, which remain the reference. See [the data files](data.md).

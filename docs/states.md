@@ -23,6 +23,10 @@ Every state uses the same locale and time zone (see [the browser](browser.md)). 
 - The "Method and environment" section of the reports, and `settings.states` in `results.json`, record how the browser was set up for each state.
 - `--fail-on` counts every failure, whatever state it was found in.
 
+## States from a browser
+
+Results written by a tool that runs the checks in a person's own browser, such as the Acessivo Audit extension, have states named `in-browser` or `in-browser-menu-expanded` instead (see [using the scanner in a browser](core.md#results-of-checks-run-in-a-browser)). The scanner never scans in them, and `--states` does not accept them.
+
 ## Limits
 
 - The emulated phone is Chromium with a phone's screen, touch and user agent; it is not Safari on iOS or a real device, and does not show differences that come from a different browser engine.

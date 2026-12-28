@@ -32,6 +32,10 @@
       "types": "./dist/core.d.ts",
       "default": "./dist/core.js"
     },
+    "./page/*": {
+      "types": "./dist/page/*.d.ts",
+      "default": "./dist/page/*.js"
+    },
     "./data/*": "./data/*",
     "./schema/*": "./schema/*",
     "./package.json": "./package.json"
@@ -49,7 +53,7 @@
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks || true",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/build-page-scripts.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",

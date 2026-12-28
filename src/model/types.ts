@@ -14,7 +14,7 @@ export type { StatementFacts } from '../checks/statement.js';
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.13';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.14';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -35,8 +35,8 @@ export interface Viewport {
 }
 
 /**
- * The browser set-ups a page is scanned in. "desktop" is always scanned;
- * the others are extra states (SCANNER.md section 5).
+ * The browser set-ups the scanner scans a page in. "desktop" is always
+ * scanned; the others are extra states (SCANNER.md section 5).
  */
 export const STATE_NAMES = [
   'desktop',
@@ -45,7 +45,30 @@ export const STATE_NAMES = [
   'reduced-motion',
   'forced-colors',
 ] as const;
-export type StateName = (typeof STATE_NAMES)[number];
+export type ScannerStateName = (typeof STATE_NAMES)[number];
+
+/**
+ * The state of checks run in a person's own browser rather than by the
+ * scanner, such as by the Acessivo Audit extension: "in-browser", or
+ * "in-browser-" and lower case words joined with hyphens for more runs on
+ * the same page ("in-browser-menu-expanded").
+ */
+export const IN_BROWSER_STATE = 'in-browser';
+export type InBrowserStateName = typeof IN_BROWSER_STATE | `${typeof IN_BROWSER_STATE}-${string}`;
+
+export type StateName = ScannerStateName | InBrowserStateName;
+
+const IN_BROWSER_PATTERN = /^in-browser(-[a-z0-9]+)*$/;
+
+/** Whether a string is a valid state name. */
+export function isStateName(name: string): name is StateName {
+  return (STATE_NAMES as readonly string[]).includes(name) || IN_BROWSER_PATTERN.test(name);
+}
+
+/** Whether a state is one of checks run in a person's own browser. */
+export function isInBrowserState(name: StateName): name is InBrowserStateName {
+  return IN_BROWSER_PATTERN.test(name);
+}
 
 /** How the browser was set up for a state. */
 export interface StateInfo {
@@ -62,6 +85,12 @@ export interface StateInfo {
   reducedMotion: 'no-preference' | 'reduce';
   forcedColors: 'none' | 'active';
   userAgent: string;
+  /** In-browser states: what the person set up before the checks ran, for example "menu expanded". */
+  label?: string;
+  /** In-browser states: the browser zoom level, in percent. */
+  zoom?: number;
+  /** In-browser states: the checks ran in the person's own signed-in session. */
+  signedIn?: boolean;
 }
 
 /** What to do with cookie banners (SCANNER.md section 5). */
@@ -547,7 +576,18 @@ export interface StatementResult {
 
 export interface ScanResults {
   schemaVersion: typeof RESULTS_SCHEMA_VERSION;
-  tool: { name: string; version: string; homepage: string; repository: string };
+  /**
+   * "@acessivo/scanner", or the tool that wrote the results with the
+   * scanner's model, such as the Acessivo Audit extension, which also gives
+   * the scanner version it used as scannerVersion.
+   */
+  tool: {
+    name: string;
+    version: string;
+    homepage: string;
+    repository: string;
+    scannerVersion?: string;
+  };
   engines: EngineInfo[];
   /** userAgent is the desktop user agent; each state's is in settings.states. */
   browser: BrowserInfo;
