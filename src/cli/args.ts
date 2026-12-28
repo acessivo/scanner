@@ -59,6 +59,8 @@ export interface ScanCommand {
   consentSelector?: string;
   dismiss: string[];
   screenshots: boolean;
+  /** Write the manual audit guidelines; false with --no-manual. */
+  manual: boolean;
   json: boolean;
   quiet: boolean;
 }
@@ -125,6 +127,7 @@ const SCAN_OPTIONS = {
   'consent-selector': { type: 'string' },
   dismiss: { type: 'string', multiple: true },
   'no-screenshots': { type: 'boolean', default: false },
+  'no-manual': { type: 'boolean', default: false },
   json: { type: 'boolean', default: false },
   quiet: { type: 'boolean', default: false },
   help: { type: 'boolean', short: 'h', default: false },
@@ -380,6 +383,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     bestPractices: v['best-practices'],
     formats,
     screenshots: !v['no-screenshots'],
+    manual: !v['no-manual'],
     headed: v.headed,
     stealth: v.stealth,
     browserPlugins: v['browser-plugin'] ?? [],

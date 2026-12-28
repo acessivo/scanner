@@ -59,6 +59,7 @@ describe('acessivo-scanner scan', () => {
       `Page 2 of 2: scanned, 2 issues, 0 needing review. ${server.origin}/images.html`,
     );
     expect(out).toContain('Scan complete.');
+    expect(out.some((l) => /^Manual audit guidelines: .*README\.md$/.test(l))).toBe(true);
     // Plain lines only: no box drawing, spinners or escape codes.
     for (const line of out) expect(line).toMatch(/^[\x20-\x7e]*$/);
 
@@ -73,6 +74,9 @@ describe('acessivo-scanner scan', () => {
       'report.md',
       'scan.log',
       'evidence',
+      'manual/README.md',
+      'manual/checklist.md',
+      'manual/pages/02-images.md',
     ]) {
       expect(existsSync(join(dir, file)), file).toBe(true);
     }
@@ -94,6 +98,7 @@ describe('acessivo-scanner scan', () => {
       '--formats',
       'json',
       '--no-screenshots',
+      '--no-manual',
       ...list,
     ]);
     expect(result.code).toBe(1);
@@ -102,6 +107,7 @@ describe('acessivo-scanner scan', () => {
     expect(json.files).toEqual([join(out, 'results.json')]);
     expect(result.err.some((l) => l.startsWith('Page 1 of 1: scanned'))).toBe(true);
     expect(existsSync(join(out, 'evidence'))).toBe(false);
+    expect(existsSync(join(out, 'manual'))).toBe(false);
   });
 
   it('exits with 3 when no page can be scanned', async () => {

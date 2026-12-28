@@ -1,0 +1,736 @@
+{
+  "title": "Manual checks for WCAG success criteria",
+  "description": "What an auditor should check by hand for each WCAG 2.0, 2.1 and 2.2 success criterion, how to check it, and what passing and failing look like (SCANNER.md section 8). Texts are short summaries written for this file from the W3C Understanding documents, not quotations; the Understanding documents and the normative WCAG text remain the reference.",
+  "lastReviewed": "2026-12-28",
+  "methods": {
+    "keyboard": "Keyboard only",
+    "screen-reader": "Screen reader",
+    "zoom": "Browser zoom and text size",
+    "contrast": "Colour contrast analyser",
+    "code": "Code and accessibility tree inspection",
+    "visual": "Visual review",
+    "content": "Reading the content",
+    "settings": "Operating system or browser settings",
+    "pointer": "Mouse or touch",
+    "timing": "Waiting and timing",
+    "media": "Playing audio and video",
+    "forms": "Filling in and submitting forms",
+    "viewport": "Resizing the window or rotating the device"
+  },
+  "inventory": {
+    "images": "Images and their text alternatives",
+    "media": "Video and audio",
+    "headings": "Heading outline",
+    "landmarks": "Landmarks and regions",
+    "links": "Links",
+    "controls": "Buttons and other controls with their accessible names",
+    "forms": "Form fields with labels, required state, autocomplete and instructions",
+    "focus-order": "Keyboard focus order sheet",
+    "dynamic": "Dialogs, menus, tabs, accordions, carousels and live regions",
+    "pointer": "Drag interactions, gestures and target sizes",
+    "timing": "Time limits, session warnings and moving content",
+    "hover": "Content shown on hover or focus",
+    "colour": "Colour and contrast items needing review",
+    "documents": "Linked PDF and office documents",
+    "language": "Page language and passages in other languages",
+    "tables": "Data tables"
+  },
+  "criteria": [
+    {
+      "id": "1.1.1",
+      "check": "Look at every image, icon, chart, image button, CAPTCHA and other non-text item. Each needs a text alternative that serves the same purpose. Decorative images must be hidden from assistive technology, and controls need a name that says what they do.",
+      "how": ["code", "screen-reader", "visual"],
+      "pass": "Every meaningful image has a short, accurate text alternative, complex images have a longer description nearby, and decorative images have empty alt text or are hidden.",
+      "fail": "Images with no alt attribute, alt text that is a file name or says \"image\", an icon button with no name, a chart with no description of its data, or a decorative image announced by screen readers.",
+      "inventory": ["images", "controls"]
+    },
+    {
+      "id": "1.2.1",
+      "check": "Find prerecorded audio-only content (such as podcasts) and video-only content (such as silent animations). Audio-only needs a text transcript. Video-only needs a transcript or an audio track that describes the same information. The exception is media that is itself an alternative for text and is labelled as such.",
+      "how": ["media", "content"],
+      "pass": "Each prerecorded audio-only item has a transcript and each video-only item has a text or audio alternative with the same information.",
+      "fail": "A podcast with no transcript, or a silent product demo video with no text or audio description of what it shows.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.2.2",
+      "check": "Play each prerecorded video that has sound. It needs synchronised captions covering speech, speaker changes and meaningful sounds. Video that is a labelled alternative for text on the page is exempt.",
+      "how": ["media", "code"],
+      "pass": "Captions can be turned on, are accurate, in time with the audio, and include who is speaking and important sounds.",
+      "fail": "No captions, captions that are only automatic and full of errors, captions out of sync, or captions that leave out sounds needed to follow the content.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.2.3",
+      "check": "For each prerecorded video with sound, check whether important visual information is also available to people who cannot see it: either through audio description or through a full text alternative (a descriptive transcript). Video that is a labelled alternative for text is exempt.",
+      "how": ["media", "content"],
+      "pass": "Visual information that is not in the soundtrack, such as on-screen text, actions or scene changes, is described in audio or in a full text alternative.",
+      "fail": "A video where on-screen text or actions carry meaning that is never spoken and there is neither audio description nor a descriptive transcript.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.2.4",
+      "check": "Find live video with sound, such as webinars or live streams. Live captions must be provided for the audio.",
+      "how": ["media"],
+      "pass": "Live events show real-time captions, produced by a captioner or a reliable captioning service, in time with the speech.",
+      "fail": "A live stream or webinar with no captions, or captions only added afterwards to the recording.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.2.5",
+      "check": "For each prerecorded video with sound, check that audio description is provided for important visual information not conveyed by the soundtrack. Unlike 1.2.3, a text alternative alone is not enough at this level.",
+      "how": ["media"],
+      "pass": "An audio described version or description track exists, or the original soundtrack already describes all important visual content.",
+      "fail": "A video with important on-screen text, charts or actions that are never described in audio, even if a transcript exists.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.2.6",
+      "check": "For prerecorded video with sound, check whether sign language interpretation is provided for the audio content.",
+      "how": ["media"],
+      "pass": "A sign language interpreter is shown in the video, or a version with sign language is offered, and the interpreter is large and clear enough to follow.",
+      "fail": "No sign language interpretation, or an interpreter shown too small or cut off to be understood.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.2.7",
+      "check": "Where pauses in the soundtrack are too short for normal audio description, check whether extended audio description is provided: the video pauses so the description can be heard.",
+      "how": ["media"],
+      "pass": "Videos whose pauses are too short to describe the visuals have an extended audio described version that pauses the video for descriptions.",
+      "fail": "Important visual information is left out or rushed because the description only fits into short natural pauses.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.2.8",
+      "check": "For all prerecorded video with sound and video-only content, check that a full text alternative is provided: a document that describes the visuals and includes all dialogue, in order.",
+      "how": ["media", "content"],
+      "pass": "Each prerecorded video has a full descriptive transcript covering both what is said and what is shown, easy to find from the video.",
+      "fail": "Only a dialogue transcript with no description of the visuals, or no text alternative at all.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.2.9",
+      "check": "Find live audio-only content, such as live radio or audio streams. An alternative that gives the same information must be provided, such as a real-time text transcript or captions.",
+      "how": ["media"],
+      "pass": "Live audio-only content has a real-time text alternative, or a prepared script is provided when the content follows one.",
+      "fail": "A live audio stream or audio-only conference call with no text alternative.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.3.1",
+      "check": "Compare what the page shows visually with its code. Headings, lists, tables, form labels, groups of fields, landmarks and emphasis that carry meaning must be marked up so assistive technology can recognise them, or stated in text.",
+      "how": ["code", "screen-reader", "visual"],
+      "pass": "Visual structure matches the markup: real headings, lists, table headers, labels linked to fields, and related fields grouped with a legend or equivalent.",
+      "fail": "Bold text styled to look like headings, a data table with no header cells, a layout built from divs that looks like a list, or radio buttons with a question that is not tied to the group.",
+      "inventory": ["headings", "landmarks", "tables", "forms"]
+    },
+    {
+      "id": "1.3.2",
+      "check": "Where the order of content affects its meaning, the reading order in the code must keep that meaning. Read the page with a screen reader or with styles turned off and compare with the visual order.",
+      "how": ["screen-reader", "code"],
+      "pass": "The order in which a screen reader reads the content makes sense and matches the meaning of the visual layout.",
+      "fail": "CSS positioning that makes a price read before its product name, multi-column text read across columns, or hidden off-screen content read in the middle of an article.",
+      "inventory": ["headings"]
+    },
+    {
+      "id": "1.3.3",
+      "check": "Read the instructions on the page. They must not rely only on shape, colour, size, visual position, orientation or sound to identify things.",
+      "how": ["content", "visual"],
+      "pass": "Instructions that mention location or shape also use a text label, for example \"select the Next button on the right\".",
+      "fail": "\"Click the round icon\", \"see the box on the left\", or \"fields marked in red are required\" with no other cue.",
+      "inventory": ["forms", "controls"]
+    },
+    {
+      "id": "1.3.4",
+      "check": "Rotate a phone or tablet, or change the window shape, between portrait and landscape. Content must not be locked to one orientation unless that orientation is essential, such as a piano app or a bank cheque deposit.",
+      "how": ["viewport", "visual"],
+      "pass": "The page works and displays its content in both portrait and landscape.",
+      "fail": "A message asking the user to rotate the device, or content that only displays correctly in one orientation without an essential reason.",
+      "inventory": []
+    },
+    {
+      "id": "1.3.5",
+      "check": "Find form fields that collect information about the user, such as name, email, phone, address or birthday. Each must have the correct autocomplete value from the HTML list of input purposes so browsers can fill it in.",
+      "how": ["code", "forms"],
+      "pass": "Fields about the user carry the matching autocomplete token, for example autocomplete=\"email\" on the email field.",
+      "fail": "Missing autocomplete on personal data fields, wrong tokens (such as \"name\" on an email field), or autocomplete=\"off\" on the user's own details.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "1.3.6",
+      "check": "Check that the purpose of controls, icons and regions can be identified in code, for example by landmarks, autocomplete values or other markup that tools can use to adapt or replace them with familiar symbols.",
+      "how": ["code"],
+      "pass": "Page regions use landmarks, user fields use autocomplete, and common icons and controls have their purpose exposed in markup.",
+      "fail": "No landmarks, or icons and regions whose purpose is only shown visually with no markup that tools could use.",
+      "inventory": ["landmarks", "controls", "forms"]
+    },
+    {
+      "id": "1.4.1",
+      "check": "Look for information shown by colour alone: links in text, required or invalid fields, chart series, status indicators, selected items. Another visual cue such as text, an icon, a pattern or underline must also be present.",
+      "how": ["visual", "settings", "contrast"],
+      "pass": "Everything shown by colour is also shown another way, for example underlined links, error icons and labelled chart lines.",
+      "fail": "Links within text distinguished only by colour (without 3:1 contrast to the text and an extra cue on focus or hover), errors shown only by a red border, or a chart that needs colour to match its legend.",
+      "inventory": ["colour", "links", "forms"]
+    },
+    {
+      "id": "1.4.2",
+      "check": "Load each page and listen. If audio plays automatically for more than 3 seconds, there must be a way to pause or stop it, or to set its volume separately from the system volume.",
+      "how": ["media", "timing"],
+      "pass": "No audio starts by itself, or audio that does start can be paused, stopped or turned down with a control near the start of the page.",
+      "fail": "Background music or a video with sound that starts on load and cannot be stopped, or the stop control is hard to reach while the audio masks a screen reader.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.4.3",
+      "check": "Measure the contrast of text and images of text against their background. Normal text needs at least 4.5:1 and large text (at least 18 point, or 14 point bold) at least 3:1. Text on disabled controls, pure decoration, invisible text, text within a photo with other significant content, and logos are exempt.",
+      "how": ["contrast", "visual"],
+      "pass": "All text meets the ratio, including placeholder text, text on hover and focus, and text over images or gradients at their weakest point.",
+      "fail": "Light grey body text on white, white text over a light part of a hero image, or pale placeholder text used as the only label.",
+      "inventory": ["colour"]
+    },
+    {
+      "id": "1.4.4",
+      "check": "Zoom the browser to 200% and also try text-only zoom or a larger default font size. Text must resize up to 200% without assistive technology and without losing content or functions. Captions and images of text are exempt.",
+      "how": ["zoom", "visual"],
+      "pass": "At 200% all text is larger and readable, nothing is cut off or overlapping, and all controls still work.",
+      "fail": "Text in fixed-height boxes that gets clipped, overlapping text, font sizes set so they do not scale, or a menu that becomes unusable at 200%.",
+      "inventory": []
+    },
+    {
+      "id": "1.4.5",
+      "check": "Look for images that contain text, such as banners, buttons or quotes. If the same visual result can be achieved with real text styled by CSS, real text must be used. Logos and cases where the particular look is essential, or the image can be customised by the user, are exempt.",
+      "how": ["visual", "code"],
+      "pass": "Text is real text everywhere, except logos and images where the exact appearance is essential.",
+      "fail": "Headings, navigation buttons or promotional text supplied as images when styled text would work.",
+      "inventory": ["images"]
+    },
+    {
+      "id": "1.4.6",
+      "check": "Measure the contrast of text and images of text. Normal text needs at least 7:1 and large text at least 4.5:1. The same exceptions as 1.4.3 apply: incidental text and logos.",
+      "how": ["contrast", "visual"],
+      "pass": "All text and images of text meet 7:1, or 4.5:1 for large text.",
+      "fail": "Body text at 5:1, which passes AA but not this enhanced level, or secondary text in mid grey.",
+      "inventory": ["colour"]
+    },
+    {
+      "id": "1.4.7",
+      "check": "For prerecorded audio-only content that is mainly speech, check background sounds. There must be none, or they can be turned off, or they are at least 20 decibels quieter than the speech (apart from occasional sounds of a second or two). Audio CAPTCHAs, audio logos and music such as singing are exempt.",
+      "how": ["media"],
+      "pass": "Speech is clear with no background sound, or background sound is much quieter or can be switched off.",
+      "fail": "A podcast or narration with background music loud enough to make speech hard to follow and no way to turn it off.",
+      "inventory": ["media"]
+    },
+    {
+      "id": "1.4.8",
+      "check": "For blocks of text, check that users can choose text and background colours, lines are no wider than 80 characters (40 for Chinese, Japanese or Korean), text is not justified, line spacing is at least 1.5 within paragraphs with larger paragraph spacing, and text resizes to 200% without horizontal scrolling in a full-screen window.",
+      "how": ["visual", "zoom", "settings"],
+      "pass": "Long text meets all five conditions, either by default or through a mechanism on the page or in the browser.",
+      "fail": "Justified paragraphs, very long lines on wide screens, tight line spacing, colours that override user settings, or horizontal scrolling at 200%.",
+      "inventory": []
+    },
+    {
+      "id": "1.4.9",
+      "check": "Look for images of text. They may only be used for pure decoration or where the particular presentation is essential, such as logos.",
+      "how": ["visual", "code"],
+      "pass": "No images of text apart from logos and purely decorative uses.",
+      "fail": "Any image of text used for content, even if it can be customised, such as quotes, headings or infographic labels.",
+      "inventory": ["images"]
+    },
+    {
+      "id": "1.4.10",
+      "check": "Set the window to 1280 CSS pixels wide and zoom to 400% (or use a 320 pixel wide viewport). Content must reflow into one column without loss of content or functions and without scrolling in two directions. Content that needs a two-dimensional layout, such as maps, diagrams, video, games, data tables and toolbars, is exempt.",
+      "how": ["zoom", "viewport", "visual"],
+      "pass": "At 400% text reads with vertical scrolling only, all content and functions remain available, and only exempt parts scroll sideways.",
+      "fail": "Paragraphs that need horizontal scrolling to read each line, a fixed header that covers most of the screen, cut-off content, or menus that cannot be opened.",
+      "inventory": ["tables"]
+    },
+    {
+      "id": "1.4.11",
+      "check": "Measure the contrast of visual information needed to identify controls and their states (borders of fields, checkboxes, focus indicators, toggle states) and of graphics needed to understand content (icons, chart lines). They need at least 3:1 against adjacent colours. Inactive controls, unstyled browser defaults and graphics whose exact look is essential are exempt.",
+      "how": ["contrast", "visual"],
+      "pass": "Field borders, icons, control states and key parts of charts all reach 3:1 against what is next to them.",
+      "fail": "Pale grey input borders on white, a checked state shown by a slight colour shift, low contrast icons, or chart lines that are hard to tell from the background.",
+      "inventory": ["colour", "controls", "forms"]
+    },
+    {
+      "id": "1.4.12",
+      "check": "Apply text spacing overrides (line height 1.5 times the font size, paragraph spacing 2 times, letter spacing 0.12 times, word spacing 0.16 times) with a bookmarklet or user style sheet. No content or function may be lost.",
+      "how": ["visual", "code"],
+      "pass": "With the extra spacing all text remains visible and readable, and nothing overlaps or is cut off.",
+      "fail": "Text clipped in buttons, cards or fixed-height boxes, overlapping text, or labels hidden behind other elements after spacing is increased.",
+      "inventory": ["controls"]
+    },
+    {
+      "id": "1.4.13",
+      "check": "Trigger every tooltip, popover and submenu that appears on hover or focus. It must be dismissible without moving the pointer or focus (for example with Escape), stay visible while the pointer moves over it, and stay until dismissed, the trigger loses hover or focus, or it is no longer valid. Browser-controlled content such as the title attribute is exempt.",
+      "how": ["pointer", "keyboard", "visual"],
+      "pass": "Hover and focus content can be closed with Escape, can be hovered over without disappearing, and does not vanish on a timer.",
+      "fail": "A tooltip that disappears when the pointer moves onto it, a popover that covers content and cannot be dismissed without moving focus, or content that closes after a few seconds.",
+      "inventory": ["hover", "dynamic"]
+    },
+    {
+      "id": "2.1.1",
+      "check": "Put the mouse aside and use only the keyboard (Tab, Shift+Tab, Enter, Space, arrow keys, Escape). Every function must be operable by keyboard without timing requirements for individual keystrokes. Only functions that depend on the path of movement, such as freehand drawing, are exempt.",
+      "how": ["keyboard", "code"],
+      "pass": "All links, controls, menus, dialogs, sliders and custom widgets can be reached and used with the keyboard.",
+      "fail": "Clickable divs that cannot be focused, menus that only open on mouse hover, drag-only reordering with no keyboard option, or a custom control that ignores Enter and Space.",
+      "inventory": ["controls", "dynamic", "focus-order"]
+    },
+    {
+      "id": "2.1.2",
+      "check": "Tab through the whole page, including embedded media players, iframes, widgets and dialogs. Focus must never get stuck; if leaving needs more than standard keys, the user must be told how.",
+      "how": ["keyboard"],
+      "pass": "Focus can always move into and out of every component with standard keys, or clear instructions are given.",
+      "fail": "A video player, map, rich text editor or third-party widget where Tab cycles inside forever with no way out.",
+      "inventory": ["dynamic", "media", "focus-order"]
+    },
+    {
+      "id": "2.1.3",
+      "check": "Use only the keyboard. Every function must be operable by keyboard, with no exceptions, including functions that would normally depend on the path of movement.",
+      "how": ["keyboard"],
+      "pass": "Every function, including drawing or path-based actions, has a keyboard way to do it.",
+      "fail": "Any function that needs a mouse or touch, such as a signature pad or freehand drawing tool with no keyboard alternative.",
+      "inventory": ["controls", "dynamic", "pointer"]
+    },
+    {
+      "id": "2.1.4",
+      "check": "Find keyboard shortcuts that use only a letter, number, punctuation or symbol key. Each must be possible to turn off, to remap to include a modifier key such as Ctrl or Alt, or be active only when its component has focus.",
+      "how": ["keyboard", "code", "screen-reader"],
+      "pass": "There are no single-character shortcuts, or they can be turned off or remapped, or only work when the related component has focus.",
+      "fail": "Pressing \"s\" or \"/\" anywhere triggers an action, which speech input users and screen reader users can set off by accident, with no way to disable it.",
+      "inventory": []
+    },
+    {
+      "id": "2.2.1",
+      "check": "Find time limits, such as session timeouts, timed forms or auto-advancing content. Users must be able to turn the limit off, adjust it to at least ten times the default, or be warned before it expires and extend it with a simple action (at least 20 seconds to respond, at least ten times). Real-time events, essential limits and limits over 20 hours are exempt.",
+      "how": ["timing", "forms"],
+      "pass": "There are no time limits, or a warning appears with enough time to extend the session by a simple action, or the limit can be turned off or lengthened.",
+      "fail": "A session that expires and loses form data with no warning, or a warning that gives too little time and no simple way to extend.",
+      "inventory": ["timing"]
+    },
+    {
+      "id": "2.2.2",
+      "check": "Find content that moves, blinks, scrolls or updates automatically, such as carousels, tickers, animations and live feeds. If it starts automatically, lasts more than 5 seconds and is shown alongside other content, users must be able to pause, stop or hide it (or control update frequency for auto-updating content), unless it is essential.",
+      "how": ["visual", "timing", "keyboard"],
+      "pass": "Carousels, animations and tickers have a visible, keyboard-operable pause or stop control, or stop by themselves within 5 seconds.",
+      "fail": "An auto-rotating carousel with no pause button, a looping animated background, or a news ticker that cannot be stopped.",
+      "inventory": ["timing", "dynamic", "media"]
+    },
+    {
+      "id": "2.2.3",
+      "check": "Check whether timing is an essential part of any event or activity. Apart from non-interactive synchronised media and real-time events, there must be no time limits at all.",
+      "how": ["timing", "forms"],
+      "pass": "No process or content imposes a time limit, apart from real-time events and non-interactive media.",
+      "fail": "A session timeout, timed quiz or reservation hold that expires, even if it can be extended.",
+      "inventory": ["timing"]
+    },
+    {
+      "id": "2.2.4",
+      "check": "Look for interruptions such as pop-ups, chat prompts, notifications and automatic updates. Users must be able to postpone or turn them off, except emergency messages.",
+      "how": ["timing", "visual", "settings"],
+      "pass": "Non-emergency interruptions can be turned off or postponed, for example in a settings panel.",
+      "fail": "Newsletter pop-ups, chat invitations or auto-refreshing content that interrupt the user with no way to suppress them.",
+      "inventory": ["dynamic", "timing"]
+    },
+    {
+      "id": "2.2.5",
+      "check": "Let an authenticated session expire during a task, then sign in again. The user must be able to continue without losing data entered before the session ended.",
+      "how": ["timing", "forms"],
+      "pass": "After signing in again the user returns to the same step with their data kept.",
+      "fail": "Re-authentication returns the user to the start, or a half-completed form is cleared.",
+      "inventory": ["timing", "forms"]
+    },
+    {
+      "id": "2.2.6",
+      "check": "Where inactivity can cause data loss, users must be told how long they can be inactive before it happens, unless the data is kept for more than 20 hours.",
+      "how": ["content", "timing"],
+      "pass": "The page states the inactivity limit at the start of the process, or data is preserved for more than 20 hours.",
+      "fail": "A form that clears after 15 minutes of inactivity without telling the user about the limit beforehand.",
+      "inventory": ["timing", "forms"]
+    },
+    {
+      "id": "2.3.1",
+      "check": "Look for flashing content, such as video, animation or effects. Nothing may flash more than three times in any one second, unless the flashes are below the general flash and red flash thresholds (small, low-contrast or not saturated red). Use a flash analysis tool if unsure.",
+      "how": ["visual", "media"],
+      "pass": "No content flashes more than three times per second, or the flashing area is small enough to be below the thresholds.",
+      "fail": "A video, banner or animation with strobe effects or rapid red flashes covering a large part of the screen.",
+      "inventory": ["media", "timing"]
+    },
+    {
+      "id": "2.3.2",
+      "check": "Look for flashing content. Nothing may flash more than three times in any one second period, with no exception for small or low-contrast flashes.",
+      "how": ["visual", "media"],
+      "pass": "No content flashes more than three times in any second, whatever its size.",
+      "fail": "Any element, even a small one, that flashes more than three times per second.",
+      "inventory": ["media", "timing"]
+    },
+    {
+      "id": "2.3.3",
+      "check": "Look for motion animation triggered by interaction, such as parallax scrolling, zooming transitions or elements sliding in on scroll. Users must be able to turn it off unless the animation is essential. Turn on the reduced motion setting and see whether the site responds.",
+      "how": ["settings", "visual", "pointer"],
+      "pass": "Non-essential motion stops with the reduced motion setting or through a control on the site.",
+      "fail": "Parallax effects, large scaling or spinning transitions on scroll or click that continue with reduced motion turned on and cannot be disabled.",
+      "inventory": ["dynamic"]
+    },
+    {
+      "id": "2.4.1",
+      "check": "Check for a way to skip blocks of content repeated on many pages, such as the header and navigation. This can be a skip link, landmarks or a proper heading structure.",
+      "how": ["keyboard", "screen-reader", "code"],
+      "pass": "A skip link is the first focusable item, becomes visible on focus and moves focus to the main content, or landmarks and headings let users jump past repeated blocks.",
+      "fail": "No skip link, landmarks or headings, or a skip link that is broken, points to a missing target or does not move keyboard focus.",
+      "inventory": ["landmarks", "headings", "focus-order"]
+    },
+    {
+      "id": "2.4.2",
+      "check": "Read the page title in the browser tab or with a screen reader. It must describe the topic or purpose of the page.",
+      "how": ["content", "screen-reader", "code"],
+      "pass": "Each page has a unique, descriptive title, for example \"Contact us - Example Ltd\", that changes with the page in single page apps.",
+      "fail": "Missing titles, the same title on every page, titles like \"Untitled\" or \"Home\" on inner pages, or a title that does not update after navigation in an app.",
+      "inventory": []
+    },
+    {
+      "id": "2.4.3",
+      "check": "Tab through the page and compare the focus order with the visual layout and the meaning of the content. The order must preserve meaning and operability, including when dialogs and menus open and close.",
+      "how": ["keyboard", "visual"],
+      "pass": "Focus moves in a logical order, moves into dialogs when they open and returns to the trigger when they close.",
+      "fail": "Positive tabindex values that make focus jump around, focus that stays behind an open dialog, hidden items that receive focus, or focus lost to the top of the page after an action.",
+      "inventory": ["focus-order", "dynamic"]
+    },
+    {
+      "id": "2.4.4",
+      "check": "Read each link's text, together with its programmatically determined context (sentence, paragraph, list item, table cell or heading). The purpose of each link must be clear, except where it would be ambiguous to everyone.",
+      "how": ["content", "screen-reader", "code"],
+      "pass": "Each link's purpose is clear from its text or its surrounding context, and identical links that go to different places are distinguished.",
+      "fail": "Several \"Read more\" or \"Click here\" links with no context that tells them apart, or icon links with no accessible name.",
+      "inventory": ["links"]
+    },
+    {
+      "id": "2.4.5",
+      "check": "Check that there is more than one way to find each page within the site, such as navigation, search, a site map, or links between related pages. Pages that are a step in a process or the result of one are exempt.",
+      "how": ["content", "visual"],
+      "pass": "Pages can be reached in at least two ways, for example through the main menu and a search function or site map.",
+      "fail": "Pages reachable only through one navigation path, with no search, site map or other links to them.",
+      "inventory": ["links", "landmarks"]
+    },
+    {
+      "id": "2.4.6",
+      "check": "Read headings and form labels. Where present, they must describe the topic or purpose of what follows. The criterion does not require headings or labels, only that existing ones are descriptive.",
+      "how": ["content", "screen-reader"],
+      "pass": "Headings clearly describe their sections and labels tell users what to enter.",
+      "fail": "Vague headings such as \"More\" or \"Section 2\", duplicate labels like \"Name\" for different fields, or labels that do not match what the field expects.",
+      "inventory": ["headings", "forms"]
+    },
+    {
+      "id": "2.4.7",
+      "check": "Tab through every interactive element and watch for a visible focus indicator on each one.",
+      "how": ["keyboard", "visual"],
+      "pass": "Every focusable element shows a clearly visible focus indicator whenever it receives keyboard focus.",
+      "fail": "outline: none with no replacement, an indicator too faint to see, or focus that becomes invisible on some backgrounds or components.",
+      "inventory": ["focus-order", "controls"]
+    },
+    {
+      "id": "2.4.8",
+      "check": "Check that users can tell where they are within the site, for example through breadcrumbs, a highlighted current item in the navigation, or a site map.",
+      "how": ["visual", "screen-reader", "code"],
+      "pass": "The current location is shown visually and in code, such as breadcrumbs or aria-current on the active navigation item.",
+      "fail": "No indication of the current page or section anywhere, or the current item is only shown by colour and not exposed to screen readers.",
+      "inventory": ["links", "landmarks"]
+    },
+    {
+      "id": "2.4.9",
+      "check": "Read each link's text on its own, out of context. Its purpose must be clear from the link text alone (which includes its accessible name), except where it would be ambiguous to everyone.",
+      "how": ["content", "screen-reader"],
+      "pass": "Every link makes sense in a list of links read out of context.",
+      "fail": "Links such as \"Read more\", \"Here\" or \"Download\" that rely on surrounding text to make sense.",
+      "inventory": ["links"]
+    },
+    {
+      "id": "2.4.10",
+      "check": "Look at longer content. It should be divided into sections with headings that organise it. The criterion covers sections within the text, not interface controls.",
+      "how": ["visual", "code", "content"],
+      "pass": "Long content is divided into sections, each introduced by a heading marked up as such.",
+      "fail": "Long pages of text with no headings, or sections separated only by spacing or bold text.",
+      "inventory": ["headings"]
+    },
+    {
+      "id": "2.4.11",
+      "check": "Tab through the page and check that each focused element is at least partly visible and not entirely covered by content the author created, such as sticky headers or footers, cookie banners or chat widgets. Content the user opened themselves and can move or dismiss is not counted.",
+      "how": ["keyboard", "visual", "zoom"],
+      "pass": "No focused element is completely hidden by sticky or overlaying content; partly covered is allowed at this level.",
+      "fail": "A sticky footer, cookie banner or fixed header that completely covers the element receiving focus as the user tabs down the page.",
+      "inventory": ["focus-order", "dynamic"]
+    },
+    {
+      "id": "2.4.12",
+      "check": "Tab through the page and check that no part of the focused element is hidden by author-created content such as sticky headers, footers or overlays.",
+      "how": ["keyboard", "visual", "zoom"],
+      "pass": "Every focused element is fully visible when it receives focus.",
+      "fail": "A sticky header or banner that covers any part of a focused element, even if most of it is still visible.",
+      "inventory": ["focus-order", "dynamic"]
+    },
+    {
+      "id": "2.4.13",
+      "check": "Inspect the focus indicator of each component. It must be at least as large as a 2 CSS pixel thick outline around the unfocused component and have at least 3:1 contrast between the same pixels in focused and unfocused states. Browser-default indicators that the author has not changed are exempt.",
+      "how": ["keyboard", "contrast", "visual"],
+      "pass": "Focus indicators are thick enough and change colour clearly, for example a solid 2 pixel outline with 3:1 contrast against the unfocused state.",
+      "fail": "A thin 1 pixel outline, a subtle background colour change, or an underline that covers only a small area.",
+      "inventory": ["focus-order", "controls"]
+    },
+    {
+      "id": "2.5.1",
+      "check": "Find functions that use multipoint gestures (pinch, two-finger swipe) or path-based gestures (swipe, drawing a shape). Each must also work with a single pointer without a path, such as a tap or click on a button, unless the gesture is essential.",
+      "how": ["pointer", "visual"],
+      "pass": "Maps have zoom buttons, carousels have next and previous buttons, and any swipe action has a single-tap alternative.",
+      "fail": "A carousel or slider that can only be moved by swiping, or a map that zooms only by pinching.",
+      "inventory": ["pointer", "dynamic"]
+    },
+    {
+      "id": "2.5.2",
+      "check": "For single-pointer actions, check that the function does not run on the down event, or that it can be aborted or undone, or the up event reverses it, unless completing on down is essential (such as a piano key). Press a control, then move away before releasing.",
+      "how": ["pointer", "code"],
+      "pass": "Actions run when the pointer is released, and moving off the control before releasing cancels them.",
+      "fail": "Buttons that act on mousedown or touchstart, so an accidental touch cannot be cancelled.",
+      "inventory": ["controls", "pointer"]
+    },
+    {
+      "id": "2.5.3",
+      "check": "Compare the visible label of each control with its accessible name. The accessible name must contain the visible text, ideally starting with it, so speech input users can say what they see.",
+      "how": ["code", "screen-reader"],
+      "pass": "Accessible names include the visible label text, for example a button labelled \"Search\" has the name \"Search\" or \"Search the site\".",
+      "fail": "A button showing \"Send\" with aria-label \"Submit form\", or a link showing \"Read more\" named \"Article details\".",
+      "inventory": ["controls", "links", "forms"]
+    },
+    {
+      "id": "2.5.4",
+      "check": "Find functions operated by moving the device or by user movement, such as shaking to undo or tilting to scroll. Each must also be possible through normal controls, and the motion response must be possible to turn off, unless the motion is supported through an accessibility interface or is essential.",
+      "how": ["pointer", "settings"],
+      "pass": "Motion-triggered functions have an on-screen alternative and the motion response can be disabled.",
+      "fail": "Shake to undo or tilt to navigate with no button alternative and no setting to turn it off.",
+      "inventory": ["pointer"]
+    },
+    {
+      "id": "2.5.5",
+      "check": "Measure pointer targets. They must be at least 44 by 44 CSS pixels, unless an equivalent control of that size is available, the target is inline in a sentence or block of text, its size is set by the browser, or the size is essential.",
+      "how": ["visual", "code", "pointer"],
+      "pass": "All targets, other than the exceptions, are at least 44 by 44 CSS pixels.",
+      "fail": "Small icon buttons, close buttons or pagination links under 44 by 44 pixels with no larger alternative.",
+      "inventory": ["pointer", "controls"]
+    },
+    {
+      "id": "2.5.6",
+      "check": "Switch between input methods, such as touch, mouse, keyboard and stylus, on the same device. The content must not restrict use of any available input method, unless that is essential, needed for security, or required to respect user settings.",
+      "how": ["pointer", "keyboard"],
+      "pass": "The site works with any input method available on the device, and switching between them mid-task works.",
+      "fail": "Touch input disabled when a keyboard or mouse is detected, or a site that ignores the mouse on a touch-screen laptop.",
+      "inventory": []
+    },
+    {
+      "id": "2.5.7",
+      "check": "Find functions that use dragging, such as sliders, sortable lists, maps or file upload areas. Each must also be possible with a single pointer without dragging, such as clicking or tapping, unless dragging is essential or the browser controls it. Keyboard support alone does not satisfy this criterion.",
+      "how": ["pointer", "visual"],
+      "pass": "Every drag action has a click or tap alternative, such as arrow buttons for sliders or move up and down buttons in lists.",
+      "fail": "A sortable list or kanban board that only works by dragging, or a slider with no way to set a value by tapping.",
+      "inventory": ["pointer", "dynamic"]
+    },
+    {
+      "id": "2.5.8",
+      "check": "Measure pointer targets. They must be at least 24 by 24 CSS pixels, or be spaced so that a 24 pixel circle centred on each does not overlap another target or its circle. Equivalent controls elsewhere on the page that meet the size, links inside text, browser-controlled targets and essential sizes are also exempt.",
+      "how": ["visual", "code", "pointer"],
+      "pass": "Targets are at least 24 by 24 CSS pixels or have enough space around them, or fall under an exception.",
+      "fail": "Tightly packed small icons, close buttons or rating stars under 24 pixels with no spacing, so a touch can easily hit the wrong one.",
+      "inventory": ["pointer", "controls"]
+    },
+    {
+      "id": "3.1.1",
+      "check": "Check that the main language of each page is set in code, usually the lang attribute on the html element, and that it is correct.",
+      "how": ["code", "screen-reader"],
+      "pass": "The html element has a valid lang value matching the main language, for example lang=\"en-GB\".",
+      "fail": "No lang attribute, an invalid code, or the wrong language, such as lang=\"en\" on a Portuguese page, which makes screen readers mispronounce the text.",
+      "inventory": ["language"]
+    },
+    {
+      "id": "3.1.2",
+      "check": "Find passages or phrases in a language other than the main language. Each must be marked with the correct lang attribute. Proper names, technical terms, words of indeterminate language and words that have become part of the surrounding language are exempt.",
+      "how": ["code", "screen-reader", "content"],
+      "pass": "Quotes, passages and language switcher links in other languages carry the correct lang attribute.",
+      "fail": "A French quotation or a list of language names such as \"Deutsch\" and \"Español\" without lang attributes, so a screen reader reads them with the wrong pronunciation.",
+      "inventory": ["language", "links"]
+    },
+    {
+      "id": "3.1.3",
+      "check": "Read the content for idioms, jargon and words used in an unusual or restricted way. A mechanism to find their specific definitions must be available, such as a glossary, inline definitions or links.",
+      "how": ["content"],
+      "pass": "Unusual words and jargon are defined in the text, in a glossary or through linked definitions.",
+      "fail": "Technical or legal terms and idioms used without any way to find out what they mean.",
+      "inventory": []
+    },
+    {
+      "id": "3.1.4",
+      "check": "Find abbreviations and acronyms. A way to find the expanded form or meaning must be available, such as spelling it out on first use, an abbr element, or a glossary.",
+      "how": ["content", "code"],
+      "pass": "Abbreviations are expanded on first use, marked up, or listed in a glossary.",
+      "fail": "Acronyms used with no expansion anywhere, so users must guess what they stand for.",
+      "inventory": []
+    },
+    {
+      "id": "3.1.5",
+      "check": "Read the content and judge its reading level. If text needs reading ability beyond lower secondary education (after removing proper names and titles), supplemental content or a simpler version must be available, such as a summary, illustrations or an easy read version.",
+      "how": ["content"],
+      "pass": "Text is written in plain language, or complex text has a summary, simpler version or visual aids.",
+      "fail": "Dense, complex text such as policies or instructions with no simpler alternative or summary.",
+      "inventory": ["documents"]
+    },
+    {
+      "id": "3.1.6",
+      "check": "Find words whose meaning is ambiguous without knowing how they are pronounced, such as heteronyms or names in some languages. A way to find the pronunciation must be provided.",
+      "how": ["content"],
+      "pass": "Words that need it have pronunciation given inline, through a glossary, audio or ruby annotation.",
+      "fail": "Words whose meaning depends on pronunciation, with no way for the reader to find out how to say them.",
+      "inventory": ["language"]
+    },
+    {
+      "id": "3.2.1",
+      "check": "Tab to every focusable element. Receiving focus must not cause a change of context, such as opening a new window, submitting a form, moving focus elsewhere or significantly changing the page.",
+      "how": ["keyboard", "screen-reader"],
+      "pass": "Moving focus onto any element does not trigger navigation, pop-ups, form submission or a focus jump.",
+      "fail": "A field that opens a dialog when focused, a link that navigates on focus, or a menu item that moves focus elsewhere when tabbed to.",
+      "inventory": ["focus-order", "controls", "forms"]
+    },
+    {
+      "id": "3.2.2",
+      "check": "Change the setting of each form control (select an option, tick a box, type in a field). This must not cause a change of context unless the user has been told about it beforehand.",
+      "how": ["forms", "keyboard", "screen-reader"],
+      "pass": "Changing a control only changes its value; actions happen on a button, or the behaviour is explained before the control.",
+      "fail": "A select menu that navigates to another page as soon as an option is chosen, or a form that submits automatically when a radio button is selected, with no warning.",
+      "inventory": ["forms", "controls"]
+    },
+    {
+      "id": "3.2.3",
+      "check": "Compare navigation repeated across pages, such as the main menu, footer links and search. It must appear in the same relative order each time, unless the user changes it.",
+      "how": ["visual", "content"],
+      "pass": "Repeated navigation keeps the same order across pages, even if items are added or removed.",
+      "fail": "Menu items in a different order on different pages, or a search box that moves to another part of the page.",
+      "inventory": ["landmarks", "links"]
+    },
+    {
+      "id": "3.2.4",
+      "check": "Compare components that have the same function across pages, such as search buttons, icons and download links. They must be identified consistently, with the same labels, names and text alternatives.",
+      "how": ["visual", "code", "screen-reader"],
+      "pass": "The same function uses the same label and icon everywhere, for example \"Search\" on every page.",
+      "fail": "The same button labelled \"Search\" on one page and \"Find\" on another, or a print icon with different alt text on different pages.",
+      "inventory": ["controls", "images", "links"]
+    },
+    {
+      "id": "3.2.5",
+      "check": "Check that changes of context happen only when the user asks for them, or that there is a way to turn automatic changes off. This includes automatic redirects, new windows and content updates that change the context.",
+      "how": ["keyboard", "forms", "timing"],
+      "pass": "New windows, redirects and other context changes happen only after a clear user action, or can be turned off.",
+      "fail": "Pages that refresh or redirect automatically after a delay, links that open new windows with no warning, or pop-up windows opened on page load.",
+      "inventory": ["links", "dynamic"]
+    },
+    {
+      "id": "3.2.6",
+      "check": "If help is repeated on several pages (contact details, a contact form, a chat, a self-help or FAQ link), check that it appears in the same order relative to other page content on each page, unless the user changes it. The criterion does not require help to be provided.",
+      "how": ["visual", "content"],
+      "pass": "Help mechanisms that appear on several pages are always in the same relative position, such as the header or footer.",
+      "fail": "A contact link in the header on some pages and in the footer on others, or a chat button that moves between pages.",
+      "inventory": ["links", "landmarks"]
+    },
+    {
+      "id": "3.3.1",
+      "check": "Submit forms with missing and invalid data. When an input error is detected automatically, the field in error must be identified and the error described to the user in text.",
+      "how": ["forms", "screen-reader", "visual"],
+      "pass": "Errors are described in text, linked to the fields concerned, and announced or easy to find for screen reader users.",
+      "fail": "Errors shown only by a red border or icon, a general \"There was an error\" with no indication of which field, or messages not exposed to screen readers.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "3.3.2",
+      "check": "Check that every form field that needs user input has a visible label or instructions, including required fields and expected formats.",
+      "how": ["visual", "forms", "code"],
+      "pass": "Each field has a clear visible label, required fields are marked, and expected formats are explained before input.",
+      "fail": "Placeholder text used as the only label, required fields not indicated, or date fields with no format information.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "3.3.3",
+      "check": "Submit forms with errors. Where an error is detected and a suggestion for correcting it is known, the suggestion must be given to the user, unless it would harm security or the purpose of the content.",
+      "how": ["forms", "content"],
+      "pass": "Error messages say how to fix the problem, for example \"Enter a date in the format DD/MM/YYYY\".",
+      "fail": "Messages like \"Invalid input\" with no hint of the expected value or format.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "3.3.4",
+      "check": "For pages that cause legal commitments or financial transactions, change or delete user data, or submit test responses, check that submissions are reversible, or checked for errors with a chance to correct them, or confirmed by the user before they are final.",
+      "how": ["forms", "content"],
+      "pass": "There is a review step before final submission, a confirmation for deletions, or a way to cancel or undo.",
+      "fail": "A purchase or account deletion completed on a single click with no review, confirmation or way to reverse it.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "3.3.5",
+      "check": "Check that context-sensitive help is available for forms and complex tasks, such as instructions, examples or help links next to the relevant fields.",
+      "how": ["content", "forms"],
+      "pass": "Fields and steps that may cause difficulty have help text, examples or linked help nearby.",
+      "fail": "Complex forms with no instructions, examples or help beyond the field labels.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "3.3.6",
+      "check": "For every form that submits information, check that submissions are reversible, checked for errors with a chance to correct them, or confirmed by the user before they are final.",
+      "how": ["forms", "content"],
+      "pass": "All forms offer a review step, confirmation, or a way to cancel or change the submission afterwards.",
+      "fail": "Any form, such as a contact or comment form, that submits immediately with no chance to check, correct or reverse it.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "3.3.7",
+      "check": "Go through multi-step processes such as checkout or applications. Information the user has already entered or been given in the same process must be filled in automatically or available to select, unless re-entering it is essential, needed for security, or the earlier information is no longer valid.",
+      "how": ["forms"],
+      "pass": "Earlier answers are carried over, for example a \"same as delivery address\" option or pre-filled fields.",
+      "fail": "Asking for the same address, email or reference number again in a later step with no way to reuse the earlier entry.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "3.3.8",
+      "check": "Go through every sign-in and verification step. No step may require a cognitive function test, such as remembering a password, solving a puzzle or transcribing characters, unless there is an alternative, a mechanism to help (password managers and copy and paste allowed), or the test is recognising objects or personal content the user supplied.",
+      "how": ["forms", "code", "keyboard"],
+      "pass": "Password fields allow paste and autofill, one-time codes can be pasted, and other options such as email links or passkeys are offered where tests are used.",
+      "fail": "Paste blocked on password or code fields, split code inputs that defeat paste, or a text transcription CAPTCHA with no alternative.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "3.3.9",
+      "check": "Go through every sign-in and verification step. No step may require a cognitive function test unless there is an alternative or a mechanism to help. Unlike 3.3.8, recognising objects or the user's own images is not an exception.",
+      "how": ["forms", "code", "keyboard"],
+      "pass": "Authentication works without any memory, puzzle or recognition test, for example through password managers, passkeys or email links.",
+      "fail": "An image selection CAPTCHA (\"select all traffic lights\") or picking a previously chosen picture, with no alternative.",
+      "inventory": ["forms"]
+    },
+    {
+      "id": "4.1.1",
+      "check": "This criterion was removed in WCAG 2.2. For WCAG 2.0 and 2.1, the W3C errata say it is always satisfied for content written in HTML or XML, so there is nothing to check by hand. Problems it used to cover, such as duplicate IDs breaking label references, are tested under 1.3.1 and 4.1.2.",
+      "how": ["code"],
+      "pass": "Always satisfied for HTML and XML content; record it as passed or not applicable.",
+      "fail": "Not applicable: markup errors that affect users are reported under 1.3.1 or 4.1.2 instead.",
+      "inventory": []
+    },
+    {
+      "id": "4.1.2",
+      "check": "Inspect custom controls and widgets in the accessibility tree and test them with a screen reader. Each must expose its name and role, and any states, properties and values users can set, and changes must be announced.",
+      "how": ["code", "screen-reader", "keyboard"],
+      "pass": "Every control has a correct name and role, and states such as expanded, selected, checked or pressed update as the user interacts.",
+      "fail": "A div used as a button with no role, an accordion with no expanded state, a custom checkbox that does not report being checked, or an iframe with no title.",
+      "inventory": ["controls", "dynamic", "forms"]
+    },
+    {
+      "id": "4.1.3",
+      "check": "Trigger status messages, such as \"Added to basket\", search result counts, form success messages and loading notices. Each must be exposed through a role or property (such as a live region) so screen readers announce it without moving focus.",
+      "how": ["screen-reader", "code", "forms"],
+      "pass": "Status messages are announced by screen readers when they appear, without focus moving to them.",
+      "fail": "A \"Saved\" or \"3 results found\" message that appears visually but is not announced, or messages that steal focus when they do not need to.",
+      "inventory": ["dynamic", "forms"]
+    }
+  ]
+}

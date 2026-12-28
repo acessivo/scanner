@@ -36,7 +36,8 @@ one page per template, navigation and footer links, then random pages),
 scans it in headless Chromium with axe-core, on desktop and as a mobile
 phone by default, walks each page with the Tab key, checks reflow, zoom,
 text spacing, orientation, motion, titles, language and consistency across
-pages, and writes reports, screenshots and a log to a new folder.
+pages, and writes reports, manual audit guidelines, screenshots and a
+log to a new folder.
 
 What to scan:
   --urls-file <path>      Also scan the URLs in this file, one per line.
@@ -80,6 +81,8 @@ Output:
   --formats <list>        Comma separated: html, md, json, csv, sarif.
                           Default: all.
   --no-screenshots        Do not take page or element screenshots.
+  --no-manual             Do not write the manual audit guidelines (the
+                          manual folder).
   --json                  Print a summary as JSON on standard output, and
                           progress on standard error.
   --quiet                 Print only errors and the summary.

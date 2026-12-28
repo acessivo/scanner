@@ -33,6 +33,7 @@ import {
 import { keyboardWalk } from './checks/keyboard.js';
 import { contentChecks } from './checks/content.js';
 import type { PageFacts } from './checks/content.js';
+import { takeInventory } from './checks/inventory.js';
 import { desktopLayoutChecks, orientationCheck } from './checks/layout.js';
 import { criteriaInScope } from './data/wcag.js';
 import { runAxe } from './engines/axe.js';
@@ -510,6 +511,9 @@ export async function scanPageInState(
         facts = content.facts;
       }
     }
+    // The page inventory for the manual guidelines, on desktop.
+    const inventory =
+      state.name === 'desktop' ? await takeInventory(page).catch(() => undefined) : undefined;
     const wcag = issues.filter((i) => !i.bestPractice);
     return {
       result: {
@@ -521,6 +525,7 @@ export async function scanPageInState(
         ...(screenshot ? { screenshot } : {}),
         ...(covered ? { covered } : {}),
         ...(focusOrder ? { focusOrder } : {}),
+        ...(inventory ? { inventory } : {}),
         scannedAt,
         failures: wcag.filter((i) => i.outcome === 'fail').length,
         needsReview: wcag.filter((i) => i.outcome === 'needs-review').length,

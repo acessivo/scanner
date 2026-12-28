@@ -73,6 +73,10 @@ export {
 export type { PageIssue } from './engines/axe-results.js';
 
 export { REPORT_FORMATS, REPORT_FILES, renderJson, renderReports } from './reports/render.js';
+export { renderManual, pageSlug } from './reports/manual.js';
+export type { ManualFile } from './reports/manual.js';
+export { manualData, manualCheck } from './data/manual.js';
+export type { ManualCheck, ManualData, ManualInventory, ManualMethod } from './data/manual.js';
 export type { RenderedReport, ReportFormat } from './reports/render.js';
 export { renderHtml } from './reports/html.js';
 export { renderMarkdown } from './reports/markdown.js';

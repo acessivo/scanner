@@ -12,7 +12,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.11';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.12';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -240,6 +240,81 @@ export interface FocusOrder {
   sequence: { selector: string; label: string; excluded?: boolean }[];
 }
 
+/** The kinds of things the page inventory lists (SCANNER.md section 8). */
+export const INVENTORY_KINDS = [
+  'images',
+  'media',
+  'headings',
+  'landmarks',
+  'links',
+  'controls',
+  'forms',
+  'dynamic',
+  'pointer',
+  'timing',
+  'hover',
+  'documents',
+  'tables',
+  'language',
+] as const;
+export type InventoryKind = (typeof INVENTORY_KINDS)[number];
+
+/**
+ * What a page contains, for the manual guidelines: each list keeps the
+ * first items in document order (at most INVENTORY_MAX), and counts has
+ * how many were found. Names are a simplified accessible name.
+ */
+export interface PageInventory {
+  /** The lang attribute of the page, empty when missing. */
+  pageLang: string;
+  images: {
+    selector: string;
+    tag: string;
+    src?: string;
+    /** The alt attribute; null when missing. */
+    alt: string | null;
+    name: string;
+    /** Marked as decorative: alt="" or role presentation or none. */
+    decorative: boolean;
+    width: number;
+    height: number;
+    /** Inside a link or button, so its name names the control. */
+    inLink: boolean;
+  }[];
+  media: {
+    selector: string;
+    kind: 'video' | 'audio' | 'embedded player';
+    src?: string;
+    name: string;
+    autoplay: boolean;
+    controls: boolean;
+    muted: boolean;
+    tracks: { kind: string; lang?: string; label?: string }[];
+  }[];
+  headings: { selector: string; level: number; text: string }[];
+  landmarks: { selector: string; role: string; name: string }[];
+  links: { selector: string; name: string; href: string; newWindow: boolean }[];
+  controls: { selector: string; role: string; name: string; visibleText: string }[];
+  forms: {
+    selector: string;
+    type: string;
+    label: string;
+    hasLabelElement: boolean;
+    required: boolean;
+    autocomplete?: string;
+    instructions?: string;
+    placeholder?: string;
+  }[];
+  dynamic: { selector: string; kind: string; name: string; shown: boolean }[];
+  pointer: { selector: string; kind: string; name: string }[];
+  timing: { selector: string; kind: string; text: string }[];
+  hover: { selector: string; kind: string; text: string }[];
+  documents: { selector: string; name: string; href: string; type: string }[];
+  tables: { selector: string; caption: string; rows: number; headers: number; layout: boolean }[];
+  language: { selector: string; lang: string; text: string }[];
+  counts: Record<InventoryKind, number>;
+}
+
 /** The result of loading and checking a page in one state. */
 export interface PageStateResult {
   state: StateName;
@@ -257,6 +332,8 @@ export interface PageStateResult {
   covered?: CoveredMarker;
   /** The focus order from the keyboard walk, on desktop. */
   focusOrder?: FocusOrder;
+  /** What the page contains, for the manual guidelines, on desktop. */
+  inventory?: PageInventory;
   /** The URL after redirects. */
   finalUrl?: string;
   httpStatus?: number;
