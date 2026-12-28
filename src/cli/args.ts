@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import { CONSENT_MODES } from '../browser/consent.js';
 import { EXTRA_STATES, isExtraState } from '../browser/states.js';
 import type { ExtraState } from '../browser/states.js';
+import { profile, profilesData } from '../data/profiles.js';
 import { isWcagLevel, isWcagVersion } from '../data/wcag.js';
 import type { WcagLevel, WcagVersion } from '../data/wcag.js';
 import { UsageError } from '../errors.js';
@@ -24,8 +25,12 @@ export interface ScanCommand {
   ignoreRobots: boolean;
   yes: boolean;
   seed?: number;
-  wcagVersion: WcagVersion;
-  level: WcagLevel;
+  /** Profiles asked for with --profile; absent for the default. */
+  profiles?: string[];
+  /** Asked for with --wcag; absent for the default. */
+  wcagVersion?: WcagVersion;
+  /** Asked for with --level; absent for the default. */
+  level?: WcagLevel;
   bestPractices: boolean;
   out?: string;
   outBase?: string;
@@ -68,15 +73,23 @@ export interface CompareCommand {
   json: boolean;
 }
 
+/** The profiles or standards command: lists them with their sources. */
+export interface ListCommand {
+  command: 'profiles' | 'standards';
+  json: boolean;
+}
+
 export type Command =
   | ScanCommand
   | CompareCommand
+  | ListCommand
   | { command: 'help'; topic?: string }
   | { command: 'version'; json: boolean };
 
 const SCAN_OPTIONS = {
-  wcag: { type: 'string', default: '2.2' },
-  level: { type: 'string', default: 'AA' },
+  profile: { type: 'string', multiple: true },
+  wcag: { type: 'string' },
+  level: { type: 'string' },
   'best-practices': { type: 'boolean', default: false },
   'urls-file': { type: 'string' },
   depth: { type: 'string' },
@@ -191,6 +204,22 @@ function parseCompare(args: string[]): Command {
   return { command: 'compare', baseline, current, json: v.json, ...(failOn ? { failOn } : {}) };
 }
 
+const LIST_OPTIONS = {
+  json: { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+} as const;
+
+function parseList(command: 'profiles' | 'standards', args: string[]): Command {
+  let parsed;
+  try {
+    parsed = parseArgs({ args, options: LIST_OPTIONS, allowPositionals: false, strict: true });
+  } catch (err) {
+    parseError(err);
+  }
+  if (parsed.values.help) return { command: 'help', topic: command };
+  return { command, json: parsed.values.json };
+}
+
 export async function parseCommand(argv: string[]): Promise<Command> {
   const [first, ...rest] = argv;
   if (first === undefined || first === '--help' || first === '-h' || first === 'help') {
@@ -200,6 +229,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     return { command: 'version', json: rest.includes('--json') };
   }
   if (first === 'compare') return parseCompare(rest);
+  if (first === 'profiles' || first === 'standards') return parseList(first, rest);
   if (first !== 'scan') {
     throw new UsageError(
       `Unknown command: ${first}. Run acessivo-scanner --help for the list of commands.`,
@@ -224,11 +254,28 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     throw new UsageError('Give at least one URL to scan, or a file of URLs with --urls-file.');
   }
 
-  if (!isWcagVersion(v.wcag)) {
+  if (v.wcag !== undefined && !isWcagVersion(v.wcag)) {
     throw new UsageError(`--wcag must be 2.0, 2.1 or 2.2, not "${v.wcag}".`);
   }
-  const level = v.level.toUpperCase();
-  if (!isWcagLevel(level)) throw new UsageError(`--level must be A, AA or AAA, not "${v.level}".`);
+  const level = v.level?.toUpperCase();
+  if (level !== undefined && !isWcagLevel(level)) {
+    throw new UsageError(`--level must be A, AA or AAA, not "${String(v.level)}".`);
+  }
+  let profiles: string[] | undefined;
+  if (v.profile !== undefined) {
+    profiles = v.profile
+      .flatMap((p) => p.split(','))
+      .map((p) => p.trim().toLowerCase())
+      .filter(Boolean);
+    const unknown = profiles.filter((p) => !profile(p));
+    if (unknown.length > 0 || profiles.length === 0) {
+      throw new UsageError(
+        `--profile takes a comma separated list of ${profilesData()
+          .profiles.map((p) => p.id)
+          .join(', ')}; unknown: ${unknown.join(', ') || 'none given'}.`,
+      );
+    }
+  }
 
   let formats: ReportFormat[] = [...REPORT_FORMATS];
   if (v.formats !== undefined) {
@@ -295,6 +342,9 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     );
   }
   const optional = {
+    profiles,
+    wcagVersion: v.wcag,
+    level,
     depth: wholeNumber('depth', v.depth, 0) ?? (listOnly ? 0 : undefined),
     maxPages: wholeNumber('max-pages', v['max-pages'], 1),
     seed,
@@ -327,8 +377,6 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     sitemaps: v.sitemap ?? [],
     ignoreRobots: v['ignore-robots'],
     yes: v.yes,
-    wcagVersion: v.wcag,
-    level,
     bestPractices: v['best-practices'],
     formats,
     screenshots: !v['no-screenshots'],

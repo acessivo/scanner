@@ -1,3 +1,10 @@
+import type {
+  Jurisdiction,
+  Requirement,
+  Source,
+  StandardDate,
+  StandardWcag,
+} from '../data/standards.js';
 import type { WcagLevel, WcagVersion } from '../data/wcag.js';
 import type { DiscoveryInfo } from '../discovery/discover.js';
 
@@ -5,7 +12,7 @@ export type { DiscoveryInfo, RobotsFile, SkippedUrl } from '../discovery/discove
 export type { Template } from '../discovery/sample.js';
 
 /** The version of the results format, independent of the tool version. */
-export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.10';
+export const RESULTS_SCHEMA_VERSION = '1.0.0-draft.11';
 
 export type Outcome = 'fail' | 'needs-review';
 
@@ -93,6 +100,11 @@ export const ENGINE_NAMES = ['axe', 'ibm'] as const;
 export type EngineName = (typeof ENGINE_NAMES)[number];
 
 export interface ScanSettings {
+  /**
+   * The profiles selected (SCANNER.md section 4), for example
+   * ["uk-public-sector"]; empty when only a WCAG version and level were given.
+   */
+  profiles: string[];
   wcagVersion: WcagVersion;
   level: WcagLevel;
   bestPractices: boolean;
@@ -388,6 +400,44 @@ export interface Comparison {
   fixed: FixedIssue[];
 }
 
+/** What automation found for one criterion that a standard includes. */
+export interface StandardCriterion {
+  /** WCAG success criterion number. */
+  id: string;
+  /** The standard's own number for it, such as "9.1.1.1" in EN 301 549. */
+  clause?: string;
+  /** The criterion name in the WCAG version the standard references. */
+  name: string;
+  level: WcagLevel;
+  status: CriterionStatus;
+  failures: number;
+  needsReview: number;
+}
+
+/**
+ * A standard or law selected through the profiles, with the WCAG results for
+ * the criteria it includes and its requirements outside WCAG. A copy of its
+ * entry in data/standards.json, so reports can be written again without it.
+ */
+export interface StandardResult {
+  id: string;
+  name: string;
+  shortName: string;
+  kind: 'standard' | 'law';
+  jurisdiction: Jurisdiction;
+  status: 'draft' | 'reviewed';
+  lastReviewed: string;
+  sources: Source[];
+  scope: string;
+  dates: StandardDate[];
+  wcag: StandardWcag;
+  criteria: StandardCriterion[];
+  /** The number of its criteria with each status. */
+  counts: Record<CriterionStatus, number>;
+  /** Requirements outside WCAG, checked by hand (the accessibility statement check helps with some). */
+  requirements: Requirement[];
+}
+
 export interface ScanResults {
   schemaVersion: typeof RESULTS_SCHEMA_VERSION;
   tool: { name: string; version: string; homepage: string; repository: string };
@@ -405,6 +455,8 @@ export interface ScanResults {
   pages: PageResult[];
   issues: Issue[];
   criteria: CriterionResult[];
+  /** The standards and laws of the selected profiles, in the order of data/standards.json. */
+  standards: StandardResult[];
   summary: Summary;
   /** Set when the scan was compared with an earlier one (--baseline). */
   comparison?: Comparison;

@@ -28,6 +28,12 @@ import {
   stateResultText,
   statesText,
   stateSetup,
+  STANDARDS_INTRO,
+  standardCountsText,
+  standardCriterionLabel,
+  standardKindText,
+  standardWcagText,
+  requirementText,
   STATUS_LABELS,
   templateText,
   utc,
@@ -314,6 +320,58 @@ function pageRow(page: PageResult): string[] {
   ];
 }
 
+function standardsHtml(results: ScanResults): string {
+  if (results.standards.length === 0) return '';
+  const parts = results.standards.map((s) => {
+    const id = `standard-${s.id.replace(/[^a-z0-9-]/gi, '-')}`;
+    const found = s.criteria.filter((c) => c.status === 'fail' || c.status === 'needs-review');
+    const criteria =
+      found.length === 0
+        ? ''
+        : `<h4>Criteria with failures or needing review</h4>
+<ul>
+${found
+  .map((c) => {
+    const ids = results.issues
+      .filter((i) => !i.bestPractice && i.criteria.includes(c.id))
+      .map((i) => i.id);
+    return `<li>${esc(standardCriterionLabel(c))}: <span class="status-${esc(c.status)}">${esc(STATUS_LABELS[c.status])}</span>.${ids.length > 0 ? ` See ${issueRefs(ids)}.` : ''}</li>`;
+  })
+  .join('\n')}
+</ul>`;
+    const requirements =
+      s.requirements.length === 0
+        ? ''
+        : `<h4>Requirements outside WCAG, to check by hand (${esc(s.requirements.length)})</h4>
+<ul>
+${s.requirements.map((r) => `<li>${esc(requirementText(r))}</li>`).join('\n')}
+</ul>`;
+    return `<section aria-labelledby="${id}">
+<h3 id="${id}">${esc(s.name)}</h3>
+${facts([
+  ['Kind', esc(standardKindText(s))],
+  ['WCAG', esc(standardWcagText(s, results))],
+  ['About WCAG here', esc(s.wcag.note)],
+  ['Who and what it applies to', esc(s.scope)],
+  ...s.dates.map((d): [string, string] => [d.date, esc(d.event)]),
+  ['Automated results for its criteria', esc(standardCountsText(s))],
+  ['Last checked against its sources', esc(s.lastReviewed)],
+])}
+${criteria}
+${requirements}
+<h4>Sources</h4>
+<ul>
+${s.sources.map((src) => `<li>${link(src.title, src.url)}</li>`).join('\n')}
+</ul>
+</section>`;
+  });
+  return `<section aria-labelledby="standards">
+<h2 id="standards">Standards and laws</h2>
+<p>${esc(STANDARDS_INTRO)}</p>
+${parts.join('\n')}
+</section>`;
+}
+
 export function renderHtml(results: ScanResults): string {
   const s = results.summary;
   const site = siteLabel(results);
@@ -538,7 +596,7 @@ ${
 <h2 id="contents">Contents</h2>
 <ul>
 <li><a href="#summary">Summary</a></li>
-${cmp ? '<li><a href="#comparison">Compared with the baseline scan</a></li>\n' : ''}<li><a href="#criteria">Success criteria</a></li>
+${cmp ? '<li><a href="#comparison">Compared with the baseline scan</a></li>\n' : ''}${results.standards.length > 0 ? '<li><a href="#standards">Standards and laws</a></li>\n' : ''}<li><a href="#criteria">Success criteria</a></li>
 ${siteWide.length > 0 ? '<li><a href="#site-wide">Site-wide issues</a></li>\n' : ''}<li><a href="#issues">Issues by page</a></li>
 <li><a href="#pages">Pages in the sample and why</a></li>
 <li><a href="#method">Method and environment</a></li>
@@ -551,6 +609,7 @@ ${impactTable}
 ${statusTable}
 </section>
 ${comparisonSection}
+${standardsHtml(results)}
 <section aria-labelledby="criteria">
 <h2 id="criteria">Success criteria</h2>
 <p>Every success criterion in scope, with what automation found. "No failures found by automation" is not a pass: the rules cover only part of each criterion, and every criterion needs manual testing.</p>

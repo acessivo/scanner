@@ -15,15 +15,44 @@ describe('parseCommand', () => {
     expect(await parseCommand(['help', 'scan'])).toEqual({ command: 'help', topic: 'scan' });
   });
 
-  it('uses WCAG 2.2 AA and every format by default', async () => {
+  it('leaves the profile, WCAG version and level to the scan, and uses every format by default', async () => {
     const cmd = await parseCommand(['scan', 'https://example.com/']);
     expect(cmd).toMatchObject({
       command: 'scan',
       urls: ['https://example.com/'],
-      wcagVersion: '2.2',
-      level: 'AA',
       formats: ['html', 'md', 'json', 'csv', 'sarif'],
       screenshots: true,
+    });
+    expect(cmd).not.toHaveProperty('profiles');
+    expect(cmd).not.toHaveProperty('wcagVersion');
+    expect(cmd).not.toHaveProperty('level');
+  });
+
+  it('reads profiles, comma separated or repeated, and refuses unknown ones', async () => {
+    expect(
+      await parseCommand([
+        'scan',
+        'https://example.com/',
+        '--profile',
+        'UK-public-sector, eu-eaa',
+        '--profile',
+        'us-508',
+      ]),
+    ).toMatchObject({ profiles: ['uk-public-sector', 'eu-eaa', 'us-508'] });
+    await expect(
+      parseCommand(['scan', 'https://example.com/', '--profile', 'uk,mars']),
+    ).rejects.toThrow(/--profile takes .*wcag22-aa.*; unknown: mars\./);
+  });
+
+  it('reads the profiles and standards commands', async () => {
+    expect(await parseCommand(['profiles'])).toEqual({ command: 'profiles', json: false });
+    expect(await parseCommand(['standards', '--json'])).toEqual({
+      command: 'standards',
+      json: true,
+    });
+    expect(await parseCommand(['profiles', '--help'])).toEqual({
+      command: 'help',
+      topic: 'profiles',
     });
   });
 

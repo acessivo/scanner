@@ -3,6 +3,8 @@ import { chromium } from 'playwright';
 import type { Browser, BrowserContext } from 'playwright';
 
 import { axeRule, selectAxeRules } from './data/axe-rules.js';
+import { DEFAULT_PROFILE, selectProfiles } from './data/profiles.js';
+import type { ProfileSelection } from './data/profiles.js';
 import { isWcagLevel, isWcagVersion } from './data/wcag.js';
 import type { WcagLevel, WcagVersion } from './data/wcag.js';
 import { AXE_ENGINE, axeVersion, placeIssues } from './engines/axe.js';
@@ -35,6 +37,7 @@ import { compare, withComparison } from './model/compare.js';
 import type { ComparableResults } from './model/compare.js';
 import { groupSiteWide } from './model/group.js';
 import { mergeStates } from './model/merge.js';
+import { standardsResults } from './model/standards.js';
 import { criteriaResults, orderIssues, summarize } from './model/summary.js';
 import { ENGINE_NAMES, RESULTS_SCHEMA_VERSION } from './model/types.js';
 import type {
@@ -83,7 +86,16 @@ export interface ScanOptions {
   seed?: number;
   /** Folder for evidence files (screenshots). It should exist and be empty. */
   outDir: string;
+  /**
+   * Profiles (SCANNER.md section 4), such as ["uk-public-sector", "eu-eaa"]:
+   * the standards and laws to report on. The scan runs at the highest WCAG
+   * version and level among the profiles and wcagVersion and level. Default
+   * ["wcag22-aa"] when neither wcagVersion nor level is given, otherwise none.
+   */
+  profiles?: string[];
+  /** WCAG version; with profiles, the scan runs at this version or a later one they need. */
   wcagVersion?: WcagVersion;
+  /** WCAG level; with profiles, the scan runs at this level or a higher one they need. */
   level?: WcagLevel;
   /** Also run best-practice rules, reported apart from WCAG results. Default false. */
   bestPractices?: boolean;
@@ -292,15 +304,38 @@ export function enginesFrom(names: readonly string[] | undefined): EngineName[] 
   return ENGINE_NAMES.filter((e) => asked.includes(e));
 }
 
+/** The profiles of the scan, and the WCAG version and level they come to. */
+export function profileSelection(
+  options: Pick<ScanOptions, 'profiles' | 'wcagVersion' | 'level'>,
+): ProfileSelection {
+  if (options.wcagVersion !== undefined && !isWcagVersion(options.wcagVersion))
+    throw new UsageError(`Unknown WCAG version: ${String(options.wcagVersion)}`);
+  if (options.level !== undefined && !isWcagLevel(options.level))
+    throw new UsageError(`Unknown WCAG level: ${String(options.level)}`);
+  const ids =
+    options.profiles ??
+    (options.wcagVersion === undefined && options.level === undefined ? [DEFAULT_PROFILE] : []);
+  try {
+    return selectProfiles(ids, {
+      wcagVersion: options.wcagVersion ?? (ids.length === 0 ? DEFAULTS.wcagVersion : undefined),
+      level: options.level ?? (ids.length === 0 ? DEFAULTS.level : undefined),
+    });
+  } catch (err) {
+    throw new UsageError(err instanceof Error ? err.message : String(err));
+  }
+}
+
 function settingsFrom(
   options: ScanOptions,
   userAgent: string,
   mobile: { userAgent: string },
 ): ScanSettings {
   const viewport = options.viewport ?? { ...DEFAULTS.viewport };
+  const selection = profileSelection(options);
   const s: ScanSettings = {
-    wcagVersion: options.wcagVersion ?? DEFAULTS.wcagVersion,
-    level: options.level ?? DEFAULTS.level,
+    profiles: selection.profiles,
+    wcagVersion: selection.wcagVersion,
+    level: selection.level,
     bestPractices: options.bestPractices ?? DEFAULTS.bestPractices,
     viewport,
     userAgent,
@@ -745,6 +780,7 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       pages,
       issues,
       criteria,
+      standards: standardsResults(selectProfiles(settings.profiles).standards, criteria, issues),
       summary: summarize(pages, issues, criteria),
     };
     return options.baseline ? withComparison(scanned, compare(options.baseline, scanned)) : scanned;

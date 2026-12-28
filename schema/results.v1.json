@@ -19,6 +19,7 @@
     "pages",
     "issues",
     "criteria",
+    "standards",
     "summary"
   ],
   "properties": {
@@ -74,6 +75,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
+        "profiles",
         "wcagVersion",
         "level",
         "bestPractices",
@@ -92,6 +94,12 @@
         "maxScreenshotsPerIssue"
       ],
       "properties": {
+        "profiles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "The profiles selected; empty when only a WCAG version and level were given."
+        },
         "wcagVersion": { "enum": ["2.0", "2.1", "2.2"] },
         "level": { "$ref": "#/$defs/level" },
         "bestPractices": { "type": "boolean" },
@@ -140,6 +148,11 @@
     "pages": { "type": "array", "items": { "$ref": "#/$defs/page" } },
     "issues": { "type": "array", "items": { "$ref": "#/$defs/issue" } },
     "criteria": { "type": "array", "items": { "$ref": "#/$defs/criterion" } },
+    "standards": {
+      "type": "array",
+      "description": "The standards and laws of the selected profiles.",
+      "items": { "$ref": "#/$defs/standard" }
+    },
     "summary": { "$ref": "#/$defs/summary" },
     "comparison": { "$ref": "#/$defs/comparison" }
   },
@@ -212,10 +225,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["url", "reason"],
-            "properties": {
-              "url": { "type": "string" },
-              "reason": { "type": "string" }
-            }
+            "properties": { "url": { "type": "string" }, "reason": { "type": "string" } }
           }
         },
         "skippedTotal": { "type": "integer", "minimum": 0 }
@@ -659,6 +669,143 @@
       "properties": {
         "total": { "$ref": "#/$defs/count" },
         "elements": { "$ref": "#/$defs/count" }
+      }
+    },
+    "standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "shortName",
+        "kind",
+        "jurisdiction",
+        "status",
+        "lastReviewed",
+        "sources",
+        "scope",
+        "dates",
+        "wcag",
+        "criteria",
+        "counts",
+        "requirements"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" },
+        "shortName": { "type": "string" },
+        "kind": { "enum": ["standard", "law"] },
+        "jurisdiction": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["draft", "reviewed"] },
+        "lastReviewed": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "url"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "format": "uri" }
+            }
+          }
+        },
+        "scope": { "type": "string" },
+        "dates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["date", "event"],
+            "properties": {
+              "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$" },
+              "event": { "type": "string" }
+            }
+          }
+        },
+        "wcag": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "level", "role", "note"],
+          "properties": {
+            "version": { "enum": ["2.0", "2.1", "2.2"] },
+            "level": { "$ref": "#/$defs/level" },
+            "role": { "enum": ["conformance", "presumption", "practical-target"] },
+            "standard": { "type": "string" },
+            "excludedCriteria": { "type": "array", "items": { "$ref": "#/$defs/criterionId" } },
+            "clauseFormat": { "type": "string" },
+            "reference": { "type": "string" },
+            "recommended": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["version", "level"],
+              "properties": {
+                "version": { "enum": ["2.0", "2.1", "2.2"] },
+                "level": { "$ref": "#/$defs/level" }
+              }
+            },
+            "note": { "type": "string" }
+          }
+        },
+        "criteria": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "level", "status", "failures", "needsReview"],
+            "properties": {
+              "id": { "$ref": "#/$defs/criterionId" },
+              "clause": { "type": "string" },
+              "name": { "type": "string" },
+              "level": { "$ref": "#/$defs/level" },
+              "status": {
+                "enum": [
+                  "fail",
+                  "needs-review",
+                  "no-failures-found",
+                  "not-tested",
+                  "satisfied-by-errata"
+                ]
+              },
+              "failures": { "type": "integer", "minimum": 0 },
+              "needsReview": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fail",
+            "needs-review",
+            "no-failures-found",
+            "not-tested",
+            "satisfied-by-errata"
+          ],
+          "properties": {
+            "fail": { "type": "integer", "minimum": 0 },
+            "needs-review": { "type": "integer", "minimum": 0 },
+            "no-failures-found": { "type": "integer", "minimum": 0 },
+            "not-tested": { "type": "integer", "minimum": 0 },
+            "satisfied-by-errata": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "applies", "condition", "check"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "title": { "type": "string" },
+              "applies": { "enum": ["always", "conditional"] },
+              "condition": { "type": "string" },
+              "check": { "type": "string" },
+              "automated": { "type": "string" }
+            }
+          }
+        }
       }
     }
   }

@@ -10,6 +10,9 @@
  *   import wcag from '@acessivo/scanner/data/wcag.json';
  *   import axeRules from '@acessivo/scanner/data/axe-rules.json';
  *   provideData({ 'wcag.json': wcag, 'axe-rules.json': axeRules });
+ *
+ * Add 'standards.json' and 'profiles.json' the same way to use the
+ * standards and profiles.
  */
 
 export { provideData } from './data/load.js';
@@ -29,6 +32,8 @@ export type { Criterion, Guideline, WcagData, WcagLevel, WcagVersion } from './d
 export { axeRule, axeRulesData, selectAxeRules } from './data/axe-rules.js';
 export type { AxeRuleMapping, AxeRuleSelection, AxeRulesData } from './data/axe-rules.js';
 export { standardsData, standard, standardCriteria, clauseFor } from './data/standards.js';
+export { DEFAULT_PROFILE, profilesData, profile, selectProfiles } from './data/profiles.js';
+export type { Profile, ProfileSelection, ProfilesData } from './data/profiles.js';
 export type {
   Jurisdiction,
   Requirement,
@@ -56,6 +61,7 @@ export { compare, withComparison, asComparableResults } from './model/compare.js
 export type { ComparableResults } from './model/compare.js';
 export type { MergedIssue, StateIssue } from './model/merge.js';
 export { criteriaResults, summarize, orderIssues } from './model/summary.js';
+export { standardsResults } from './model/standards.js';
 
 export {
   AXE_ENGINE,

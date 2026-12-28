@@ -13,6 +13,7 @@ import { REPORT_FILES, writeReports } from '../reports/index.js';
 import {
   BLOCKED_ADVICE,
   COVERED_ADVICE,
+  ROLE_LABELS,
   coveredText,
   GATED_ADVICE,
   STATE_LABELS,
@@ -20,11 +21,14 @@ import {
 } from '../reports/text.js';
 import { comparisonFacts, fixedText, plural } from '../reports/text.js';
 import { DEFAULT_STATES, statesToScan } from '../browser/states.js';
-import { checkBrowserOptions, DEFAULTS, scan, validateUrls } from '../scan.js';
+import { checkBrowserOptions, DEFAULTS, profileSelection, scan, validateUrls } from '../scan.js';
+import { profilesData } from '../data/profiles.js';
+import type { ProfileSelection } from '../data/profiles.js';
+import { standardsData } from '../data/standards.js';
 import type { ScanOptions } from '../scan.js';
 import { version } from '../version.js';
 import { parseCommand } from './args.js';
-import type { CompareCommand, ScanCommand } from './args.js';
+import type { CompareCommand, ListCommand, ScanCommand } from './args.js';
 import { helpFor } from './help.js';
 
 export interface Io {
@@ -215,8 +219,9 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
   const options: ScanOptions = {
     urls,
     outDir,
-    wcagVersion: cmd.wcagVersion,
-    level: cmd.level,
+    ...(cmd.profiles ? { profiles: cmd.profiles } : {}),
+    ...(cmd.wcagVersion ? { wcagVersion: cmd.wcagVersion } : {}),
+    ...(cmd.level ? { level: cmd.level } : {}),
     bestPractices: cmd.bestPractices,
     screenshots: cmd.screenshots,
     include: cmd.include,
@@ -240,7 +245,7 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
           );
         }
         progress(
-          `Scanning ${plural(pages.length, 'page')} against WCAG ${cmd.wcagVersion} level ${cmd.level}, in ${statesText(statesToScan(cmd.states ?? DEFAULT_STATES))}.`,
+          `Scanning ${plural(pages.length, 'page')} against ${selectionText(profileSelection(cmd))}, in ${statesText(statesToScan(cmd.states ?? DEFAULT_STATES))}.`,
         );
       }
       logging = logging.then(async () => {
@@ -366,6 +371,54 @@ async function runCompare(cmd: CompareCommand, io: Io): Promise<number> {
   return code;
 }
 
+/** "WCAG 2.2 level AA, with UK Public Sector Bodies Accessibility Regulations 2018". */
+function selectionText(s: ProfileSelection): string {
+  const wcag = `WCAG ${s.wcagVersion} level ${s.level}`;
+  return s.standards.length === 0
+    ? wcag
+    : `${wcag}, with ${s.standards.map((st) => st.shortName).join(', ')}`;
+}
+
+/** The profiles and standards commands: plain label: value records, or JSON. */
+function runList(cmd: ListCommand, io: Io): number {
+  if (cmd.command === 'profiles') {
+    const data = profilesData();
+    if (cmd.json) {
+      io.stdout(JSON.stringify(data.profiles, null, 2));
+      return EXIT_CODES.ok;
+    }
+    io.stdout(
+      `Profiles: ${String(data.profiles.length)}. Choose with --profile; combine with commas.`,
+    );
+    for (const p of data.profiles) {
+      io.stdout('');
+      io.stdout(`Profile: ${p.id}`);
+      io.stdout(`Name: ${p.name}`);
+      io.stdout(`Scans at: WCAG ${p.wcag.version} level ${p.wcag.level}`);
+      io.stdout(`Standards and laws: ${p.standards.join(', ') || 'none, WCAG only'}`);
+      io.stdout(`Description: ${p.description}`);
+    }
+    return EXIT_CODES.ok;
+  }
+  const data = standardsData();
+  if (cmd.json) {
+    io.stdout(JSON.stringify(data.standards, null, 2));
+    return EXIT_CODES.ok;
+  }
+  io.stdout(`Standards and laws: ${String(data.standards.length)}. Not legal advice.`);
+  for (const s of data.standards) {
+    io.stdout('');
+    io.stdout(`Standard: ${s.id}`);
+    io.stdout(`Name: ${s.name}`);
+    io.stdout(`Kind: ${s.kind}, ${s.jurisdiction}`);
+    io.stdout(`WCAG: ${s.wcag.version} level ${s.wcag.level} (${ROLE_LABELS[s.wcag.role]})`);
+    io.stdout(`Requirements outside WCAG: ${String(s.requirements.length)}`);
+    io.stdout(`Last reviewed: ${s.lastReviewed} (${s.status})`);
+    for (const src of s.sources) io.stdout(`Source: ${src.title}: ${src.url}`);
+  }
+  return EXIT_CODES.ok;
+}
+
 /** Runs the command line tool and returns the exit code. */
 export async function run(argv: string[], io: Io): Promise<number> {
   try {
@@ -388,6 +441,9 @@ export async function run(argv: string[], io: Io): Promise<number> {
         return await runScan(cmd, io);
       case 'compare':
         return await runCompare(cmd, io);
+      case 'profiles':
+      case 'standards':
+        return runList(cmd, io);
     }
   } catch (err) {
     if (err instanceof UsageError) {

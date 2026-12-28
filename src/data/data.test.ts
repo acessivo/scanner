@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { consentData } from '../browser/consent.js';
 import { axeRule, axeRulesData, selectAxeRules } from './axe-rules.js';
+import { DEFAULT_PROFILE, profile, profilesData, selectProfiles } from './profiles.js';
 import { clauseFor, standard, standardCriteria, standardsData } from './standards.js';
 import {
   compareCriteria,
@@ -248,5 +249,58 @@ describe('standards and laws data', () => {
     expect(clauseFor(en, '4.1.1')).toBe('9.4.1.1');
     const s508 = standard('us-508');
     expect(s508 && clauseFor(s508, '1.1.1')).toBeUndefined();
+  });
+});
+
+describe('profiles data', () => {
+  const data = profilesData();
+
+  it('has the profiles of SCANNER.md section 4, each naming known standards', () => {
+    expect(data.profiles.map((p) => p.id)).toEqual([
+      'wcag22-aa',
+      'uk-public-sector',
+      'uk',
+      'eu-eaa',
+      'eu-public-sector',
+      'us-508',
+      'us-ada',
+      'all',
+    ]);
+    expect(profile(DEFAULT_PROFILE)?.standards).toEqual([]);
+    for (const p of data.profiles) {
+      for (const id of p.standards) expect(standard(id), `${p.id} ${id}`).toBeDefined();
+      // A profile never scans below the WCAG version of its standards.
+      for (const id of p.standards) {
+        const s = standard(id);
+        if (s)
+          expect(
+            compareCriteria(p.wcag.version, s.wcag.version),
+            `${p.id} ${id}`,
+          ).toBeGreaterThanOrEqual(0);
+      }
+    }
+    expect(profile('all')?.standards).toHaveLength(standardsData().standards.length);
+  });
+
+  it('combines profiles at the highest WCAG version and level, with each standard once', () => {
+    const both = selectProfiles(['eu-public-sector', 'eu-eaa']);
+    expect([both.wcagVersion, both.level]).toEqual(['2.2', 'AA']);
+    expect(both.standards.map((s) => s.id)).toEqual(['en-301-549-3.2.1', 'eaa', 'wad']);
+    const s508 = selectProfiles(['us-508', 'us-508']);
+    expect(s508.profiles).toEqual(['us-508']);
+    expect([s508.wcagVersion, s508.level]).toEqual(['2.0', 'AA']);
+    // A version or level asked for raises the scan, but never lowers it below a profile's.
+    expect(selectProfiles(['us-508'], { wcagVersion: '2.1', level: 'AAA' })).toMatchObject({
+      wcagVersion: '2.1',
+      level: 'AAA',
+    });
+    expect(selectProfiles(['uk'], { wcagVersion: '2.0', level: 'A' })).toMatchObject({
+      wcagVersion: '2.2',
+      level: 'AA',
+    });
+    expect(selectProfiles([], { wcagVersion: '2.0', level: 'A' }).standards).toEqual([]);
+    expect(() => selectProfiles(['uk', 'mars'])).toThrow(
+      /Unknown profile: mars\. Known profiles: wcag22-aa,/,
+    );
   });
 });
