@@ -2,7 +2,7 @@
 
 A command line tool and Node.js library that scans websites for accessibility issues against WCAG 2.2, 2.1 and 2.0, and maps the results to EN 301 549, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations, the Equality Act 2010, Section 508 and the ADA. Each scan writes an automated audit report (HTML, Markdown, JSON, CSV and SARIF) and manual audit guidelines to a folder.
 
-Status: early development. Version 0.x finds pages on a site, chooses a sample, scans it with axe-core and walks and resizes each page to check keyboard use, reflow, zoom, text spacing, orientation, motion, titles, language and consistency (see [the scanner's own checks](docs/checks.md)); more checks and the standards and laws mappings follow (see the [changelog](CHANGELOG.md)).
+Status: early development. Version 0.x finds pages on a site, chooses a sample, scans it with axe-core and walks and resizes each page to check keyboard use, reflow, zoom, text spacing, orientation, motion, titles, language and consistency (see [the scanner's own checks](docs/checks.md)), reports on standards and laws through profiles (see [standards and laws](docs/standards.md)), and writes manual audit guidelines (see [manual audit guidelines](docs/manual.md)); see the [changelog](CHANGELOG.md).
 
 ## Quick start
 
@@ -20,6 +20,7 @@ The first command downloads the Chromium build the scanner uses; you need it onc
 - `results.json`: every result, following [the results JSON Schema](schema/results.v1.json).
 - `issues.csv`: one row per issue and element, for spreadsheets.
 - `results.sarif`: SARIF 2.1.0, for code scanning tools such as GitHub code scanning (see [SARIF output](docs/sarif.md)).
+- `manual/`: manual audit guidelines: a checklist of every success criterion in scope (Markdown and CSV), one file per page listing what it contains to check by hand, and the requirements outside WCAG of the chosen standards (see [manual audit guidelines](docs/manual.md)). `--no-manual` leaves it out.
 - `evidence/`: screenshots of each page and of each element with an issue.
 - `scan.log`: what was read, skipped and why, and what happened to each page.
 

@@ -6,12 +6,16 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ### Added
 
+- Manual audit guidelines in `manual/` in the output folder: `README.md` (WCAG-EM steps, assistive technology and browsers to test with, the sample), `checklist.md` and `checklist.csv` (every criterion in scope with what automation found, what to check, how, pass and fail conditions and the pages to look at), one file per page in `pages/`, and `standards.md` with the requirements outside WCAG of the chosen standards. `--no-manual` leaves them out. The library exports `writeManual` and `renderManual`, and `@acessivo/scanner/core` exports `renderManual`, `manualData` and `manualCheck`. See `docs/manual.md`.
+- Page inventory, on desktop: images, media, headings, landmarks, links, controls, form fields, widgets, pointer interactions, time limits, content on hover, documents, data tables and languages, in each page's desktop state as `inventory`.
+- `data/manual.json`: what to check by hand for every WCAG 2.0, 2.1 and 2.2 success criterion.
+
 - Profiles: `--profile` chooses the standards and laws to report on besides WCAG (`wcag22-aa`, the default, `uk-public-sector`, `uk`, `eu-eaa`, `eu-public-sector`, `us-508`, `us-ada` and `all`), combined with commas; the scan runs once at the highest WCAG version and level they need. Reports have a "Standards and laws" section: how each one uses WCAG, its scope and dates, what automation found for the criteria it includes with their clause numbers, its requirements outside WCAG to check by hand, and its sources. `acessivo-scanner profiles` and `acessivo-scanner standards` list them. The library takes `profiles` in the scan options, and `@acessivo/scanner/core` exports `profilesData`, `profile`, `selectProfiles` and `standardsResults`. See `docs/standards.md`.
 - Standards and laws data (`data/standards.json`), checked against the primary sources on 28 December 2026: EN 301 549 V3.2.1, the European Accessibility Act, the Web Accessibility Directive, the UK Public Sector Bodies Accessibility Regulations 2018, the Equality Act 2010, Section 508, and ADA Titles II and III, each with its sources, scope, dates, the WCAG version and level it references, and its requirements outside WCAG as manual checklist items. The European Accessibility Act is a practical target until a harmonised standard is cited under it, and the Web Accessibility Directive leaves out 1.2.4 Captions (live), as EN 301 549 Table A.1 does. Not used in reports yet. The library exports `standardsData`, `standard`, `standardCriteria` and `clauseFor` from `@acessivo/scanner/core`. See `docs/data.md`.
 
 ### Changed
 
-- Results schema `1.0.0-draft.11`: `settings.profiles` and `standards` added.
+- Results schema `1.0.0-draft.12`: `settings.profiles`, `standards` and the page inventory (`inventory` in page states) added.
 
 ## 0.2.0 - 2026-12-28
 

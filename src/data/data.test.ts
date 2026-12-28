@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { consentData } from '../browser/consent.js';
 import { axeRule, axeRulesData, selectAxeRules } from './axe-rules.js';
+import { manualData } from './manual.js';
 import { DEFAULT_PROFILE, profile, profilesData, selectProfiles } from './profiles.js';
 import { clauseFor, standard, standardCriteria, standardsData } from './standards.js';
 import {
@@ -302,5 +303,25 @@ describe('profiles data', () => {
     expect(() => selectProfiles(['uk', 'mars'])).toThrow(
       /Unknown profile: mars\. Known profiles: wcag22-aa,/,
     );
+  });
+});
+
+describe('manual checks data', () => {
+  const data = manualData();
+
+  it('has a manual check for every WCAG criterion, in order', () => {
+    expect(data.criteria.map((c) => c.id)).toEqual(wcagData().criteria.map((c) => c.id));
+    expect(data.lastReviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('uses only the methods and inventory parts it defines, and says what to check', () => {
+    for (const c of data.criteria) {
+      expect(c.check, c.id).not.toBe('');
+      expect(c.pass, c.id).not.toBe('');
+      expect(c.fail, c.id).not.toBe('');
+      expect(c.how.length, c.id).toBeGreaterThan(0);
+      for (const h of c.how) expect(data.methods[h], `${c.id} ${h}`).toBeDefined();
+      for (const i of c.inventory) expect(data.inventory[i], `${c.id} ${i}`).toBeDefined();
+    }
   });
 });

@@ -9,7 +9,7 @@ import { asComparableResults, compare } from '../model/compare.js';
 import type { ComparableResults } from '../model/compare.js';
 import type { Comparison, PageResult, ScanResults } from '../model/types.js';
 import { createOutputDir, DEFAULT_OUTPUT_BASE, useOutputDir } from '../output.js';
-import { REPORT_FILES, writeReports } from '../reports/index.js';
+import { REPORT_FILES, writeManual, writeReports } from '../reports/index.js';
 import {
   BLOCKED_ADVICE,
   COVERED_ADVICE,
@@ -154,6 +154,8 @@ export function summaryLines(results: ScanResults, outDir: string, files: string
     files.find((f) => f.endsWith(REPORT_FILES.html)) ??
     files.find((f) => f.endsWith(REPORT_FILES.md));
   if (report) lines.push(`Report: ${shown(report)}`);
+  const manual = files.find((f) => f.endsWith(join('manual', 'README.md')));
+  if (manual) lines.push(`Manual audit guidelines: ${shown(manual)}`);
   lines.push(
     'This is an automated scan, not an audit: it does not show conformance with WCAG or any law.',
   );
@@ -291,6 +293,7 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
     await logging;
   }
   const files = await writeReports(results, outDir, cmd.formats);
+  if (cmd.manual) files.push(...(await writeManual(results, outDir)));
   const code = exitCodeFor(results, cmd.failOn);
   if (results.summary.pagesBlocked > 0) {
     await logLine(

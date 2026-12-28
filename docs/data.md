@@ -32,6 +32,10 @@ When you change it:
 
 `data/profiles.json` lists the profiles for `--profile`: each one's WCAG version and level (the lowest the scan runs at) and the ids of its standards in `data/standards.json`. The tests check that every id is known and that no profile scans below the WCAG version of its standards. See [standards and laws](standards.md).
 
+## Manual checks
+
+`data/manual.json` has, for every success criterion in `data/wcag.json`, what to check by hand, how (`methods`), the pass and fail conditions, and the parts of the page inventory that help (`inventory`). The texts are written for the file and summarise the W3C Understanding documents. When you change them, check against the Understanding document and update `lastReviewed`; the tests check that every criterion has an entry and that every method and inventory part is defined. See [manual audit guidelines](manual.md).
+
 ## Cookie banners
 
 `data/consent.json` lists the consent management platforms the scanner recognises (banner, reject and accept controls, documented functions, paid alternatives to consent) and the words used to recognise banners and their choices in seven languages.

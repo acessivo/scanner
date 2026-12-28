@@ -386,6 +386,7 @@
         "gate": { "enum": ["age", "paywall", "sign-in"] },
         "covered": { "$ref": "#/$defs/coveredMarker" },
         "focusOrder": { "$ref": "#/$defs/focusOrder" },
+        "inventory": { "$ref": "#/$defs/inventory" },
         "finalUrl": { "type": "string" },
         "httpStatus": { "type": "integer" },
         "title": { "type": "string" },
@@ -804,6 +805,292 @@
               "check": { "type": "string" },
               "automated": { "type": "string" }
             }
+          }
+        }
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pageLang",
+        "images",
+        "media",
+        "headings",
+        "landmarks",
+        "links",
+        "controls",
+        "forms",
+        "dynamic",
+        "pointer",
+        "timing",
+        "hover",
+        "documents",
+        "tables",
+        "language",
+        "counts"
+      ],
+      "properties": {
+        "pageLang": { "type": "string" },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "selector",
+              "tag",
+              "alt",
+              "name",
+              "decorative",
+              "width",
+              "height",
+              "inLink"
+            ],
+            "properties": {
+              "selector": { "type": "string" },
+              "tag": { "type": "string" },
+              "src": { "type": "string" },
+              "alt": { "type": ["string", "null"] },
+              "name": { "type": "string" },
+              "decorative": { "type": "boolean" },
+              "width": { "type": "integer", "minimum": 0 },
+              "height": { "type": "integer", "minimum": 0 },
+              "inLink": { "type": "boolean" }
+            }
+          }
+        },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "kind", "name", "autoplay", "controls", "muted", "tracks"],
+            "properties": {
+              "selector": { "type": "string" },
+              "kind": { "enum": ["video", "audio", "embedded player"] },
+              "src": { "type": "string" },
+              "name": { "type": "string" },
+              "autoplay": { "type": "boolean" },
+              "controls": { "type": "boolean" },
+              "muted": { "type": "boolean" },
+              "tracks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind"],
+                  "properties": {
+                    "kind": { "type": "string" },
+                    "lang": { "type": "string" },
+                    "label": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "headings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "level", "text"],
+            "properties": {
+              "selector": { "type": "string" },
+              "level": { "type": "integer", "minimum": 1 },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "landmarks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "role", "name"],
+            "properties": {
+              "selector": { "type": "string" },
+              "role": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "name", "href", "newWindow"],
+            "properties": {
+              "selector": { "type": "string" },
+              "name": { "type": "string" },
+              "href": { "type": "string" },
+              "newWindow": { "type": "boolean" }
+            }
+          }
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "role", "name", "visibleText"],
+            "properties": {
+              "selector": { "type": "string" },
+              "role": { "type": "string" },
+              "name": { "type": "string" },
+              "visibleText": { "type": "string" }
+            }
+          }
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "type", "label", "hasLabelElement", "required"],
+            "properties": {
+              "selector": { "type": "string" },
+              "type": { "type": "string" },
+              "label": { "type": "string" },
+              "hasLabelElement": { "type": "boolean" },
+              "required": { "type": "boolean" },
+              "autocomplete": { "type": "string" },
+              "instructions": { "type": "string" },
+              "placeholder": { "type": "string" }
+            }
+          }
+        },
+        "dynamic": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "kind", "name", "shown"],
+            "properties": {
+              "selector": { "type": "string" },
+              "kind": { "type": "string" },
+              "name": { "type": "string" },
+              "shown": { "type": "boolean" }
+            }
+          }
+        },
+        "pointer": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "kind", "name"],
+            "properties": {
+              "selector": { "type": "string" },
+              "kind": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "timing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "kind", "text"],
+            "properties": {
+              "selector": { "type": "string" },
+              "kind": { "type": "string" },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "hover": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "kind", "text"],
+            "properties": {
+              "selector": { "type": "string" },
+              "kind": { "type": "string" },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "name", "href", "type"],
+            "properties": {
+              "selector": { "type": "string" },
+              "name": { "type": "string" },
+              "href": { "type": "string" },
+              "type": { "type": "string" }
+            }
+          }
+        },
+        "tables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "caption", "rows", "headers", "layout"],
+            "properties": {
+              "selector": { "type": "string" },
+              "caption": { "type": "string" },
+              "rows": { "type": "integer", "minimum": 0 },
+              "headers": { "type": "integer", "minimum": 0 },
+              "layout": { "type": "boolean" }
+            }
+          }
+        },
+        "language": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selector", "lang", "text"],
+            "properties": {
+              "selector": { "type": "string" },
+              "lang": { "type": "string" },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "images",
+            "media",
+            "headings",
+            "landmarks",
+            "links",
+            "controls",
+            "forms",
+            "dynamic",
+            "pointer",
+            "timing",
+            "hover",
+            "documents",
+            "tables",
+            "language"
+          ],
+          "properties": {
+            "images": { "type": "integer", "minimum": 0 },
+            "media": { "type": "integer", "minimum": 0 },
+            "headings": { "type": "integer", "minimum": 0 },
+            "landmarks": { "type": "integer", "minimum": 0 },
+            "links": { "type": "integer", "minimum": 0 },
+            "controls": { "type": "integer", "minimum": 0 },
+            "forms": { "type": "integer", "minimum": 0 },
+            "dynamic": { "type": "integer", "minimum": 0 },
+            "pointer": { "type": "integer", "minimum": 0 },
+            "timing": { "type": "integer", "minimum": 0 },
+            "hover": { "type": "integer", "minimum": 0 },
+            "documents": { "type": "integer", "minimum": 0 },
+            "tables": { "type": "integer", "minimum": 0 },
+            "language": { "type": "integer", "minimum": 0 }
           }
         }
       }
