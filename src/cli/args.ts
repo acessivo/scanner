@@ -92,6 +92,33 @@ export interface ReportCommand {
   json: boolean;
 }
 
+/**
+ * The pages command: lists the pages a scan with the same options would
+ * choose, and why, without scanning them (SCANNER.md section 9).
+ */
+export interface PagesCommand {
+  command: 'pages';
+  urls: string[];
+  depth?: number;
+  maxPages?: number;
+  allowManyPages: boolean;
+  include: string[];
+  exclude: string[];
+  sitemaps: string[];
+  ignoreRobots: boolean;
+  yes: boolean;
+  seed?: number;
+  userAgent?: string;
+  locale?: string;
+  timeoutMs?: number;
+  concurrency?: number;
+  delayMs?: number;
+  browserChannel?: string;
+  /** File to write the list to, instead of standard output. */
+  out?: string;
+  json: boolean;
+}
+
 /** The profiles or standards command: lists them with their sources. */
 export interface ListCommand {
   command: 'profiles' | 'standards';
@@ -102,6 +129,7 @@ export type Command =
   | ScanCommand
   | CompareCommand
   | ReportCommand
+  | PagesCommand
   | ListCommand
   | { command: 'help'; topic?: string }
   | { command: 'version'; json: boolean };
@@ -184,6 +212,42 @@ export async function readUrlsFile(path: string): Promise<string[]> {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line !== '' && !line.startsWith('#'));
+}
+
+/**
+ * The start URLs: those on the command line and those in --urls-file.
+ * listOnly when only a file was given: its URLs are scanned as a list.
+ */
+async function startUrls(
+  positionals: string[],
+  urlsFile: string | undefined,
+): Promise<{ urls: string[]; listOnly: boolean }> {
+  const urls = [...positionals];
+  // URLs typed on the command line are start pages to follow links from;
+  // a file of URLs alone is a list to scan as it is.
+  const listOnly = urls.length === 0;
+  if (urlsFile !== undefined) urls.push(...(await readUrlsFile(urlsFile)));
+  if (urls.length === 0) {
+    throw new UsageError('Give at least one URL to scan, or a file of URLs with --urls-file.');
+  }
+  return { urls, listOnly };
+}
+
+function parseSeed(value: string | undefined): number | undefined {
+  const seed = wholeNumber('seed', value, 0);
+  if (seed !== undefined && seed >= 2 ** 32) {
+    throw new UsageError(
+      `--seed must be a whole number from 0 to 4294967295, not "${String(value)}".`,
+    );
+  }
+  return seed;
+}
+
+/** Leaves out the entries whose value is undefined. */
+function defined<T extends object>(values: Record<string, unknown>): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(values).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
 }
 
 function parseError(err: unknown): never {
@@ -290,6 +354,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
   }
   if (first === 'compare') return parseCompare(rest);
   if (first === 'report') return parseReport(rest);
+  if (first === 'pages') return parsePages(rest);
   if (first === 'profiles' || first === 'standards') return parseList(first, rest);
   if (first !== 'scan') {
     throw new UsageError(
@@ -306,14 +371,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
   const v = parsed.values;
   if (v.help) return { command: 'help', topic: 'scan' };
 
-  const urls = [...parsed.positionals];
-  // URLs typed on the command line are start pages to follow links from;
-  // a file of URLs alone is a list to scan as it is.
-  const listOnly = urls.length === 0;
-  if (v['urls-file'] !== undefined) urls.push(...(await readUrlsFile(v['urls-file'])));
-  if (urls.length === 0) {
-    throw new UsageError('Give at least one URL to scan, or a file of URLs with --urls-file.');
-  }
+  const { urls, listOnly } = await startUrls(parsed.positionals, v['urls-file']);
 
   if (v.wcag !== undefined && !isWcagVersion(v.wcag)) {
     throw new UsageError(`--wcag must be 2.0, 2.1 or 2.2, not "${v.wcag}".`);
@@ -396,12 +454,7 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     throw new UsageError('Use either --out or --out-base, not both.');
   }
 
-  const seed = wholeNumber('seed', v.seed, 0);
-  if (seed !== undefined && seed >= 2 ** 32) {
-    throw new UsageError(
-      `--seed must be a whole number from 0 to 4294967295, not "${String(v.seed)}".`,
-    );
-  }
+  const seed = parseSeed(v.seed);
   const optional = {
     profiles,
     wcagVersion: v.wcag,
@@ -450,8 +503,64 @@ export async function parseCommand(argv: string[]): Promise<Command> {
     dismiss: v.dismiss ?? [],
     json: v.json,
     quiet: v.quiet,
-    ...(Object.fromEntries(
-      Object.entries(optional).filter(([, value]) => value !== undefined),
-    ) as Partial<ScanCommand>),
+    ...defined<ScanCommand>(optional),
+  };
+}
+
+const PAGES_OPTIONS = {
+  'urls-file': { type: 'string' },
+  depth: { type: 'string' },
+  'max-pages': { type: 'string' },
+  'allow-many-pages': { type: 'boolean', default: false },
+  include: { type: 'string', multiple: true },
+  exclude: { type: 'string', multiple: true },
+  sitemap: { type: 'string', multiple: true },
+  'ignore-robots': { type: 'boolean', default: false },
+  yes: { type: 'boolean', short: 'y', default: false },
+  seed: { type: 'string' },
+  'user-agent': { type: 'string' },
+  locale: { type: 'string' },
+  timeout: { type: 'string' },
+  concurrency: { type: 'string' },
+  delay: { type: 'string' },
+  'browser-channel': { type: 'string' },
+  out: { type: 'string' },
+  json: { type: 'boolean', default: false },
+  help: { type: 'boolean', short: 'h', default: false },
+} as const;
+
+async function parsePages(args: string[]): Promise<Command> {
+  let parsed;
+  try {
+    parsed = parseArgs({ args, options: PAGES_OPTIONS, allowPositionals: true, strict: true });
+  } catch (err) {
+    parseError(err);
+  }
+  const v = parsed.values;
+  if (v.help) return { command: 'help', topic: 'pages' };
+  const { urls, listOnly } = await startUrls(parsed.positionals, v['urls-file']);
+  if (v.out === '') throw new UsageError('--out needs a file name.');
+  return {
+    command: 'pages',
+    urls,
+    allowManyPages: v['allow-many-pages'],
+    include: v.include ?? [],
+    exclude: v.exclude ?? [],
+    sitemaps: v.sitemap ?? [],
+    ignoreRobots: v['ignore-robots'],
+    yes: v.yes,
+    json: v.json,
+    ...defined<PagesCommand>({
+      depth: wholeNumber('depth', v.depth, 0) ?? (listOnly ? 0 : undefined),
+      maxPages: wholeNumber('max-pages', v['max-pages'], 1),
+      seed: parseSeed(v.seed),
+      userAgent: v['user-agent'],
+      locale: v.locale,
+      timeoutMs: seconds('timeout', v.timeout, 1),
+      concurrency: wholeNumber('concurrency', v.concurrency, 1),
+      delayMs: seconds('delay', v.delay, 0),
+      browserChannel: v['browser-channel'],
+      out: v.out,
+    }),
   };
 }

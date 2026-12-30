@@ -1,6 +1,7 @@
 export { version } from './version.js';
-export { scan, DEFAULTS, userAgentSuffix } from './scan.js';
-export type { ScanOptions } from './scan.js';
+export { scan, discoverPages, DEFAULTS, userAgentSuffix } from './scan.js';
+export type { DiscoverPagesOptions, DiscoveredPages, ScanOptions } from './scan.js';
+export type { SampledPage } from './discovery/sample.js';
 export {
   writeReports,
   writeManual,

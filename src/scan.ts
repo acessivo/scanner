@@ -28,7 +28,7 @@ import {
   statesToScan,
 } from './browser/states.js';
 import { discover } from './discovery/discover.js';
-import type { DiscoveryInfo } from './discovery/discover.js';
+import type { Discovery, DiscoveryInfo, SkippedUrl } from './discovery/discover.js';
 import { politeStarter } from './discovery/fetch.js';
 import type { SampledPage } from './discovery/sample.js';
 import { ScanError, UsageError } from './errors.js';
@@ -536,6 +536,163 @@ export function checkBrowserOptions(
   checkPluginNames(options.browserPlugins ?? []);
 }
 
+/** A browser context for a state, with the request filter applied to every request. */
+async function contextFor(
+  browser: Browser,
+  state: StateInfo,
+  settings: ScanSettings,
+  filter: ((url: string) => boolean) | undefined,
+): Promise<BrowserContext> {
+  const context = await browser.newContext(contextOptions(state, settings));
+  if (filter) {
+    await context.route('**/*', (route) =>
+      filter(route.request().url()) ? route.continue() : route.abort('blockedbyclient'),
+    );
+  }
+  return context;
+}
+
+/** What findPages needs from the scan or from discoverPages. */
+interface FindPages {
+  startUrls: string[];
+  found: DiscoverySettings;
+  settings: Pick<ScanSettings, 'userAgent' | 'locale' | 'timeoutMs' | 'concurrency'>;
+  starter: ReturnType<typeof politeStarter>;
+  /** A browser context set up as the desktop state, for pages built by scripts. */
+  newContext: () => Promise<BrowserContext>;
+  options: Pick<ScanOptions, 'requestFilter' | 'onDiscovery' | 'log'>;
+  /** For the error when no page is found: "scanned" or "listed". */
+  done: string;
+}
+
+/**
+ * Finds the pages and chooses the sample: the one way both scan and
+ * discoverPages do it, so that with the same options and seed they choose
+ * the same pages in the same order.
+ */
+async function findPages(f: FindPages): Promise<Discovery> {
+  const { settings, starter, options } = f;
+  const discovery = await discover({
+    startUrls: f.startUrls,
+    ...f.found,
+    userAgent: settings.userAgent,
+    acceptLanguage: settings.locale,
+    timeoutMs: settings.timeoutMs,
+    starter,
+    concurrency: settings.concurrency,
+    ...(options.requestFilter ? { requestFilter: options.requestFilter } : {}),
+    render: async (url) => {
+      await starter.waitTurn();
+      const context = await f.newContext();
+      try {
+        const page = await context.newPage();
+        await page.goto(url, { waitUntil: 'load', timeout: settings.timeoutMs });
+        await page
+          .waitForLoadState('networkidle', { timeout: Math.min(5_000, settings.timeoutMs) })
+          .catch(() => undefined);
+        return await page.content();
+      } finally {
+        await context.close().catch(() => undefined);
+      }
+    },
+    ...(options.onDiscovery ? { onProgress: options.onDiscovery } : {}),
+    ...(options.log ? { log: options.log } : {}),
+  });
+  if (discovery.pages.length === 0) {
+    throw new ScanError(
+      f.found.respectRobots
+        ? `No page can be ${f.done}: robots.txt disallows every page given. For a site you own or may test, use --ignore-robots.`
+        : `No page can be ${f.done}.`,
+    );
+  }
+  return discovery;
+}
+
+/** Options of discoverPages: the discovery and browser options of scan. */
+export type DiscoverPagesOptions = Pick<
+  ScanOptions,
+  | 'urls'
+  | 'depth'
+  | 'maxPages'
+  | 'allowManyPages'
+  | 'include'
+  | 'exclude'
+  | 'sitemaps'
+  | 'respectRobots'
+  | 'seed'
+  | 'viewport'
+  | 'locale'
+  | 'timezone'
+  | 'browserChannel'
+  | 'launch'
+  | 'userAgent'
+  | 'timeoutMs'
+  | 'delayMs'
+  | 'concurrency'
+  | 'requestFilter'
+  | 'onDiscovery'
+  | 'log'
+>;
+
+/** The pages a scan with the same options would choose, and how they were found. */
+export interface DiscoveredPages {
+  /** The pages in the order a scan scans them, with the reasons each was chosen. */
+  pages: SampledPage[];
+  /** The discovery object of the results, as a scan would record it. */
+  discovery: DiscoveryInfo;
+  /**
+   * Start pages that could not be read while following links. They are
+   * still listed, as a scan would try them and report them as failed.
+   */
+  unreachable: SkippedUrl[];
+}
+
+/**
+ * Finds pages and chooses the sample exactly as scan does, without scanning
+ * them: with the same options and seed, scan scans these pages in this
+ * order. Starts the browser only to read its user agent (not needed when
+ * userAgent is given) and to read pages whose links are added by scripts.
+ * Throws a ScanError when no page can be found, for example when robots.txt
+ * disallows every page given.
+ */
+export async function discoverPages(options: DiscoverPagesOptions): Promise<DiscoveredPages> {
+  const startUrls = validateUrls(options.urls);
+  const scanLike: ScanOptions = { ...options, outDir: '', states: [] };
+  settingsFrom(scanLike, '', { userAgent: '' });
+  const found = discoverySettingsFrom(scanLike, startUrls);
+  const channel = browserChannel(options);
+  checkLauncherOptions(scanLike);
+  let started: Promise<Browser> | undefined;
+  const browser = (): Promise<Browser> =>
+    (started ??= options.launch
+      ? ownLauncher(options.launch)
+      : launch(channel, false, { stealth: false, plugins: [] }).then((b) => b.browser));
+  try {
+    const userAgent =
+      options.userAgent ??
+      desktopUserAgent(await browserUserAgent(await browser()), userAgentSuffix());
+    const settings = settingsFrom(scanLike, userAgent, { userAgent });
+    const desktop = stateInfo('desktop', settings, settings);
+    const starter = politeStarter(settings.delayMs);
+    const discovery = await findPages({
+      startUrls,
+      found,
+      settings,
+      starter,
+      newContext: async () => contextFor(await browser(), desktop, settings, options.requestFilter),
+      options,
+      done: 'listed',
+    });
+    return {
+      pages: discovery.pages,
+      discovery: discovery.info,
+      unreachable: discovery.unreachable,
+    };
+  } finally {
+    if (started) await (await started.catch(() => undefined))?.close().catch(() => undefined);
+  }
+}
+
 /**
  * Scans the given pages with axe-core in headless Chromium and returns the
  * results. Writes screenshots into options.outDir; writes no reports (see
@@ -568,50 +725,18 @@ export async function scan(options: ScanOptions): Promise<ScanResults> {
       bestPractices: settings.bestPractices,
     });
     const starter = politeStarter(settings.delayMs);
-    const newContext = async (state: StateInfo): Promise<BrowserContext> => {
-      const context = await browser.newContext(contextOptions(state, settings));
-      const filter = options.requestFilter;
-      if (filter) {
-        await context.route('**/*', (route) =>
-          filter(route.request().url()) ? route.continue() : route.abort('blockedbyclient'),
-        );
-      }
-      return context;
-    };
+    const newContext = (state: StateInfo): Promise<BrowserContext> =>
+      contextFor(browser, state, settings, options.requestFilter);
 
-    const discovery = await discover({
+    const discovery = await findPages({
       startUrls,
-      ...found,
-      userAgent: settings.userAgent,
-      acceptLanguage: settings.locale,
-      timeoutMs: settings.timeoutMs,
+      found,
+      settings,
       starter,
-      concurrency: settings.concurrency,
-      ...(options.requestFilter ? { requestFilter: options.requestFilter } : {}),
-      render: async (url) => {
-        await starter.waitTurn();
-        const context = await newContext(desktop);
-        try {
-          const page = await context.newPage();
-          await page.goto(url, { waitUntil: 'load', timeout: settings.timeoutMs });
-          await page
-            .waitForLoadState('networkidle', { timeout: Math.min(5_000, settings.timeoutMs) })
-            .catch(() => undefined);
-          return await page.content();
-        } finally {
-          await context.close().catch(() => undefined);
-        }
-      },
-      ...(options.onDiscovery ? { onProgress: options.onDiscovery } : {}),
-      ...(options.log ? { log: options.log } : {}),
+      newContext: () => newContext(desktop),
+      options,
+      done: 'scanned',
     });
-    if (discovery.pages.length === 0) {
-      throw new ScanError(
-        found.respectRobots
-          ? 'No page can be scanned: robots.txt disallows every page given. For a site you own or may test, use --ignore-robots.'
-          : 'No page can be scanned.',
-      );
-    }
     options.onSample?.(discovery.pages, discovery.info);
     const urls = discovery.pages.map((p) => p.url);
     const reasons = discovery.pages.map((p) => p.reasons);

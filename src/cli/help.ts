@@ -7,6 +7,8 @@ Usage: acessivo-scanner <command> [options]
 
 Commands:
   scan <url...>   Scan pages and write reports to a new folder.
+  pages <url...>  List the pages a scan would choose, and why, without
+                  scanning them.
   report <file>   Write reports again from a results.json, or the manual
                   audit report from an audit.json.
   compare <before> <after>
@@ -63,7 +65,8 @@ What to scan:
   --yes, -y               Confirm --ignore-robots or --consent accept without
                           asking.
   --seed <n>              Repeat the random part of an earlier sample: the
-                          seed is in the report and scan.log.
+                          seed is in the report and scan.log. Run
+                          acessivo-scanner pages to see the sample first.
   --profile <list>        Comma separated profiles: the standards and laws
                           to report on, such as uk-public-sector or eu-eaa.
                           The scan runs once at the highest WCAG version
@@ -176,6 +179,69 @@ Examples:
   acessivo-scanner scan https://example.gov.uk/ --profile uk-public-sector
 `;
 
+export const PAGES_HELP = `Usage: acessivo-scanner pages <url...> [options]
+
+Finds pages and chooses the sample exactly as scan does, then lists them
+with the reasons each was chosen, without scanning them. With the same
+options and seed, scan scans these pages in this order. No output folder
+is written and no check is run.
+
+The list goes to standard output as a URL file: a header of comment lines
+with the start pages, the options, the seed, and the pages found and
+fetched; then each URL on its own line after comment lines with its
+reasons; then the pages left out and why, as comments. Edit it, then scan
+exactly those pages with:
+
+  acessivo-scanner scan --urls-file pages.txt
+
+Progress and the closing summary go to standard error, so standard output
+holds only the list.
+
+Options:
+  --urls-file <path>      Also start from the URLs in this file, one per
+                          line. With no URL on the command line, the file is
+                          a list, and no links are followed.
+  --depth <n>             Links to follow from the start pages; 0 lists only
+                          the URLs given. Default: ${String(DEFAULTS.depth)}.
+  --max-pages <n>         Most pages to list, start pages included (they are
+                          always listed). Default: ${String(DEFAULTS.maxPages)}.
+  --allow-many-pages      Allow --max-pages above ${String(PAGE_CAP)}.
+  --include <pattern>     Only matching URLs, as for scan. Repeat for more.
+  --exclude <pattern>     Never matching URLs, as for scan. Repeat for more.
+  --sitemap <url>         Also read this sitemap. Repeat for more.
+  --ignore-robots         Do not follow robots.txt. Only for sites you own or
+                          may test: asks for confirmation.
+  --yes, -y               Confirm --ignore-robots without asking.
+  --seed <n>              The seed of the random part of the sample. By
+                          default a random one, shown in the header.
+  --user-agent <text>     Replace the user agent. Without it, the browser
+                          is started to read its own, as in a scan.
+  --locale <tag>          Accept-Language and the browser's language, as a
+                          BCP 47 tag. Default: en-GB.
+  --timeout <seconds>     Time limit to load a page. Default: 30.
+  --concurrency <n>       Pages read at the same time. Default: 2.
+  --delay <seconds>       Minimum time between two requests. Default: 1.
+  --browser-channel <name>
+                          chromium, chrome or msedge, for pages whose links
+                          are added by scripts. Default: chromium.
+  --out <file>            Write the list to this file instead of standard
+                          output. A file with that name is replaced.
+  --json                  Write the pages, their reasons and the discovery
+                          object of results.json (templates, pages left out
+                          and why) as JSON instead.
+
+Exit codes:
+  0  At least one page is listed.
+  2  Invalid command or options.
+  3  No page could be found, for example the start page could not be read
+     or robots.txt disallows every page.
+
+Examples:
+  acessivo-scanner pages https://example.com/ --max-pages 50 --out pages.txt
+  acessivo-scanner scan --urls-file pages.txt
+  acessivo-scanner pages https://example.com/ --seed 42 --json
+`;
+
 export const COMPARE_HELP = `Usage: acessivo-scanner compare <before> <after> [options]
 
 Compares two results.json files of the same site, the earlier one first,
@@ -258,5 +324,6 @@ export function helpFor(topic?: string): string {
   if (topic === 'standards') return STANDARDS_HELP;
   if (topic === 'compare') return COMPARE_HELP;
   if (topic === 'report') return REPORT_HELP;
+  if (topic === 'pages') return PAGES_HELP;
   return MAIN_HELP;
 }

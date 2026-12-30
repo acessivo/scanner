@@ -192,6 +192,12 @@ describe('parseCommand', () => {
     [['compare', 'a.json']],
     [['compare', 'a.json', 'b.json', 'c.json']],
     [['compare', 'a.json', 'b.json', '--fail-on', 'high']],
+    [['pages']],
+    [['pages', 'https://a.example/', '--seed', '4294967296']],
+    [['pages', 'https://a.example/', '--max-pages', '0']],
+    [['pages', 'https://a.example/', '--formats', 'html']],
+    [['pages', 'https://a.example/', '--states', 'mobile']],
+    [['pages', 'https://a.example/', '--out', '']],
   ])('rejects invalid usage: %j', async (argv) => {
     await expect(parseCommand(argv)).rejects.toBeInstanceOf(UsageError);
   });
@@ -213,5 +219,93 @@ describe('parseCommand', () => {
       command: 'help',
       topic: 'compare',
     });
+  });
+
+  it('parses the pages command with the discovery options of scan', async () => {
+    expect(await parseCommand(['pages', 'https://a.example/'])).toEqual({
+      command: 'pages',
+      urls: ['https://a.example/'],
+      allowManyPages: false,
+      include: [],
+      exclude: [],
+      sitemaps: [],
+      ignoreRobots: false,
+      yes: false,
+      json: false,
+    });
+    expect(
+      await parseCommand([
+        'pages',
+        'https://a.example/',
+        '--max-pages',
+        '600',
+        '--allow-many-pages',
+        '--depth',
+        '2',
+        '--include',
+        '/blog/*',
+        '--exclude',
+        '/blog/old/*',
+        '--sitemap',
+        'https://a.example/s.xml',
+        '--seed',
+        '42',
+        '--ignore-robots',
+        '-y',
+        '--user-agent',
+        'Test',
+        '--locale',
+        'pt-PT',
+        '--timeout',
+        '5',
+        '--concurrency',
+        '3',
+        '--delay',
+        '0.5',
+        '--browser-channel',
+        'chrome',
+        '--out',
+        'pages.txt',
+        '--json',
+      ]),
+    ).toEqual({
+      command: 'pages',
+      urls: ['https://a.example/'],
+      maxPages: 600,
+      allowManyPages: true,
+      depth: 2,
+      include: ['/blog/*'],
+      exclude: ['/blog/old/*'],
+      sitemaps: ['https://a.example/s.xml'],
+      seed: 42,
+      ignoreRobots: true,
+      yes: true,
+      userAgent: 'Test',
+      locale: 'pt-PT',
+      timeoutMs: 5000,
+      concurrency: 3,
+      delayMs: 500,
+      browserChannel: 'chrome',
+      out: 'pages.txt',
+      json: true,
+    });
+    expect(await parseCommand(['pages', '--help'])).toEqual({ command: 'help', topic: 'pages' });
+  });
+
+  it('lists a file of URLs alone without following links, as scan does', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'acessivo-args-'));
+    try {
+      const file = join(dir, 'pages.txt');
+      writeFileSync(file, '# a comment\nhttps://a.example/\n\n# start page\nhttps://a.example/b\n');
+      expect(await parseCommand(['pages', '--urls-file', file])).toMatchObject({
+        urls: ['https://a.example/', 'https://a.example/b'],
+        depth: 0,
+      });
+      expect(
+        await parseCommand(['pages', 'https://a.example/', '--urls-file', file]),
+      ).not.toHaveProperty('depth');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

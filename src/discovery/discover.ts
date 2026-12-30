@@ -82,6 +82,12 @@ export interface DiscoverOptions {
 export interface Discovery {
   pages: SampledPage[];
   info: DiscoveryInfo;
+  /**
+   * Given pages that could not be read while following links (an error, an
+   * HTTP error status, not HTML). They stay in the sample, as a scan
+   * reports them as pages that could not be scanned.
+   */
+  unreachable: SkippedUrl[];
 }
 
 const MAX_SKIPPED_LISTED = 200;
@@ -263,6 +269,7 @@ export async function discover(options: DiscoverOptions): Promise<Discovery> {
 
   const sitemapsRead: string[] = [];
   let pagesFetched = 0;
+  const unreachable: SkippedUrl[] = [];
 
   if (crawling) {
     for (const origin of scope.origins) {
@@ -366,28 +373,31 @@ export async function discover(options: DiscoverOptions): Promise<Discovery> {
         err instanceof FetchRefused
           ? err.reason
           : `could not be fetched: ${err instanceof Error ? err.message : String(err)}`;
-      if (!c.given) {
+      if (c.given) unreachable.push({ url: c.url, reason });
+      else {
         candidates.delete(c.url);
         skip(c.url, reason);
       }
       return;
     }
     if (r.url !== c.url && !(await robotsAllows(r.url))) {
-      if (!c.given) {
+      const reason = 'redirects to a page disallowed by robots.txt';
+      if (c.given) unreachable.push({ url: c.url, reason });
+      else {
         candidates.delete(c.url);
-        skip(c.url, 'redirects to a page disallowed by robots.txt');
+        skip(c.url, reason);
       }
       return;
     }
     if (r.status >= 400 || !/html/i.test(r.contentType)) {
-      if (!c.given) {
+      const reason =
+        r.status >= 400
+          ? `HTTP status ${String(r.status)}`
+          : `not an HTML page (${r.contentType || 'no content type'})`;
+      if (c.given) unreachable.push({ url: c.url, reason });
+      else {
         candidates.delete(c.url);
-        skip(
-          c.url,
-          r.status >= 400
-            ? `HTTP status ${String(r.status)}`
-            : `not an HTML page (${r.contentType || 'no content type'})`,
-        );
+        skip(c.url, reason);
       }
       return;
     }
@@ -453,5 +463,6 @@ export async function discover(options: DiscoverOptions): Promise<Discovery> {
       skipped,
       skippedTotal,
     },
+    unreachable,
   };
 }
