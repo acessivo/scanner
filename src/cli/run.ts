@@ -1,4 +1,4 @@
-import { appendFile, cp, mkdir, readFile, stat } from 'node:fs/promises';
+import { appendFile, cp, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 
@@ -32,14 +32,29 @@ import {
 } from '../reports/text.js';
 import { comparisonFacts, fixedText, plural } from '../reports/text.js';
 import { DEFAULT_STATES, statesToScan } from '../browser/states.js';
-import { checkBrowserOptions, DEFAULTS, profileSelection, scan, validateUrls } from '../scan.js';
+import {
+  checkBrowserOptions,
+  DEFAULTS,
+  discoverPages,
+  profileSelection,
+  scan,
+  validateUrls,
+} from '../scan.js';
+import type { DiscoverPagesOptions } from '../scan.js';
 import { profilesData } from '../data/profiles.js';
 import type { ProfileSelection } from '../data/profiles.js';
 import { standardsData } from '../data/standards.js';
 import type { ScanOptions } from '../scan.js';
 import { version } from '../version.js';
 import { parseCommand } from './args.js';
-import type { CompareCommand, ListCommand, ReportCommand, ScanCommand } from './args.js';
+import type {
+  CompareCommand,
+  ListCommand,
+  PagesCommand,
+  ReportCommand,
+  ScanCommand,
+} from './args.js';
+import { pagesJson, pagesSummary, pagesText } from './pages.js';
 import { helpFor } from './help.js';
 
 export interface Io {
@@ -58,6 +73,28 @@ const STEALTH_QUESTION =
   'You asked to hide signs of automation from the sites scanned (--stealth or --browser-plugin). Do this only for sites you own or are allowed to test, whose bot protection blocks the scanner. Continue? Type yes or no:';
 const IGNORE_ROBOTS_QUESTION =
   'You asked to ignore robots.txt. Do this only for sites you own or are allowed to test. Continue? Type yes or no:';
+
+/** Whether a confirmation is needed, the refusal without a terminal, and the question. */
+type Confirmation = [needed: boolean, refusal: string, question: string];
+
+const IGNORE_ROBOTS_CONFIRMATION = (needed: boolean): Confirmation => [
+  needed,
+  '--ignore-robots needs confirmation. Add --yes to confirm that you own the site or are allowed to test it.',
+  IGNORE_ROBOTS_QUESTION,
+];
+
+/**
+ * Asks each needed question unless --yes; without a terminal, a needed
+ * confirmation is a usage error. False when one is answered no.
+ */
+async function confirmAll(list: Confirmation[], yes: boolean, io: Io): Promise<boolean> {
+  for (const [needed, refusal, question] of list) {
+    if (!needed || yes) continue;
+    if (!io.confirm) throw new UsageError(refusal);
+    if (!(await io.confirm(question))) return false;
+  }
+  return true;
+}
 
 function playwrightVersion(): string {
   const require = createRequire(import.meta.url);
@@ -184,12 +221,8 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
     browserPlugins: cmd.browserPlugins,
     ...(cmd.engines ? { engines: cmd.engines } : {}),
   });
-  const confirmations: [boolean, string, string][] = [
-    [
-      cmd.ignoreRobots,
-      '--ignore-robots needs confirmation. Add --yes to confirm that you own the site or are allowed to test it.',
-      IGNORE_ROBOTS_QUESTION,
-    ],
+  const confirmations: Confirmation[] = [
+    IGNORE_ROBOTS_CONFIRMATION(cmd.ignoreRobots),
     [
       cmd.stealth || cmd.browserPlugins.length > 0,
       '--stealth and --browser-plugin need confirmation. Add --yes to confirm that you own the site or are allowed to test it.',
@@ -201,13 +234,9 @@ async function runScan(cmd: ScanCommand, io: Io): Promise<number> {
       ACCEPT_QUESTION,
     ],
   ];
-  for (const [needed, refusal, question] of confirmations) {
-    if (!needed || cmd.yes) continue;
-    if (!io.confirm) throw new UsageError(refusal);
-    if (!(await io.confirm(question))) {
-      io.stderr('Scan cancelled.');
-      return EXIT_CODES.usage;
-    }
+  if (!(await confirmAll(confirmations, cmd.yes, io))) {
+    io.stderr('Scan cancelled.');
+    return EXIT_CODES.usage;
   }
   const progress = cmd.json ? io.stderr : io.stdout;
   const now = io.now?.() ?? new Date();
@@ -544,6 +573,68 @@ function runList(cmd: ListCommand, io: Io): number {
   return EXIT_CODES.ok;
 }
 
+/** The pages command: the pages a scan would choose, without scanning them. */
+async function runPages(cmd: PagesCommand, io: Io): Promise<number> {
+  const urls = validateUrls(cmd.urls);
+  checkBrowserOptions({
+    ...(cmd.locale === undefined ? {} : { locale: cmd.locale }),
+    ...(cmd.browserChannel === undefined ? {} : { browserChannel: cmd.browserChannel }),
+  });
+  if (!(await confirmAll([IGNORE_ROBOTS_CONFIRMATION(cmd.ignoreRobots)], cmd.yes, io))) {
+    io.stderr('Cancelled.');
+    return EXIT_CODES.usage;
+  }
+  // Standard output holds only the list, so progress goes to standard error.
+  const progress = io.stderr;
+  const crawling = (cmd.depth ?? DEFAULTS.depth) > 0;
+  if (crawling) progress(`Finding pages from ${plural(urls.length, 'start page')}.`);
+  const options: DiscoverPagesOptions = {
+    urls,
+    include: cmd.include,
+    exclude: cmd.exclude,
+    sitemaps: cmd.sitemaps,
+    respectRobots: !cmd.ignoreRobots,
+    allowManyPages: cmd.allowManyPages,
+    onDiscovery: (fetched, found) => {
+      if (fetched % 10 === 0) {
+        progress(`Finding pages: ${plural(fetched, 'page')} read, ${String(found)} found.`);
+      }
+    },
+  };
+  if (cmd.depth !== undefined) options.depth = cmd.depth;
+  if (cmd.maxPages !== undefined) options.maxPages = cmd.maxPages;
+  if (cmd.seed !== undefined) options.seed = cmd.seed;
+  if (cmd.userAgent !== undefined) options.userAgent = cmd.userAgent;
+  if (cmd.locale !== undefined) options.locale = cmd.locale;
+  if (cmd.timeoutMs !== undefined) options.timeoutMs = cmd.timeoutMs;
+  if (cmd.concurrency !== undefined) options.concurrency = cmd.concurrency;
+  if (cmd.delayMs !== undefined) options.delayMs = cmd.delayMs;
+  if (cmd.browserChannel !== undefined) options.browserChannel = cmd.browserChannel;
+
+  const found = await discoverPages(options);
+  for (const u of found.unreachable) progress(`Could not be read: ${u.url} (${u.reason}).`);
+  // Start pages that could not be read are listed, as a scan would try
+  // them; but a list of nothing else is not a list of pages found.
+  const unreadable = new Set(found.unreachable.map((u) => u.url));
+  if (found.pages.every((p) => unreadable.has(p.url))) {
+    throw new ScanError('No page could be found: no start page could be read.');
+  }
+  const text = cmd.json ? pagesJson(found) : pagesText(found);
+  if (cmd.out === undefined) io.stdout(text.trimEnd());
+  else {
+    try {
+      await writeFile(cmd.out, text, 'utf8');
+    } catch (err) {
+      throw new UsageError(
+        `Could not write ${cmd.out}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+  progress(pagesSummary(found));
+  if (cmd.out !== undefined) progress(`Written: ${shown(resolve(cmd.out))}`);
+  return EXIT_CODES.ok;
+}
+
 /** Runs the command line tool and returns the exit code. */
 export async function run(argv: string[], io: Io): Promise<number> {
   try {
@@ -568,6 +659,8 @@ export async function run(argv: string[], io: Io): Promise<number> {
         return await runCompare(cmd, io);
       case 'report':
         return await runReport(cmd, io);
+      case 'pages':
+        return await runPages(cmd, io);
       case 'profiles':
       case 'standards':
         return runList(cmd, io);

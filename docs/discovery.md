@@ -35,6 +35,33 @@ The sample follows step 3 of [W3C WCAG-EM](https://www.w3.org/TR/WCAG-EM/#step3)
 
 Each page in the report and in `results.json` lists every reason it was chosen.
 
+## Seeing the sample before a scan
+
+`acessivo-scanner pages` finds the pages and chooses the sample exactly as `scan` does, and lists them with their reasons, without scanning them. With the same options and seed, `scan` scans the same pages in the same order. It takes the discovery options of `scan`: `--max-pages` (the same default of 25 and cap of 500 unless `--allow-many-pages`), `--depth`, `--include`, `--exclude`, `--urls-file`, `--sitemap`, `--seed`, `--ignore-robots`, `--user-agent`, `--locale`, `--timeout`, `--concurrency`, `--delay` and `--browser-channel`.
+
+```sh
+acessivo-scanner pages https://example.com/ --max-pages 40 --out pages.txt
+acessivo-scanner scan --urls-file pages.txt
+```
+
+The list is a URL file, so `scan --urls-file` reads it back and scans exactly those pages, with no links followed:
+
+- A header of `#` comment lines: the start pages, the depth and page limit, includes and excludes, how `robots.txt` was treated, the sitemaps read, the seed, and the pages found, fetched, chosen and left out.
+- Each page: `#` lines with the reasons it was chosen (for example `# contact page` or `# one page of the URL pattern /blog/* (12 pages found)`), then its URL on its own line.
+- The pages left out (the first 200), each as a `#` line with the reason, then a `#` line with its URL. Remove the `# ` before a URL to add it back.
+
+Edit the list as you like: remove pages, reorder them or add others. The list goes to standard output, or to a file with `--out <file>`. Progress and the closing summary (`25 pages chosen from 140 found.`) go to standard error, so standard output holds only the list. `--json` writes the pages with their reasons and the `discovery` object of `results.json` (templates, pages left out and why) instead.
+
+Nothing is scanned and no output folder is written. As in a scan, the browser is started to read its own user agent, so the requests are the same as a scan's (with `--user-agent` it is not needed), and to read pages whose links are added by scripts; no page is audited. The exit code is 0 when at least one page is listed, 2 for invalid usage, and 3 when no page can be found, for example when `robots.txt` disallows every page or no start page can be read.
+
+From a program, `discoverPages(options)` returns the same `pages` and `discovery`, from the same code `scan` uses:
+
+```js
+import { discoverPages } from '@acessivo/scanner';
+
+const { pages, discovery } = await discoverPages({ urls: ['https://example.com/'], seed: 42 });
+```
+
 ## robots.txt
 
 The scanner follows `robots.txt` as [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309) describes:

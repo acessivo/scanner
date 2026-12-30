@@ -32,6 +32,7 @@ Useful options:
 - `--depth 0`: scan only the URLs given, without following links.
 - `--include '/blog/*'` and `--exclude '/shop/*'`: keep the scan to, or away from, some addresses.
 - `--urls-file pages.txt`: scan the URLs in a file, one per line, as a list.
+- `acessivo-scanner pages https://example.com/ --out pages.txt`: list the pages a scan would choose, and why, without scanning them; edit the list and scan exactly those pages with `scan --urls-file pages.txt` (see [seeing the sample before a scan](docs/discovery.md#seeing-the-sample-before-a-scan)).
 - `--states mobile,dark`: the states to scan each page in besides desktop: `mobile`, `dark`, `reduced-motion`, `forced-colors`, `all` or `none` (default `mobile`).
 - `--consent reject`: what to do with cookie banners after auditing them: `reject` (default), `accept`, `hide` or `leave` (see [cookie banners](docs/consent.md)).
 - `--locale pt-PT`: the language the browser asks for (default `en-GB`); `--timezone Europe/Lisbon` sets the time zone.
@@ -54,6 +55,8 @@ const outDir = await createOutputDir('accessibility-reports', 'https://example.c
 const results = await scan({ urls: ['https://example.com/'], outDir });
 await writeReports(results, outDir);
 ```
+
+`discoverPages(options)` returns the pages a scan with the same options would choose, with their reasons, without scanning them.
 
 To use the WCAG data, the results model, the page inventory and the report writers in a browser, for example in a browser extension, import `@acessivo/scanner/core` and `@acessivo/scanner/page/inventory` instead: see [using the scanner in a browser](docs/core.md).
 
