@@ -4,6 +4,8 @@ All notable changes to this project are listed here. The format follows [Keep a 
 
 ## Unreleased
 
+## 1.2.0 - 2026-12-30
+
 ### Added
 
 - `acessivo-scanner pages <url...>`: lists the pages a scan would choose, and why, without scanning them. It takes the discovery options of `scan` (`--max-pages` with the same default and cap, `--depth`, `--include`, `--exclude`, `--urls-file`, `--sitemap`, `--seed`, `--ignore-robots`, `--user-agent`, `--locale`, `--timeout`, `--concurrency`, `--delay`, `--browser-channel`) and runs the same discovery and sample, so with the same options and seed `scan` scans the same pages in the same order. The list is a URL file, with the reasons, a header with the seed and the pages found and fetched, and the pages left out, as `#` comments, which `scan --urls-file` reads back to scan exactly those pages; `--json` writes the pages and the `discovery` object instead, and `--out <file>` writes to a file. Progress goes to standard error only. Exit code 3 when no page can be found. See `docs/discovery.md`.
